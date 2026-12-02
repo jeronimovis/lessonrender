@@ -139,6 +139,9 @@ code{font-size:.88em;background:var(--slab);padding:1px 5px;border-radius:2px}
 .tool:hover{color:var(--ink);border-color:var(--rule)}
 .tool svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tool .lbl{margin-left:6px}
+a.tool{text-decoration:none}
+.drop .extra{margin:-4px 0 18px}
+.drop .extra .mini{display:inline-block;margin:0 4px 6px}
 :root[data-theme=dark] .ic-moon,:root:not([data-theme=dark]) .ic-sun{display:none}
 @media (max-width:640px){.tool .lbl{display:none}.topbar-in{padding-left:10px}}
 
@@ -388,6 +391,8 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
 /* ===== notices and drop screen ===== */
 .warn{font-family:var(--ui);font-size:15px;border-left:4px solid var(--no);background:var(--no-soft);padding:12px 16px;margin:28px 0 0;border-radius:0 var(--r) var(--r) 0}
 .warn ul{margin:6px 0 0;padding-left:1.2em}
+.warn .fixrow{margin:12px 0 2px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.warn .fixrow .btn{font-size:14px;padding:6px 14px}
 .drop{max-width:620px;margin:72px auto;text-align:center;border:2px dashed var(--slab-deep);border-radius:var(--r);padding:56px 28px;background:var(--slab);background-image:repeating-linear-gradient(90deg,var(--grid) 0 1px,transparent 1px 46px)}
 .drop h1{font-size:clamp(34px,6vw,52px);line-height:1;margin:0 0 14px;font-weight:700;letter-spacing:-.02em}
 :root[data-style=modern] .drop h1{font-weight:800;letter-spacing:-.04em}
@@ -524,8 +529,12 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     <a class="brand" href="#" title="Back to the top" aria-label="LessonRender: back to the top"><svg class="lm-mark" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="14" fill="var(--slab)"/><rect x="18" y="18" width="53" height="53" rx="4" fill="var(--ink)"/><path d="M55.6 60.4H55.2L52 58.9H37.9V57H54.7L51.3 57.9L57.4 49L58.2 49.2ZM42.6 30.3V58.9H30.8V58.1L34.1 57.2V30.3L30.8 29.4V28.6H45.9V29.4Z" fill="var(--slab)"/><path d="M82.2 21.2H102M82.2 36.8H102M82.2 52.2H102M82.2 67.8H102M21.2 83.2H102M21.2 98.8H46" stroke="var(--ink)" stroke-width="6.5" stroke-linecap="round"/><rect x="53" y="95.55" width="6.5" height="6.5" rx="1" fill="var(--accent)"/><rect x="63" y="95.55" width="6.5" height="6.5" rx="1" fill="var(--accent)" opacity="0.6"/><rect x="73" y="95.55" width="6.5" height="6.5" rx="1" fill="var(--accent)" opacity="0.3"/></svg></a>
     <nav id="nav" aria-label="Exercises"></nav>
     <div class="tools">
-      <button type="button" class="tool" id="openf" title="Open another lesson file">
+      <button type="button" class="tool" id="openf" title="Open another lesson file (Ctrl+O)">
         <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="lbl">Open</span></button>
+      <button type="button" class="tool" id="pastef" title="Paste a lesson (Ctrl+V)">
+        <svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg><span class="lbl">Paste</span></button>
+      <a class="tool" id="editf" href="editor.html" title="Edit this lesson (Ctrl+E)">
+        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="lbl">Edit</span></a>
       <button type="button" class="tool" id="pr" title="Print">
         <svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg><span class="lbl">Print</span></button>
       <button type="button" class="tool" id="font" title="Appearance: style and light or dark" aria-label="Appearance" aria-haspopup="dialog" aria-expanded="false" aria-controls="appear"><span class="aa">Aa</span></button>
@@ -618,6 +627,172 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   function unquoted(s) { return String(s).replace(/"[^"]*"/g, ' ').trim(); }
   function linesOf(L, s, e, first) { var a = L.slice(s, e).map(trim).filter(Boolean); if (first) a.unshift(first); return a; }
   var LETTERS = 'abcdefghijklmnopqrstuvwxyz';
+
+
+  /* ---------- automatic fixes (the same checks as editor.html) ---------- */
+  var SINGLE_RE = /^\[(tf|short|odd|discuss)\]/i;
+  function isTagLine(x) { return BLOCK_RE.test(x) || SINGLE_RE.test(x) || /^\[(play|img|timer|link)\s+.+\]$/i.test(x); }
+  function validTime(x) { return /^\d{1,2}(:\d{1,2}){0,2}(\.\d+)?$/.test(x); }
+  var HEADER_KEYS = { title: 1, subtitle: 1, level: 1, course: 1, intro: 1, meta: 1, style: 1, description: 1 };
+  var STYLE_OK = { classic: 1, modern: 1, editorial: 1, blueprint: 1, concrete: 1, notebook: 1 };
+  function lint(L) {
+    var out = [];
+    function add(i, msg, fix, label) { out.push({ line: i, msg: msg, fix: fix || null, label: label || 'Fix' }); }
+    function del(i) { return function (A) { A.splice(i, 1); if (i > 0 && i < A.length && !A[i - 1].trim() && !A[i].trim()) A.splice(i, 1); }; }
+    function setL(i, v) { return function (A) { A[i] = v; }; }
+    var start = 0;
+    if (L.length && L[0].trim() === '---') {
+      var j = 1; while (j < L.length && L[j].trim() !== '---') j++;
+      if (j >= L.length) {
+        add(0, 'The header is not closed with a line that contains only ---.', function (A) { var k = 1; while (k < A.length && /^\s*[\w-]+\s*:/.test(A[k])) k++; A.splice(k, 0, '---'); }, 'Close the header');
+        return out;
+      }
+      var hasTitle = false;
+      for (let k = 1; k < j; k++) {
+        var hm = L[k].match(/^\s*([\w-]+)\s*:\s*(.*)$/);
+        if (!hm) { if (L[k].trim()) add(k, 'Header lines must look like “key: value”.'); continue; }
+        var key = hm[1].toLowerCase(), val = hm[2].trim();
+        if (key === 'title' && val) hasTitle = true;
+        if (!HEADER_KEYS[key]) add(k, 'Unknown header key “' + hm[1] + '”. It is ignored.', del(k), 'Remove line');
+        if (key === 'style' && val && !STYLE_OK[val.toLowerCase()]) {
+          var w = (val.toLowerCase().match(/^[a-z]+/) || [''])[0]; w = ({ serif: 'classic', sans: 'modern' })[w] || w;
+          add(k, 'style: must be one word: classic, modern, editorial, blueprint, concrete or notebook.', STYLE_OK[w] ? setL(k, 'style: ' + w) : null, 'Use “' + w + '”');
+        }
+      }
+      if (!hasTitle) add(0, 'The header has no title.');
+      start = j + 1;
+    }
+    var inEx = false;
+    for (let i = start; i < L.length; i++) {
+      const li = i;                       // fixed copy of the line number for the fix functions
+      var raw = L[i], t = raw.trim(), m;
+      if (!t) continue;
+      if (/^```/.test(t)) { add(i, 'Code fence (```) inside the lesson.', del(i), 'Remove line'); continue; }
+      if (/^eof$/i.test(t)) { add(i, 'Stray “eof” line.', del(i), 'Remove line'); continue; }
+      if ((m = t.match(/^(?:\d+[.)]|[a-hA-H][.)])\s+(\[(?:tf|short|odd|discuss|m|long|fix|transform|match|order|sort|bank|play|img)\b.*)$/i))) {
+        add(i, 'A tag must start the line, with no number or letter before it.', setL(i, m[1]), 'Remove the number'); continue;
+      }
+      if (/^Speaker\s*\d+\s*:/i.test(t)) add(i, 'Use a real name or a role (Narrator, Interviewer) instead of “Speaker”.');
+      if ((m = t.match(/^(#{1,6})\s+(.*)$/))) {
+        if (m[1].length === 1) inEx = false;
+        else if (m[1].length === 2) {
+          inEx = true;
+          if (m[2].indexOf(' | ') < 0) add(i, 'An exercise title needs a detail after “ | ”, e.g. “## Warm-up | Pairs · 5 minutes”.');
+          if (/^(exercise|task)\s*\d|^\d+[.)]/i.test(m[2])) add(i, 'Don’t number exercises yourself: the page numbers them.');
+          var n = i + 1; while (n < L.length && !L[n].trim()) n++;
+          if (n >= L.length || L[n].trim().charAt(0) !== '>') add(i, 'This exercise has no instructions line starting with “> ”.', function (A) { A.splice(li + 1, 0, '> Instructions for students.'); }, 'Add an instructions line');
+        }
+        continue;
+      }
+      if (/^\[[a-z]+\b[^\]]*[“”]/i.test(t)) add(i, 'Curly quotes “ ” inside a tag break it.', function (A) { A[li] = A[li].replace(/^(\s*\[[^\]]*\])/, function (x) { return x.replace(/[“”]/g, '"'); }); }, 'Use straight quotes');
+      if ((m = t.match(/^\[(tf|short|odd|discuss)\]\s*(.*)$/i))) {
+        var tag = m[1].toLowerCase(), rest = m[2], cl = rest.match(/\s*\[\/(tf|short|odd|discuss)\]\s*$/i);
+        if (cl) { add(i, '[' + tag + '] is a one-line tag: it has no closing tag.', setL(i, raw.replace(/\s*\[\/(tf|short|odd|discuss)\]\s*$/i, '')), 'Remove [/' + cl[1].toLowerCase() + ']'); rest = rest.slice(0, cl.index); }
+        if (!inEx && tag !== 'discuss') add(i, 'This item is outside an exercise. Put it under a “## ” heading.');
+        if (tag === 'tf') { if (!/\[(t|f)\]\s*$/i.test(rest)) add(i, 'A true/false item must end with [t] or [f].'); if (/\{[^{}\n]+\}/.test(rest)) add(i, 'Gaps don’t work inside [tf].'); }
+        if (tag === 'short') { var eq = rest.lastIndexOf('='); if (eq < 1) add(i, 'A short answer needs “ = answer” at the end of the line.'); else if (!rest.slice(eq + 1).trim()) add(i, 'The short answer is empty.'); }
+        if (tag === 'odd' && (rest.match(/(^|,)\s*\*/g) || []).length !== 1) add(i, 'Odd one out needs exactly one word marked with *.');
+        continue;
+      }
+      if ((m = t.match(/^\[play\s+(.+)\]$/i))) {
+        var pa = unquoted(m[1]).split(/\s+/), tt = pa.slice(1), bad = tt.filter(function (x) { return !validTime(x); });
+        if (bad.length) add(i, 'Clip times must look like 01:53 (found “' + bad.join(' ') + '”).');
+        else if (tt[1] && toSec(tt[1]) <= toSec(tt[0])) add(i, 'The clip ends before it starts.');
+        continue;
+      }
+      if ((m = t.match(/^\[timer\s+(.+)\]$/i))) { var tv = unquoted(m[1]); if (!/^\d{1,3}$/.test(tv) && !/^\d{1,2}:\d{1,2}$/.test(tv)) add(i, 'A timer needs a time like 5:00.'); continue; }
+      if (/^\[(img|link)\s+.+\]$/i.test(t)) continue;
+      if ((m = t.match(/^\[\/([a-z]+)\]$/i))) {
+        let ctag = m[1].toLowerCase(), top = i;
+        while (top - 1 >= start && L[top - 1].trim() && !/^(#|>)/.test(L[top - 1].trim()) && !isTagLine(L[top - 1].trim()) && !/^\[\//.test(L[top - 1].trim())) top--;
+        if (new RegExp('^(' + EXER + '|' + PRES + ')$').test(ctag) && top < i)
+          add(i, 'The closing tag [/' + ctag + '] has no opening tag.', function (A) { A.splice(top, 0, '[' + ctag + ']'); }, 'Add [' + ctag + '] above');
+        else add(i, 'The closing tag [/' + ctag + '] has no opening tag.', del(i), 'Remove line');
+        continue;
+      }
+      if ((m = t.match(BLOCK_RE))) {
+        var btag = m[1].toLowerCase(), args = m[2] || '', first = m[3] || '';
+        if (new RegExp('\\s*\\[\\/' + btag + '\\]\\s*$', 'i').test(first)) {
+          if (/^(m|long|fix|transform|match|order|sort|bank)$/.test(btag)) add(i, '[' + btag + '] must open and close on separate lines.');
+          continue;
+        }
+        var close = new RegExp('^\\[\\/' + btag + '\\]$', 'i'), opener = new RegExp('^\\[' + btag + '\\b', 'i'), multi = /^(read|note|teacher|quote|transcript)$/.test(btag);
+        var found = -1, stop = -1;
+        for (var k2 = i + 1; k2 < L.length; k2++) {
+          var x = L[k2].trim();
+          if (close.test(x)) { found = k2; break; }
+          if (btag === 'teacher') continue;
+          if (opener.test(x) || /^#{1,2}\s/.test(x) || isTagLine(x) || (!multi && !x)) { stop = k2; break; }
+        }
+        if (found < 0) {
+          if (stop < 0) stop = L.length;
+          let pos = stop; while (pos - 1 > i && !L[pos - 1].trim()) pos--;
+          let tg = btag;
+          add(i, '[' + btag + '] is not closed with [/' + btag + '].', function (A) { A.splice(pos, 0, '[/' + tg + ']'); }, 'Close it');
+          i = pos - 1; continue;
+        }
+        if (/^(m|long|fix|transform|match|order|sort|bank)$/.test(btag) && !inEx) add(i, 'This exercise is outside an exercise heading. Put it under a “## ” heading.');
+        var inner = [];
+        for (var k3 = i + 1; k3 < found; k3++) inner.push({ i: k3, t: L[k3].trim() });
+        var all = (first.trim() ? [{ i: i, t: first.trim() }] : []).concat(inner).filter(function (o) { return o.t; });
+        var gaps = all.some(function (o) { return /\{[^{}\n]+\}/.test(o.t); });
+        if (gaps && !/^(bank|read)$/.test(btag)) add(i, 'Gaps {…} don’t work inside [' + btag + ']: the braces show as text.');
+        if (btag === 'm') {
+          var opts = all.filter(function (o) { return /^[*-]\s+/.test(o.t); }), stars = opts.filter(function (o) { return o.t.charAt(0) === '*'; }).length;
+          all.forEach(function (o) { if (/^[*-]\S/.test(o.t)) add(o.i, 'Options start with “* ” or “- ” followed by a space.', function (A) { A[o.i] = A[o.i].replace(/^(\s*[*-])(\S)/, '$1 $2'); }, 'Add the space'); });
+          if (opts.length < 2) add(i, 'Multiple choice needs at least two options (lines starting with - or *).');
+          else if (stars !== 1) add(i, 'Multiple choice needs exactly one correct option marked with *.');
+        } else if (btag === 'long') {
+          var eqs = all.filter(function (o) { return o.t.charAt(0) === '='; });
+          if (!eqs.length) add(i, 'A long answer needs a suggested answer on a line starting with “= ”.');
+          eqs.forEach(function (o) {
+            if (/^=\s*(suggested answer|answer)\s*:/i.test(o.t)) add(o.i, 'Don’t write “Suggested answer:”: the page adds it.', function (A) { A[o.i] = A[o.i].replace(/^(\s*=\s*)(suggested answer|answer)\s*:\s*/i, '$1'); }, 'Remove the label');
+            if (o.t.indexOf('|') > -1) add(o.i, 'A long answer has one suggested answer, without | alternatives.');
+          });
+        } else if (btag === 'fix') {
+          if (!all.some(function (o) { return o.t.charAt(0) === '='; })) add(i, 'Error correction needs the correct sentence on a line starting with “= ”.');
+        } else if (btag === 'transform') {
+          if (all.length !== 2) add(i, 'A transformation has exactly two lines: the first sentence (KEY), then “start = answer = end”.');
+          else {
+            if (!/\(([^()]+)\)\s*$/.test(all[0].t)) add(all[0].i, 'The first line needs the key word in brackets at the end, e.g. (BEEN).');
+            var l2 = all[1].t;
+            if (l2.charAt(0) === '=' || /=\s*$/.test(l2)) add(all[1].i, 'Line 2 must look like “start = answer = end”, with text before the first = and after the second.');
+            else if ((l2.match(/=/g) || []).length !== 2) add(all[1].i, 'Line 2 needs exactly two = signs around the answer.');
+          }
+        } else if (btag === 'bank') {
+          var answers = {};
+          all.forEach(function (o) { var re = /\{([^{}\n]+)\}/g, g; while ((g = re.exec(o.t))) alts(g[1].replace(/^\*/, '')).forEach(function (a) { answers[a.toLowerCase()] = 1; }); });
+          var extras = args.replace(/^\s*\+/, '').split(',').map(trim).filter(Boolean), clash = extras.filter(function (e) { return answers[e.toLowerCase()]; });
+          if (!Object.keys(answers).length) add(i, 'This word bank has no gaps {…}.');
+          if (clash.length) {
+            let keep = extras.filter(function (e) { return !answers[e.toLowerCase()]; });
+            add(i, 'Extra words that are also answers: ' + clash.join(', ') + '.', function (A) { A[li] = A[li].replace(/^(\s*)\[bank[^\]]*\]/i, '$1[bank' + (keep.length ? ' + ' + keep.join(', ') : '') + ']'); }, 'Remove them from the extras');
+          }
+        } else if (/^(match|vocab|timeline)$/.test(btag)) {
+          all.forEach(function (o) { if (o.t.indexOf('=') < 1) add(o.i, 'Lines here must look like “left = right”.'); });
+          if (btag === 'match' && all.length < 2) add(i, 'Matching needs at least two pairs.');
+        } else if (btag === 'sort') {
+          all.forEach(function (o) { if (o.t.indexOf(':') < 1) add(o.i, 'Lines here must look like “Category: word, word”.'); });
+        } else if (btag === 'order') {
+          all.forEach(function (o) { if (/^\d+[.)]\s+/.test(o.t)) add(o.i, 'Don’t number ordering items: the page shuffles them.', function (A) { A[o.i] = A[o.i].replace(/^(\s*)\d+[.)]\s+/, '$1'); }, 'Remove the number'); });
+        } else if (btag === 'quote') {
+          if (/Speaker\s*\d/i.test(args)) add(i, 'Use the speaker’s real name or role.');
+        } else if (btag === 'transcript') {
+          all.forEach(function (o) { if (/^Speaker\s*\d+\s*:/i.test(o.t)) add(o.i, 'Use a real name or a role instead of “Speaker”.'); });
+        }
+        i = found; continue;
+      }
+      if (/^\[[^\]]+\]$/.test(t)) { add(i, 'A line that is only “' + t + '” is read as an unknown tag. Sound cues belong inside [transcript].', del(i), 'Remove line'); continue; }
+      if (/^\[\/?[a-z]+\b[^\]]*\]/i.test(t) && !/^\[[^\]]*\]\(/.test(t)) add(i, 'Unknown tag: ' + t.slice(0, 40));
+    }
+    return out.sort(function (a, b) { return a.line - b.line; });
+  }
+  function fixLines(t) {                     // apply every automatic fix; returns the fixed text and how many were fixed
+    var L = String(t).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n'), n = 0;
+    for (var g = 0; g < 300; g++) { var f = lint(L).filter(function (x) { return x.fix; })[0]; if (!f) break; f.fix(L); n++; }
+    return { text: L.join('\n'), n: n };
+  }
+  function fixableCount(t) { try { return lint(String(t).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n')).filter(function (x) { return x.fix; }).length; } catch (e) { return 0; } }
 
   /* ---------- exercises ---------- */
   function openEx(title) {
@@ -1043,9 +1218,10 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   }
 
   /* ---------- page ---------- */
-  var lessonStyle = '';
+  var lessonStyle = '', lastText = '', lastFrom = null, lastSaved = true, nextFrom = null, nextSaved = true;
   function render(text) {
-    stopAll();
+    stopAll(); lastText = String(text);
+    lastFrom = nextFrom; lastSaved = nextSaved; nextFrom = null; nextSaved = true;   // where this lesson came from, for the editor
     W = []; KEY = []; NAV = []; TEACH = []; EX = null; exCount = 0; qid = 0; clipN = 0; buf = []; BANKW = null; NOGAP = false;
     text = text.replace(/^﻿/, '').replace(/\r\n?/g, '\n')
       .replace(/\\([{}\[\]])/g, function (_, c) { return { '{': '\u0001', '}': '\u0002', '[': '\u0003', ']': '\u0004' }[c]; });
@@ -1082,7 +1258,12 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     nav.innerHTML = restore(NAV.map(function (e) { return '<a href="#ex' + e.n + '"><b>' + e.n + '</b>' + (e.title ? inline(e.title, true) : 'Exercise') + '</a>'; }).join(''));
 
     var out = '';
-    if (W.length) out += '<div class="warn"><strong>Check your lesson file</strong><ul>' + W.map(function (w) { return '<li>Line ' + w.line + ': ' + esc(w.msg) + '</li>'; }).join('') + '</ul></div>';
+    if (W.length) {
+      var nfix = fixableCount(lastText);
+      out += '<div class="warn"><strong>Check your lesson file</strong><ul>' + W.map(function (w) { return '<li>Line ' + w.line + ': ' + esc(w.msg) + '</li>'; }).join('') + '</ul>' +
+        (nfix ? '<p class="fixrow"><button type="button" class="btn fixall">Fix ' + (nfix > 1 ? 'all ' + nfix + ' problems' : 'it') + ' automatically</button>' +
+          '<span class="small">The fixed lesson is shown here. To keep it, press Edit and save.</span></p>' : '') + '</div>';
+    }
     out += buf.join('\n');
     app.innerHTML = restore(out);
     foot.innerHTML = restore(
@@ -1249,6 +1430,10 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
       if (b.classList.contains('down') && li.nextElementSibling) list.insertBefore(li.nextElementSibling, li);
       rmMarks(list);
     }
+    else if (b.classList.contains('fixall')) {
+      var r = fixLines(lastText);
+      if (r.n) { nextFrom = lastFrom; nextSaved = false; render(r.text); }
+    }
     else if (b.classList.contains('replay-yt')) { var f = b.closest('.player').querySelector('iframe'); f.src = f.getAttribute('data-src') + '&autoplay=1'; }
     else if (b.id === 'choose') document.getElementById('fi').click();
     else if (b.id === 'paste-go') pasteGo();
@@ -1320,6 +1505,43 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   });
   updatePanel();
   document.getElementById('pr').addEventListener('click', function () { window.print(); });
+  // Edit: hand the lesson on screen to editor.html (same folder) through localStorage
+  function goEdit(e) {
+    if (e) e.preventDefault();
+    var id = Math.random().toString(36).slice(2, 10);
+    if (lastText) {
+      var h = JSON.stringify({ src: 'index', id: id, text: lastText, t: Date.now(), dir: DIR_KEY, from: lastFrom, saved: lastSaved });
+      try { localStorage.setItem('lr-handoff', h); } catch (x) {}
+      try { window.name = 'lr-handoff:' + h; } catch (x) {}       // second way, for browsers that keep storage apart
+    }
+    location.href = 'editor.html' + (lastText ? '#from-lesson=' + id : '');
+  }
+  // Paste: the top bar button reads the clipboard; Ctrl+V anywhere on the page works too
+  function looksLikeLesson(t) { return /^---\s*$/m.test(t) || /^#{1,2}\s/m.test(t) || /^\[(tf|m|play|discuss|read|match|bank)\b/im.test(t); }
+  function pasteLesson(t) { t = cleanPaste(t); if (!t.trim() || !looksLikeLesson(t)) return false; nextSaved = false; render(t); return true; }
+  function askPaste(msg) {
+    showDrop(LABEL, msg || 'Press Ctrl+V (⌘V on Mac) to paste the lesson.');
+    var pb = document.getElementById('paste'); if (pb) pb.focus();
+    window.scrollTo(0, 0);
+  }
+  document.getElementById('pastef').addEventListener('click', function () {
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(function (t) { if (!pasteLesson(t)) askPaste('The clipboard doesn’t hold a lesson. Copy the lesson, then press Ctrl+V (⌘V on Mac).'); }, function () { askPaste(); });
+    } else askPaste();
+  });
+  document.addEventListener('paste', function (e) {
+    var tg = e.target, inBox = tg && tg.id === 'paste' && !tg.value.trim();
+    if (!inBox && tg && /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)) return;     // typing an answer: normal paste
+    var t = e.clipboardData && e.clipboardData.getData('text');
+    if (t && pasteLesson(t)) e.preventDefault();
+  });
+  document.getElementById('editf').addEventListener('click', goEdit);
+  document.addEventListener('keydown', function (e) {
+    if (window.parent !== window || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+    var k = e.key.toLowerCase();
+    if (k === 'e') goEdit(e);
+    else if (k === 'o') { e.preventDefault(); document.getElementById('fi').click(); }
+  });
   document.getElementById('openf').addEventListener('click', function () { document.getElementById('fi').click(); });
   document.getElementById('fi').addEventListener('change', function () { if (this.files && this.files[0]) readFile(this.files[0]); this.value = ''; });
 
@@ -1352,7 +1574,8 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     }
     app.innerHTML = '<div class="drop" id="drop">' + LOGO_LOCKUP + '<h1>Open a lesson</h1>' +
       '<p>Drag a lesson file (<code>.md</code> or <code>.txt</code>) onto this page, or:</p>' +
-      '<p>' + buttons + '</p>' + (msg ? '<p class="small" style="color:var(--no)">' + msg + '</p>' : '') +
+      '<p>' + buttons + '</p>' +
+      '<p class="extra"><a class="mini" href="wizard.html">+ Create a new lesson</a><a class="mini" href="editor.html">Open the editor</a></p>' + (msg ? '<p class="small" style="color:var(--no)">' + msg + '</p>' : '') +
       '<p class="small">' + why + '</p>' +
       '<p class="or">or paste the lesson text</p>' +
       '<textarea id="paste" spellcheck="false" aria-label="Lesson text" placeholder="Copy the lesson from your AI assistant or text editor and paste it here. It starts with ---"></textarea>' +
@@ -1377,7 +1600,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     var ta = document.getElementById('paste'), msg = document.getElementById('paste-msg');
     var t = cleanPaste(ta ? ta.value : '');
     if (!t.trim()) { if (msg) { msg.textContent = 'The box is empty. Paste the lesson text first.'; msg.hidden = false; } if (ta) ta.focus(); return; }
-    render(t);
+    nextSaved = false; render(t);
   }
   document.addEventListener('dragover', function (e) { e.preventDefault(); var d = document.getElementById('drop'); if (d) d.classList.add('over'); });
   document.addEventListener('dragleave', function () { var d = document.getElementById('drop'); if (d) d.classList.remove('over'); });
@@ -1476,7 +1699,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
       t.oncomplete = function () { res(); }; t.onerror = function () { rej(t.error); };
     }); });
   }
-  function readFromDir(dir) { return firstOf(NAMES, function (n) { return readNameFromDir(dir, n); }); }
+  function readFromDir(dir) { return firstOf(NAMES, function (n) { return readNameFromDir(dir, n).then(function (t) { nextFrom = { file: n }; return t; }); }); }
   function readNameFromDir(dir, name) {
     var parts = name.split('/').filter(Boolean), fileName = parts.pop(), p = Promise.resolve(dir);
     parts.forEach(function (sub) { p = p.then(function (d) { return d.getDirectoryHandle(sub); }); });
@@ -1514,7 +1737,22 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     });
   }
 
-  if (foreign) showDrop(LABEL, 'This page only opens lessons from its own website. Download the lesson and choose it here, or paste its text below.');
+  var handoff = null;                       // a lesson sent from editor.html: only the one sent just now (same id)
+  var fromEd = location.hash.match(/^#from-editor(?:=(\w+))?$/);
+  if (fromEd) {
+    var hid = fromEd[1], good = function (h) { return h && h.src === 'editor' && hid && h.id === hid && h.text && h.dir === DIR_KEY; };
+    try { handoff = JSON.parse(localStorage.getItem('lr-handoff') || 'null'); } catch (e) {}
+    if (!good(handoff)) { handoff = null; try { if (window.name.indexOf('lr-handoff:') === 0) handoff = JSON.parse(window.name.slice(11)); } catch (e) {} }
+    if (!good(handoff)) handoff = null;
+    try { window.name = ''; } catch (e) {}
+  }
+  window.addEventListener('hashchange', function () { if (/^#from-editor/.test(location.hash)) location.reload(); });
+  if (handoff) { nextFrom = handoff.from || null; nextSaved = handoff.saved !== false; render(handoff.text); }
+  else if (fromEd) {                         // the editor copied the lesson: ask for it
+    showDrop(LABEL, 'The editor copied your lesson. Click in the box below and paste it (Ctrl+V, or ⌘V on Mac).');
+    var pb = document.getElementById('paste'); if (pb) pb.focus();
+  }
+  else if (foreign) showDrop(LABEL, 'This page only opens lessons from its own website. Download the lesson and choose it here, or paste its text below.');
   else if (LOCAL) tryLocal();
   else if (window.fetch) {
     var urls = NAMES.slice();                 // data.md, data.txt next to the page, then the repository copies

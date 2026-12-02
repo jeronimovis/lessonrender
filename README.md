@@ -10,8 +10,8 @@
 <h3 align="center">Turn anything into an interactive English lesson.</h3>
 
 <p align="center">
-Choose your own text or a YouTube video script. A free AI such as DeepSeek writes the exercises,<br>
-and LessonRender builds a page your students can use in class, at home or on their phones.
+A YouTube video, your own text, a recording. A free AI writes the exercises,<br>
+LessonRender turns them into a page your students can use, and a visual editor lets you change any of it with a click.
 </p>
 
 <p align="center">
@@ -28,37 +28,41 @@ and LessonRender builds a page your students can use in class, at home or on the
 
 ---
 
-## Start here
+## Who it's for
 
-1. **[Make a lesson from your own materials.](https://jeronimovis.github.io/lessonrender/#materials)**
-   A super fast lesson from any material: give an AI your texts, photos or links with the flash kit.
-2. **[Make a lesson from a YouTube video.](https://jeronimovis.github.io/lessonrender/#youtube)**
-   Everything happens online, with free AI assistants. About 15 minutes.
-3. **[Use your own audio or video.](https://jeronimovis.github.io/lessonrender/#own)**
-   Download the starter kit, drop in your recordings and open the lesson.
-4. **[See a finished lesson.](https://jeronimovis.github.io/lessonrender/lessons/house-tour/)**
-   A 45-minute C1 lesson about a house on the Murray River.
+Made by an English teacher, for English teachers.
 
-The website takes you through each path step by step, with pictures.
+- **Teachers who love authentic material.** An interview, a house tour, a podcast, a news story, cut into the clips you need.
+- **Every level, A1 to C2.** Clips, words, grammar and tasks fit your learners: slow, clear stretches for beginners, irony and implied meaning for a proficiency group.
+- **Groups with a field.** Architects, nurses, university students, teenagers who play video games. Say who your learners are, and the vocabulary and discussion follow.
+- **Teachers who don't code.** Choices in a form, a prompt to copy, a lesson to paste. A free AI is enough.
+- **In class, online or at home.** Project it, share your screen on Zoom, or send the link for homework. It works on phones too.
+- **Teachers on a budget.** Free and open source. It runs on free hosting, or straight from a folder on your computer.
 
 ## What your students get
 
-- **Clips that start and stop where you choose**, from YouTube, MP3 or MP4.
-- **Fifteen kinds of activity** that check themselves: gaps, true or false, multiple choice, matching, ordering, word formation and more.
+- **Clips that start and stop where you choose**, from YouTube, MP3 or MP4, with the transcript folded underneath.
+- **Fifteen kinds of activity** that check themselves: gaps, true or false, multiple choice, matching, ordering, word formation, key word transformations and more.
 - **Help when they're stuck**: a word bank to open, and an answer key at the end.
-- **Reading texts, images, timers**, useful-language boxes and role cards.
+- **Reading texts, images, timers**, useful-language boxes, role cards and timelines.
 - **Six looks**, light and dark, on phones, projectors and paper.
 
 And for you: teacher's notes, folded away at the bottom of the page.
 
-## A lesson is a text file
+## Three pages and a text file
 
-LessonRender keeps the design and the lesson in two files. `index.html` is the design: you download it once. `data.md` is the lesson: plain text with a simple mark for each exercise, so any AI can write it in a minute, even a free one.
+| Page | What it does |
+|---|---|
+| [`wizard.html`](https://jeronimovis.github.io/lessonrender/online/wizard.html) | **Create.** Turns a YouTube video, your own text or your own recording into a prompt for any AI, with `SKILL.md`. It explains each step as you go. |
+| [`index.html`](https://jeronimovis.github.io/lessonrender/online/) | **Show.** Turns the lesson into the page your students use. |
+| [`editor.html`](https://jeronimovis.github.io/lessonrender/online/editor.html) | **Edit.** Changes the lesson with a click and saves it back to `data.md`. |
+
+The lesson itself is `data.md`: plain text with a simple mark for each exercise, so any AI can write it in a minute, even a free one.
 
 <table>
   <tr>
-    <td width="50%"><img src="assets/before-data-md.png" alt="A lesson file in plain text: true or false sentences marked with [tf], [t] and [f]"></td>
-    <td width="50%"><img src="assets/after-lesson.png" alt="The same lesson in LessonRender: a YouTube clip and true or false questions"></td>
+    <td width="50%"><img src="assets/before-data-md.png" alt="A lesson file in plain text: a part title, an exercise, a YouTube clip and true or false sentences"></td>
+    <td width="50%"><img src="assets/after-lesson.png" alt="The same lesson in LessonRender: the exercise with its YouTube clip"></td>
   </tr>
   <tr>
     <td align="center"><b>data.md</b> · what the AI writes</td>
@@ -66,19 +70,24 @@ LessonRender keeps the design and the lesson in two files. `index.html` is the d
   </tr>
 </table>
 
-This is part of the starter kit's demo lesson. Change a word, save, reload, and the page changes with it.
+## The editor
 
-```
-## Watch | Individual · 4 minutes
-> Watch the video. Are the sentences true or false?
+<p align="center"><img src="assets/editor.png" alt="The LessonRender editor: the lesson as cards on the left and a live preview on the right" width="820"></p>
 
-[play video.mp4 "The video"]
+The lesson as cards on one side, the lesson page on the other. Press **Edit** in any lesson, or **Ctrl+E**.
 
-[tf] You can use your own audio and video files instead of these ones. [t]
-[tf] YouTube videos play well when you open the lesson from your computer. [f]
-```
+- **Cards** for every part, exercise and element: move, edit, add or delete.
+- **Forms** to trim a clip second by second, flip a true or false, or pick the correct option.
+- **About thirty elements** to add, from video and gap fills to role cards, timers and teacher's notes.
+- **Mistakes fix themselves**: unclosed tags, curly quotes, stray lines. Anything the editor can't decide is marked on its card.
+- **Saves to the file**: straight back to `data.md` in Chrome and Edge, as a download in other browsers.
+- **Faithful**: the file stays exactly as it was except for what you change.
 
-Teachers write lessons by hand in Notepad or TextEdit, or ask an AI to write them with the prompts in [`ai/`](ai/). DeepSeek with DeepThink turned on is free and writes clean lessons.
+## Get it
+
+- **[Online](https://jeronimovis.github.io/lessonrender/online/wizard.html)**: the wizard, LessonRender and the editor in your browser. Best for YouTube lessons.
+- **[Flash kit](https://github.com/jeronimovis/lessonrender/raw/main/assets/starter-kit-flash.zip)**: `index.html`, `wizard.html`, `editor.html` and `SKILL.md` in one folder.
+- **[Starter kit](https://github.com/jeronimovis/lessonrender/raw/main/assets/starter-kit.zip)**: the same, plus an example lesson with its audio and video.
 
 ## Where a lesson opens
 
@@ -91,9 +100,7 @@ Browsers limit what a page can load, so each way of opening a lesson can play di
 | YouTube clips | ✗ | ✓ | ✓ |
 | Your recordings and YouTube together | ✗ | ✗ | ✓ |
 
-On your computer, double-click `index.html`. The first time, Chrome and Edge ask you to choose the lesson's folder; after that it opens by itself. In other browsers, choose `data.md`.
-
-LessonRender has no logins and keeps no scores. It is a single page that opens in any browser and runs on cheap or free hosting, such as GitHub Pages.
+LessonRender keeps no scores and asks for no logins. It is a few small pages that open in any browser and run on cheap or free hosting, such as GitHub Pages.
 
 ## Examples
 
@@ -103,26 +110,21 @@ LessonRender has no logins and keeps no scores. It is a single page that opens i
 
 <p align="center"><img src="assets/rust-lesson.png" alt="A LessonRender lesson in the concrete style: What Rust fans like about the game" width="420"></p>
 
-## Downloads
-
-- **[Flash kit](https://github.com/jeronimovis/lessonrender/raw/main/assets/starter-kit-flash.zip)**: a super fast lesson from any material. Attach your texts, images, links or transcripts to an AI with the prompt and `SKILL.md`, then open the lesson in LessonRender online.
-- **[Starter kit](https://github.com/jeronimovis/lessonrender/raw/main/assets/starter-kit.zip)**: the page, a demo lesson, a short audio and video, and the AI files.
-- **[AI files](ai/)**: the four prompts and `SKILL.md`, which teaches any AI assistant the LessonRender format.
-
 ## For the curious
 
 - **[Reference](https://jeronimovis.github.io/lessonrender/assets/LessonRender-reference.html)**: every tag and option, with examples to copy.
 - **[Specification](assets/LessonRender-spec.md)**: the complete notation, written for AI assistants.
-- **How it works**: one HTML file reads the lesson text and builds the page inside the browser. It works on any static host, or straight from a folder on your computer (see [Where a lesson opens](#where-a-lesson-opens)). The only outside resources are Google Fonts and, for YouTube clips, the YouTube player.
+- **[SKILL.md](ai/SKILL.md)**: teaches any AI assistant to write LessonRender lessons, at any level from A1 to C2.
+- **How it works**: `index.html` reads the lesson text and builds the page inside the browser. The editor's preview is a copy of `index.html`, so it shows the lesson exactly as students will see it. The only outside resources are Google Fonts and, for YouTube clips, the YouTube player.
 
 ```
 lessonrender/
 ├── index.html      the website
-├── online/         LessonRender online: paste or open any lesson
+├── online/         LessonRender, the wizard and the editor, online
 ├── lessons/        house-tour/ and feature-guide/
 ├── starter-kit/    the files inside starter-kit.zip
-├── ai/             prompts and SKILL.md
-└── assets/         logo, screenshots, starter-kit.zip, reference, specification
+├── ai/             SKILL.md
+└── assets/         logo, screenshots, kits, reference, specification
 ```
 
 ## Licence
