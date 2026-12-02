@@ -529,6 +529,8 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     <div class="tools">
       <button type="button" class="tool" id="openf" title="Open another lesson file (Ctrl+O)">
         <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="lbl">Open</span></button>
+      <button type="button" class="tool" id="pastef" title="Paste a lesson (Ctrl+V)">
+        <svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg><span class="lbl">Paste</span></button>
       <a class="tool" id="editf" href="editor.html" title="Edit this lesson (Ctrl+E)">
         <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="lbl">Edit</span></a>
       <button type="button" class="tool" id="pr" title="Print">
@@ -1329,9 +1331,33 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   // Edit: hand the lesson on screen to editor.html (same folder) through localStorage
   function goEdit(e) {
     if (e) e.preventDefault();
-    try { if (lastText) localStorage.setItem('lr-handoff', JSON.stringify({ text: lastText, t: Date.now(), dir: DIR_KEY, from: lastFrom, saved: lastSaved })); } catch (x) {}
-    location.href = 'editor.html' + (lastText ? '#from-lesson' : '');
+    var id = Math.random().toString(36).slice(2, 10);
+    if (lastText) {
+      var h = JSON.stringify({ src: 'index', id: id, text: lastText, t: Date.now(), dir: DIR_KEY, from: lastFrom, saved: lastSaved });
+      try { localStorage.setItem('lr-handoff', h); } catch (x) {}
+      try { window.name = 'lr-handoff:' + h; } catch (x) {}       // second way, for browsers that keep storage apart
+    }
+    location.href = 'editor.html' + (lastText ? '#from-lesson=' + id : '');
   }
+  // Paste: the top bar button reads the clipboard; Ctrl+V anywhere on the page works too
+  function looksLikeLesson(t) { return /^---\s*$/m.test(t) || /^#{1,2}\s/m.test(t) || /^\[(tf|m|play|discuss|read|match|bank)\b/im.test(t); }
+  function pasteLesson(t) { t = cleanPaste(t); if (!t.trim() || !looksLikeLesson(t)) return false; nextSaved = false; render(t); return true; }
+  function askPaste(msg) {
+    showDrop(LABEL, msg || 'Press Ctrl+V (⌘V on Mac) to paste the lesson.');
+    var pb = document.getElementById('paste'); if (pb) pb.focus();
+    window.scrollTo(0, 0);
+  }
+  document.getElementById('pastef').addEventListener('click', function () {
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(function (t) { if (!pasteLesson(t)) askPaste('The clipboard doesn’t hold a lesson. Copy the lesson, then press Ctrl+V (⌘V on Mac).'); }, function () { askPaste(); });
+    } else askPaste();
+  });
+  document.addEventListener('paste', function (e) {
+    var tg = e.target, inBox = tg && tg.id === 'paste' && !tg.value.trim();
+    if (!inBox && tg && /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)) return;     // typing an answer: normal paste
+    var t = e.clipboardData && e.clipboardData.getData('text');
+    if (t && pasteLesson(t)) e.preventDefault();
+  });
   document.getElementById('editf').addEventListener('click', goEdit);
   document.addEventListener('keydown', function (e) {
     if (window.parent !== window || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
@@ -1534,9 +1560,21 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     });
   }
 
-  var handoff = null;                       // a lesson sent from editor.html
-  if (location.hash === '#from-editor') { try { handoff = JSON.parse(localStorage.getItem('lr-handoff') || 'null'); } catch (e) {} }
-  if (handoff && handoff.text && handoff.dir === DIR_KEY) { nextFrom = handoff.from || null; nextSaved = handoff.saved !== false; render(handoff.text); }
+  var handoff = null;                       // a lesson sent from editor.html: only the one sent just now (same id)
+  var fromEd = location.hash.match(/^#from-editor(?:=(\w+))?$/);
+  if (fromEd) {
+    var hid = fromEd[1], good = function (h) { return h && h.src === 'editor' && hid && h.id === hid && h.text && h.dir === DIR_KEY; };
+    try { handoff = JSON.parse(localStorage.getItem('lr-handoff') || 'null'); } catch (e) {}
+    if (!good(handoff)) { handoff = null; try { if (window.name.indexOf('lr-handoff:') === 0) handoff = JSON.parse(window.name.slice(11)); } catch (e) {} }
+    if (!good(handoff)) handoff = null;
+    try { window.name = ''; } catch (e) {}
+  }
+  window.addEventListener('hashchange', function () { if (/^#from-editor/.test(location.hash)) location.reload(); });
+  if (handoff) { nextFrom = handoff.from || null; nextSaved = handoff.saved !== false; render(handoff.text); }
+  else if (fromEd) {                         // the editor copied the lesson: ask for it
+    showDrop(LABEL, 'The editor copied your lesson. Click in the box below and paste it (Ctrl+V, or ⌘V on Mac).');
+    var pb = document.getElementById('paste'); if (pb) pb.focus();
+  }
   else if (foreign) showDrop(LABEL, 'This page only opens lessons from its own website. Download the lesson and choose it here, or paste its text below.');
   else if (LOCAL) tryLocal();
   else if (window.fetch) {
