@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LessonRender · Wizard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%23ecebe7'/%3E%3Crect x='18' y='18' width='53' height='53' rx='4' fill='%231c1e21'/%3E%3Cpath d='M82.2 21.2H102M82.2 36.8H102M82.2 52.2H102M82.2 67.8H102M21.2 83.2H102M21.2 98.8H46' stroke='%231c1e21' stroke-width='6.5' stroke-linecap='round'/%3E%3Crect x='53' y='95.55' width='6.5' height='6.5' rx='1' fill='%231f3fb8'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#fbfaf7; --paper:#ffffff; --tile:#ecebe7; --ink:#1c1e21; --muted:#5e6166; --rule:#dcdad4;
+  --accent:#1f3fb8; --accent-ink:#ffffff; --ok:#1d7a46; --warn:#a4541a; --warn-bg:#fbf1e8; --field:#ffffff;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+[data-theme="dark"]{
+  --bg:#141619; --paper:#1a1d21; --tile:#24282d; --ink:#e9e7e2; --muted:#a3a6ab; --rule:#33383e;
+  --accent:#9db0ff; --accent-ink:#141619; --ok:#7fd3a0; --warn:#f0b27a; --warn-bg:#2b2219; --field:#1f2226;
+}
+*{box-sizing:border-box}
+html{background:var(--bg);color:var(--ink)}
+body{margin:0;font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:780px;margin:0 auto;padding:28px 22px 80px}
+
+/* Masthead */
+.mast{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:3px double var(--ink);padding-bottom:14px}
+.brand{display:flex;align-items:center;gap:14px}
+.brand svg{width:46px;height:46px;flex:none}
+.kicker{font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+h1{font:600 34px/1.05 var(--serif);margin:4px 0 0;letter-spacing:-.01em}
+.dek{font:italic 18px/1.45 var(--serif);color:var(--muted);margin:14px 0 26px}
+.theme{background:none;border:1px solid var(--rule);color:var(--ink);border-radius:999px;padding:6px 12px;font:500 13px var(--sans);cursor:pointer}
+.theme:hover{border-color:var(--ink)}
+
+/* Path chooser */
+.paths{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.paths button{text-align:left;background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;color:var(--ink);cursor:pointer;font:600 15px/1.3 var(--serif)}
+.paths button small{display:block;font:400 12.5px/1.35 var(--sans);color:var(--muted);margin-top:3px}
+.paths button:hover{border-color:var(--muted)}
+.paths button[aria-selected="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.paths button[aria-selected="true"]::before{content:"● ";color:var(--accent);font-size:11px;vertical-align:2px}
+
+/* Steps */
+.step{border-top:1px solid var(--rule);padding:26px 0 8px;margin-top:22px}
+.step-head{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+.num{font:600 40px/1 var(--serif);color:var(--accent);min-width:28px}
+h2{font:600 24px/1.2 var(--serif);margin:0}
+.lede{color:var(--muted);margin:0 0 16px 42px;font-size:15px}
+.body{margin-left:42px}
+@media (max-width:620px){.lede,.body{margin-left:0}.paths{grid-template-columns:1fr}h1{font-size:28px}}
+
+/* Fields */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.full{grid-column:1/-1}
+@media (max-width:620px){.grid{grid-template-columns:1fr}}
+label.f{display:block}
+label.f > span{display:block;font:600 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+label.f > span em{font-style:normal;font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)}
+input,select,textarea{width:100%;font:15px/1.4 var(--sans);color:var(--ink);background:var(--field);border:1px solid var(--rule);border-radius:7px;padding:9px 11px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+textarea{font:13.5px/1.5 var(--mono);min-height:170px;resize:vertical}
+.hint{font-size:12.5px;color:var(--muted);margin-top:5px}
+.inrow{display:flex;align-items:center;gap:8px}
+.inrow input{flex:1}
+.inrow .btn{white-space:nowrap;padding:9px 13px;font-size:14px}
+.inrow .unit{color:var(--muted);font-size:14px}
+.bad{border-color:var(--warn)!important;background:var(--warn-bg)}
+
+/* Buttons */
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:4px 0 14px}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:8px;padding:11px 18px;font:600 15px var(--sans);cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--rule)}
+.btn.ghost:hover{border-color:var(--ink);filter:none}
+.btn.small{padding:6px 11px;font-size:13px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;filter:none}
+.btn.done{background:var(--ok);border-color:var(--ok)}
+a.link{color:var(--accent);font-weight:600;text-decoration:none;font-size:14px}
+a.link:hover{text-decoration:underline}
+.ais{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;color:var(--muted)}
+
+/* Notes & checks */
+.note{font-size:14px;background:var(--tile);border-radius:8px;padding:10px 13px;margin:0 0 14px}
+.note b{font-weight:600}
+.checks{list-style:none;padding:0;margin:10px 0 4px;font-size:14px}
+.checks li{display:flex;gap:8px;align-items:flex-start;margin:5px 0}
+.checks .i{flex:none;width:18px;text-align:center;font-weight:700}
+.checks .ok .i{color:var(--ok)}
+.checks .no .i{color:var(--warn)}
+.checks .no{color:var(--ink)}
+.checks .fix{margin-top:6px}
+.paste-head{display:flex;justify-content:space-between;align-items:flex-end;margin:6px 0 6px}
+.paste-head span{font:600 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase}
+
+details{margin:2px 0 12px}
+summary{cursor:pointer;font-size:13.5px;color:var(--muted)}
+summary:hover{color:var(--ink)}
+pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 var(--mono);background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;max-height:340px;overflow:auto;margin:8px 0 0}
+
+.foot{border-top:3px double var(--ink);margin-top:34px;padding-top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font:500 14px var(--sans);transition:.2s;pointer-events:none;z-index:9}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="mast">
+  <div class="brand">
+    <svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="26" fill="var(--tile)"/><rect x="18" y="18" width="53" height="53" rx="4" fill="var(--ink)"/><path d="M55.6 60.4H55.2L52 58.9H37.9V57H54.7L51.3 57.9L57.4 49L58.2 49.2ZM42.6 30.3V58.9H30.8V58.1L34.1 57.2V30.3L30.8 29.4V28.6H45.9V29.4Z" fill="var(--tile)"/><path d="M82.2 21.2H102M82.2 36.8H102M82.2 52.2H102M82.2 67.8H102M21.2 83.2H102M21.2 98.8H46" stroke="var(--ink)" stroke-width="6.5" stroke-linecap="round" opacity="0.82"/><rect x="53" y="95.55" width="6.5" height="6.5" rx="1" fill="var(--accent)"/><rect x="63" y="95.55" width="6.5" height="6.5" rx="1" fill="var(--accent)" opacity="0.6"/><rect x="73" y="95.55" width="6.5" height="6.5" rx="1" fill="var(--accent)" opacity="0.3"/></svg>
+    <div><div class="kicker">LessonRender</div><h1>Lesson Wizard</h1></div>
+  </div>
+  <button class="theme" id="themeBtn" type="button">Dark</button>
+</header>
+
+<p class="dek">Make a lesson in three steps: fill in your choices, copy, paste.</p>
+
+<div class="paths" role="tablist" aria-label="What is the lesson made from?">
+  <button type="button" role="tab" data-path="youtube">YouTube video<small>Gemini writes the script</small></button>
+  <button type="button" role="tab" data-path="audio">My audio or video file<small>an .mp3 or .mp4 you have</small></button>
+  <button type="button" role="tab" data-path="materials">My own text<small>article, notes, story, links…</small></button>
+</div>
+
+<!-- STEP 1 -->
+<section class="step">
+  <div class="step-head"><span class="num">1</span><h2>Your choices</h2></div>
+  <p class="lede">Empty boxes are fine: the AI will use its defaults and tell you.</p>
+  <div class="body grid">
+    <label class="f full" data-for="youtube"><span>Video link</span>
+      <div class="inrow"><input id="link" type="url" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off">
+      <a class="btn ghost" id="ytBtn" href="https://www.youtube.com/" target="_blank" rel="noopener">Open YouTube ↗</a></div></label>
+
+    <label class="f full" data-for="audio"><span>File name</span>
+      <input id="file" list="fileList" placeholder="audio.mp3" autocomplete="off">
+      <datalist id="fileList"><option value="audio.mp3"><option value="video.mp4"></datalist>
+      <div class="hint">The name the file will have in the lesson folder.</div></label>
+
+    <label class="f full"><span>Learners</span>
+      <input id="learners" list="learnersList" placeholder="e.g. adults at work, university students, architects" autocomplete="off">
+      <datalist id="learnersList"><option value="adults at work"><option value="university students"><option value="teenagers"><option value="architects and architectural engineers"></datalist></label>
+
+    <label class="f"><span>Level</span>
+      <select id="level"><option value="">—</option><option>A1</option><option>A2</option><option selected>B1</option><option>B2</option><option>C1</option><option>C2</option></select></label>
+
+    <label class="f"><span>Class length</span>
+      <div class="inrow"><input id="length" type="number" min="5" max="240" step="5" value="60" inputmode="numeric"><span class="unit">minutes</span></div></label>
+
+    <label class="f" data-for="youtube"><span>Number of clips</span>
+      <select id="clips"><option>2</option><option selected>3</option><option>4</option></select>
+      <div class="hint">2–3 for 30–60 minutes · 3–4 for longer classes</div></label>
+
+    <label class="f"><span>Style</span>
+      <select id="style">
+        <option value="classic">Classic</option><option value="modern">Modern</option>
+        <option value="editorial" selected>Editorial</option><option value="blueprint">Blueprint</option>
+        <option value="concrete">Concrete</option><option value="notebook">Notebook</option>
+      </select></label>
+
+    <label class="f full" data-for="materials"><span>Topic or aim <em>(optional)</em></span>
+      <input id="topic" placeholder="e.g. talking about housing, the past simple, preparing for a job interview" autocomplete="off"></label>
+
+    <label class="f full"><span>Focus and extras <em>(optional)</em></span>
+      <input id="focus" placeholder="e.g. vocabulary for work, the past simple, more speaking, a role play" autocomplete="off"></label>
+
+    <label class="f full" data-for="materials"><span>File names <em>(optional)</em></span>
+      <input id="filenames" placeholder="e.g. photo1.jpg, interview.mp3" autocomplete="off">
+      <div class="hint">Only if the lesson shows your images, audio or video.</div></label>
+  </div>
+</section>
+
+<!-- STEP 2 · GEMINI -->
+<section class="step" data-for="youtube audio">
+  <div class="step-head"><span class="num">2</span><h2>Ask Gemini for the script</h2></div>
+  <p class="lede" id="gemLede">Copy the prompt, paste it into Gemini, then paste Gemini's whole answer below.</p>
+  <div class="body">
+    <p class="note" data-for="audio">In Gemini, first <b>attach your audio or video file</b> with the + button, then paste the prompt.</p>
+    <div class="actions">
+      <button class="btn" id="copyGemini" type="button">Copy for Gemini</button>
+      <a class="btn ghost" href="https://gemini.google.com/app" target="_blank" rel="noopener">Open Gemini ↗</a>
+    </div>
+    <details><summary>See the prompt</summary><pre id="pvGemini"></pre></details>
+
+    <div class="paste-head"><span>Gemini's answer</span><button class="btn ghost small" id="pasteBtn" type="button">Paste</button></div>
+    <textarea id="gem" spellcheck="false" placeholder="Paste Gemini's whole answer here, from the first line to the last."></textarea>
+    <ul class="checks" id="checks" hidden></ul>
+  </div>
+</section>
+
+<!-- STEP 2 · MATERIALS -->
+<section class="step" data-for="materials">
+  <div class="step-head"><span class="num">2</span><h2>Your materials</h2></div>
+  <p class="lede">Paste text and links here. Images, PDFs or audio: attach them to the AI in step 3.</p>
+  <div class="body">
+    <textarea id="mat" spellcheck="false" placeholder="Paste an article, your notes, a story, a transcript with times, links…"></textarea>
+    <div class="hint">For exact video clips, paste a transcript with times (the YouTube path gives you one).</div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section class="step">
+  <div class="step-head"><span class="num">3</span><h2>Make the lesson</h2></div>
+  <p class="lede" id="finalLede">Open any AI, attach <b>SKILL.md</b>, and paste.</p>
+  <div class="body">
+    <div class="actions">
+      <button class="btn" id="copyFinal" type="button">Copy final prompt</button>
+      <span class="ais">Open: <a class="link" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
+        <a class="link" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a>
+        <a class="link" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
+        <a class="link" href="https://chat.deepseek.com/" target="_blank" rel="noopener">DeepSeek</a></span>
+    </div>
+    <p class="hint" id="finalWait" hidden>Paste Gemini's answer in step 2 first.</p>
+    <details><summary>See the prompt</summary><pre id="pvFinal"></pre></details>
+    <p class="note">The AI answers with your lesson in a box. Copy it and open it in
+      <a class="link" href="https://jeronimovis.github.io/lessonrender/online/" target="_blank" rel="noopener">LessonRender ↗</a></p>
+  </div>
+</section>
+
+<footer class="foot">
+  <span>Your choices are kept for next time.</span>
+  <button class="btn ghost small" id="newBtn" type="button">New lesson</button>
+</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ================= PROMPTS (copied word for word from the LessonRender .txt files) ================= -->
+<script id="prompts">
+const TOP = "==== TEACHER'S CHOICES ====";
+const END = "===========================";
+const line = (label, v) => {
+  v = (v == null ? "" : String(v)).replace(/\s*\n\s*/g, " ").trim();
+  return v ? label + " " + v : label;
+};
+
+/* 1-script-from-youtube.txt */
+const YT_BODY = `I am an English teacher preparing a listening lesson for the learners above. Watch the video and give me the information below. Accuracy matters more than speed: do not paraphrase, invent or guess. Write every time as plain text in [mm:ss] format, never as a link.
+
+0. MY CHOICES
+Start your answer with the TEACHER'S CHOICES block above, copied exactly as I wrote it, including the ==== lines. Another assistant will use it to write the lesson.
+
+1. VIDEO DETAILS
+- Exact title, channel name, total length (mm:ss) and the video link.
+- The speakers: their names if they say them or they appear on screen or in the title; otherwise a role (Narrator, Interviewer, Guide, Customer). Never "Speaker 1" or "Speaker 2".
+- The speakers' accents.
+
+2. WORD-FOR-WORD TRANSCRIPT WITH TIMES
+- The full transcript, word for word, in blocks of about 5 to 10 seconds.
+- Start each block with its start and end time: [mm:ss–mm:ss].
+- Start each turn with the speaker's name or role and a colon, e.g. "Rob Mills: …".
+- Mark anything unclear as [UNCERTAIN], and music or noise as [Music] or [Noise].
+- Mark the intro, any advert or sponsor message, the outro and the credits, with their times.
+
+3. SUGGESTED CLIPS
+Suggest the number of clips chosen above, each 60 to 120 seconds long, with exact start and end times. Start and end at a natural pause, never in the middle of a sentence. Skip the intro, adverts and credits. For each clip give:
+- a one-line summary;
+- 8 to 12 useful words or phrases for these learners, each with the time it is said.
+
+4. LANGUAGE AND DISCUSSION
+- Grammar: 3 to 5 sentences from the video that show a structure worth teaching at this level, each with its time. Only sentences that are correct in written English.
+- Discussion: 3 to 5 moments that could start a good class discussion, each with its time and a one-line reason.
+
+5. CHECKS
+- Which parts have music, people speaking at the same time, or very fast speech?
+- Is anything shown only on screen (text, charts, pictures) that learners would need to see?
+- Which times are you least sure about?
+
+Give everything as one plain-text answer I can copy, without tables or links. Do not summarise instead of transcribing.`;
+
+/* 2-script-from-audio.txt */
+const AU_BODY = `I am an English teacher. Listen to the attached file and give me:
+
+0. Start your answer with the TEACHER'S CHOICES block above, copied exactly as I wrote it, including the ==== lines. Another assistant will use it to write the lesson.
+1. A word-for-word transcript, in blocks of about 10 seconds. Start each block with its start and end time as plain text: [mm:ss–mm:ss]. Start each turn with the speaker's name or role and a colon (e.g. "Teacher: …"). Mark anything unclear as [UNCERTAIN] and music as [Music].
+2. The total length of the file (mm:ss).
+3. One or two good clips of 20 to 90 seconds, with exact start and end times at natural pauses, and a one-line summary of each.
+4. 6 to 10 useful words or phrases for these learners, each with the time it is said.
+
+Do not paraphrase, invent or guess. Give everything as plain text I can copy, without tables or links.`;
+
+/* 3-make-the-lesson.txt */
+const MAKE = `Follow the attached SKILL.md exactly to create a LessonRender lesson file from the script below.
+- The script starts with the teacher's choices, between ==== lines: the video link or file name, learners, level, class length, style, and any focus or extras. Use them for the whole lesson.
+- If a choice is missing or still in [brackets], use the defaults in SKILL.md section 0 and say so in your summary.
+- Use only the notation in SKILL.md (Part B). Check the file against its Final checklist before you answer.
+- Use the video link or file name from the choices in every [play] line, with times taken from the script.
+- Skip the intro, adverts and credits.
+- Put the whole lesson in ONE code block that starts with \`\`\`markdown and contains nothing else.
+- After the code block, give me a short summary: the clips with their times, the vocabulary, the grammar point and anything I need to prepare.
+
+SCRIPT:`;
+
+/* 4-lesson-from-your-materials.txt */
+const MAT_BODY = `Follow the attached SKILL.md exactly to create ONE LessonRender lesson file for the learners above, built from everything I attached or pasted below.
+
+1. Read all my materials first.
+   - Work out the topic, the most useful content and the language worth teaching at this level.
+   - The materials are the source of every fact, quote and answer in the lesson. Every answer must be checkable in them.
+   - If the materials are too long, choose the best parts for the class length. If they are too short, add tasks that use them more deeply, and speaking.
+   - If a material is unreadable or you cannot open it, leave it out and say so in the summary.
+
+2. Turn each kind of material into the right LessonRender blocks (SKILL.md Part B):
+   - Text (articles, notes, stories, worksheets): a [read] block. Keep the teacher's words; if a text is long, use an extract of the right length for the level (SKILL.md section 2.2) and write its source after " | " on the [read] line. Base gap fills, [tf], [m], [short], [order] and [long] items on it.
+   - Images: an [img] line with a short caption, used for a lead-in, description, prediction or discussion. Use the names in FILE NAMES, in the order I attached the images; if none are given, call them image01.png, image02.png… in that order. Base no answer on a detail you are unsure you can see.
+   - YouTube links or video and audio files WITH a timed transcript: [play] lines with clips and times taken only from the transcript, and listening tasks as in SKILL.md sections 3–7.
+   - YouTube links or video and audio files WITHOUT a transcript: one [play] line with no times (it plays the whole recording), used for a gist question or discussion only. Write no detail questions about it and invent no times.
+   - Web page links: use their content only if you can open and read them. Otherwise add a [link] card and say so in the summary.
+   - Vocabulary lists, grammar notes or exam tasks from the teacher: keep them, in the right tags ([vocab], [match], [note], exercises).
+
+3. Build the lesson with SKILL.md Part A: the level profile (section 2), the lesson arc (section 5, adapted for reading or mixed material), the right tags (section 6) and the rules for good items (section 7). The minutes of all ## exercises add up to the class length. End with one [teacher] block: the materials used, the plan, timing, what to cut, easier and harder options, and homework.
+
+4. Check the file against the Final checklist in SKILL.md Part B, section 12, and fix anything that fails.
+
+5. Deliver as SKILL.md section 11 says: the whole lesson in ONE code block that starts with \`\`\`markdown and contains nothing else. After the code block, a short summary: which materials you used and how, which you left out and why, the file names the teacher must put in the lesson folder (and which image is which), the vocabulary and grammar chosen, and any defaults you used for choices left in [brackets].
+
+MATERIALS:`;
+
+function choicesBlock(path, c){
+  const rows = path === "youtube" ? [
+    line("VIDEO LINK:", c.link), line("LEARNERS:", c.learners), line("LEVEL:", c.level),
+    line("CLASS LENGTH:", c.length), line("NUMBER OF CLIPS:", c.clips), line("STYLE:", c.style),
+    line("FOCUS AND EXTRAS (optional):", c.focus)
+  ] : path === "audio" ? [
+    line("FILE NAME:", c.file), line("LEARNERS:", c.learners), line("LEVEL:", c.level),
+    line("CLASS LENGTH:", c.length), line("STYLE:", c.style), line("FOCUS AND EXTRAS (optional):", c.focus)
+  ] : [
+    line("LEARNERS:", c.learners), line("LEVEL:", c.level), line("CLASS LENGTH:", c.length),
+    line("STYLE:", c.style), line("TOPIC OR AIM (optional):", c.topic),
+    line("FOCUS AND EXTRAS (optional):", c.focus), line("FILE NAMES (optional):", c.filenames)
+  ];
+  return [TOP, ...rows, END].join("\n");
+}
+function geminiPrompt(path, c){
+  return choicesBlock(path, c) + "\n\n" + (path === "audio" ? AU_BODY : YT_BODY);
+}
+function finalPrompt(path, c, pasted){
+  pasted = (pasted || "").replace(/\r\n?/g, "\n").trim();
+  if (path === "materials") return choicesBlock(path, c) + "\n\n" + MAT_BODY + (pasted ? "\n" + pasted : "");
+  return MAKE + "\n" + pasted;
+}
+</script>
+
+<!-- ================= APP ================= -->
+<script>
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d){ try { const v = localStorage.getItem("lrw." + k); return v === null ? d : v; } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem("lrw." + k, v); } catch(e){} }
+};
+const FIELDS = ["link","file","learners","level","length","clips","style","topic","focus","filenames"];
+let path = store.get("path", "youtube");
+let clipsTouched = store.get("clipsTouched", "") === "1";
+
+/* Theme (light by default) */
+function setTheme(t){
+  document.documentElement.dataset.theme = t;
+  $("themeBtn").textContent = t === "dark" ? "Light" : "Dark";
+  $("themeBtn").setAttribute("aria-label", "Switch to " + (t === "dark" ? "light" : "dark") + " theme");
+  store.set("theme", t);
+}
+$("themeBtn").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+setTheme(store.get("theme", "light"));
+
+/* Load saved values */
+FIELDS.forEach(f => { const v = store.get("f." + f, null); if (v !== null) $(f).value = v; });
+$("mat").value = store.get("mat", "");
+
+function choices(){
+  const c = {};
+  FIELDS.forEach(f => c[f] = $(f).value.trim());
+  c.length = c.length ? c.length + " minutes" : "";
+  return c;
+}
+const gemKey = () => "gem." + path;
+
+/* Path switch */
+function setPath(p){
+  path = p; store.set("path", p);
+  document.querySelectorAll(".paths button").forEach(b => b.setAttribute("aria-selected", b.dataset.path === p));
+  document.querySelectorAll("[data-for]").forEach(el => el.hidden = !el.dataset.for.split(" ").includes(p));
+  $("gem").value = store.get(gemKey(), "");
+  const skill = '<a class="link" href="https://jeronimovis.github.io/lessonrender/ai/SKILL.md" target="_blank" rel="noopener">SKILL.md ↗</a>';
+  $("finalLede").innerHTML = p === "materials"
+    ? "Open any AI, attach " + skill + " and any files (images, PDFs, audio), then paste."
+    : "Open any AI, attach " + skill + ", and paste.";
+  refresh();
+}
+document.querySelectorAll(".paths button").forEach(b => b.onclick = () => setPath(b.dataset.path));
+
+/* Clips follow class length until you pick them yourself */
+function suggestClips(){
+  if (clipsTouched) return;
+  const n = parseInt($("length").value, 10);
+  if (!n) return;
+  $("clips").value = n <= 40 ? "2" : n <= 60 ? "3" : "4";
+  store.set("f.clips", $("clips").value);
+}
+$("clips").addEventListener("change", () => { clipsTouched = true; store.set("clipsTouched", "1"); });
+$("length").addEventListener("input", suggestClips);
+
+FIELDS.forEach(f => $(f).addEventListener("input", () => { store.set("f." + f, $(f).value); $(f).classList.remove("bad"); refresh(); }));
+FIELDS.forEach(f => $(f).addEventListener("change", () => { store.set("f." + f, $(f).value); refresh(); }));
+$("gem").addEventListener("input", () => { store.set(gemKey(), $("gem").value); refresh(); });
+$("mat").addEventListener("input", () => { store.set("mat", $("mat").value); refresh(); });
+
+/* Checks on Gemini's answer */
+const TIME_RE = /\[\s*\d{1,2}:\d{2}(?::\d{2})?\s*[–—-]\s*\d{1,2}:\d{2}(?::\d{2})?\s*\]/g;
+const STARTS_RE = /^[\s`*#>_]*(?:markdown|text|plaintext)?[\s`*#>_]*={3,}\s*TEACHER[’'`]?S CHOICES\s*={3,}/i;
+const FIX_MSG = "Please give me the full word-for-word transcript.";
+
+function renderChecks(){
+  const t = $("gem").value, ul = $("checks");
+  if (!t.trim()){ ul.hidden = true; ul.innerHTML = ""; return; }
+  const starts = STARTS_RE.test(t);
+  const times = (t.match(TIME_RE) || []).length;
+  ul.hidden = false;
+  ul.innerHTML =
+    (starts ? `<li class="ok"><span class="i">✓</span><span>Starts with your choices.</span></li>`
+            : `<li class="no"><span class="i">!</span><span>It doesn't start with your choices.<div class="fix"><button class="btn ghost small" id="addChoices" type="button">Add my choices at the top</button></div></span></li>`) +
+    (times >= 5 ? `<li class="ok"><span class="i">✓</span><span>Transcript with times (${times} timed lines).</span></li>`
+                : `<li class="no"><span class="i">!</span><span>${times ? "Only " + times + " timed lines" : "No times like [01:26–01:40]"}: Gemini may have written a summary. Send it this:<div class="fix"><button class="btn ghost small" id="copyFix" type="button">Copy “${FIX_MSG}”</button></div></span></li>`);
+  const add = $("addChoices");
+  if (add) add.onclick = () => {
+    $("gem").value = choicesBlock(path, choices()) + "\n\n" + $("gem").value.replace(/^\s+/, "");
+    store.set(gemKey(), $("gem").value); refresh(); toast("Choices added at the top");
+  };
+  const fx = $("copyFix");
+  if (fx) fx.onclick = () => copy(FIX_MSG, fx, "Copied");
+}
+
+function refresh(){
+  const c = choices();
+  $("ytBtn").href = /^https?:\/\//i.test(c.link) ? c.link : "https://www.youtube.com/";
+  $("ytBtn").textContent = /^https?:\/\//i.test(c.link) ? "Open video ↗" : "Open YouTube ↗";
+  if (path !== "materials") $("pvGemini").textContent = geminiPrompt(path, c);
+  const needsGem = path !== "materials" && !$("gem").value.trim();
+  $("copyFinal").disabled = needsGem;
+  $("finalWait").hidden = !needsGem;
+  $("pvFinal").textContent = needsGem ? "(Paste Gemini's answer in step 2 first.)" : finalPrompt(path, c, path === "materials" ? $("mat").value : $("gem").value);
+  if (path !== "materials") renderChecks();
+}
+
+/* Copy */
+async function copy(text, btn, label){
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly",""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand("copy"); } catch(_){}
+    ta.remove();
+  }
+  if (!ok){ toast("Couldn't copy. Open “See the prompt” and copy it by hand."); return false; }
+  if (btn){
+    const old = btn.dataset.label || btn.textContent; btn.dataset.label = old;
+    btn.textContent = "✓ " + (label || "Copied"); btn.classList.add("done");
+    clearTimeout(btn._t); btn._t = setTimeout(() => { btn.textContent = old; btn.classList.remove("done"); }, 1800);
+  }
+  return true;
+}
+
+function requireField(id, msg){
+  if ($(id).value.trim()) return true;
+  $(id).classList.add("bad"); $(id).focus(); toast(msg); return false;
+}
+
+$("copyGemini").onclick = () => {
+  if (path === "youtube" && !requireField("link", "Paste the YouTube link first.")) return;
+  if (path === "audio" && !requireField("file", "Write the file name first.")) return;
+  copy(geminiPrompt(path, choices()), $("copyGemini"), "Copied · now paste in Gemini");
+};
+$("copyFinal").onclick = () => {
+  const pasted = path === "materials" ? $("mat").value : $("gem").value;
+  copy(finalPrompt(path, choices(), pasted), $("copyFinal"), "Copied · attach SKILL.md and paste");
+  if (path === "materials" && !$("mat").value.trim()) toast("No text pasted: remember to attach your files.");
+};
+
+$("pasteBtn").onclick = async () => {
+  try {
+    const t = await navigator.clipboard.readText();
+    if (!t.trim()){ toast("The clipboard is empty."); return; }
+    $("gem").value = t; store.set(gemKey(), t); refresh(); toast("Pasted");
+  } catch(e){ $("gem").focus(); toast("Click in the box and press Ctrl+V (⌘V on Mac)."); }
+};
+
+$("newBtn").onclick = () => {
+  if (!confirm("Start a new lesson? This clears the link, Gemini's answers, your materials, topic and focus. Learners, level, length and style stay.")) return;
+  ["link","topic","focus","filenames"].forEach(f => { $(f).value = ""; store.set("f." + f, ""); });
+  $("gem").value = ""; store.set("gem.youtube", ""); store.set("gem.audio", "");
+  $("mat").value = ""; store.set("mat", "");
+  refresh(); window.scrollTo({top:0, behavior:"smooth"});
+  toast("Ready for a new lesson");
+};
+
+let tt;
+function toast(msg){ const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 2400); }
+
+if (store.get("f.length", null) === null) suggestClips();
+setPath(path);
+</script>
+</body>
+</html>
