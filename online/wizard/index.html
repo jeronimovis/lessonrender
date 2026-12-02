@@ -122,7 +122,7 @@ pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 var(--mono);backg
 <p class="dek">Make a lesson in three steps: fill in your choices, copy, paste.</p>
 
 <div class="paths" role="tablist" aria-label="What is the lesson made from?">
-  <button type="button" role="tab" data-path="youtube">YouTube video<small>Gemini writes the script</small></button>
+  <button type="button" role="tab" data-path="youtube">YouTube video<small>free transcript, no Gemini</small></button>
   <button type="button" role="tab" data-path="materials">My own text<small>article, notes, story, links…</small></button>
   <button type="button" role="tab" data-path="audio">My audio or video file<small>an .mp3 or .mp4 you have</small></button>
 </div>
@@ -174,8 +174,27 @@ pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 var(--mono);backg
   </div>
 </section>
 
-<!-- STEP 2 · GEMINI -->
-<section class="step" data-for="youtube audio">
+<!-- STEP 2 · YOUTUBE TRANSCRIPT -->
+<section class="step" data-for="youtube">
+  <div class="step-head"><span class="num">2</span><h2>Get the transcript</h2></div>
+  <p class="lede">Open the transcript, check <b>Timestamp ON</b>, click <b>Copy</b>, then paste it below. The wizard tidies it for you.</p>
+  <div class="body">
+    <div class="actions">
+      <a class="btn" id="trOpen" href="#" target="_blank" rel="noopener">Plan A: Open transcript ↗</a>
+      <a class="btn ghost" data-site="MiniWebTool" data-steps="Get transcript, choose English, Copy" href="https://miniwebtool.com/youtube-transcript-generator/" target="_blank" rel="noopener">Plan B: MiniWebTool ↗</a>
+      <a class="btn ghost" data-site="NoteGPT" data-steps="Generate, Timestamp on, Copy" href="https://notegpt.io/youtube-transcript-generator" target="_blank" rel="noopener">Plan C: NoteGPT ↗</a>
+    </div>
+    <p class="hint" style="margin:-4px 0 12px"><b>A</b> opens the transcript directly. <b>B</b> and <b>C</b> copy the video link for you: paste it on the site, then<br>
+      B: click Get transcript, choose <b>English</b> in Captions, keep Timestamps on, Copy.<br>
+      C: click Generate, turn on Timestamp, Copy. Use C if the video has no captions.</p>
+    <div class="paste-head"><span>Transcript</span><button class="btn ghost small" id="trPaste" type="button">Paste</button></div>
+    <textarea id="tr" spellcheck="false" placeholder="Paste the transcript here, with its times."></textarea>
+    <ul class="checks" id="trChecks" hidden></ul>
+  </div>
+</section>
+
+<!-- STEP 2 · GEMINI (audio) -->
+<section class="step" data-for="audio">
   <div class="step-head"><span class="num">2</span><h2>Ask Gemini for the script</h2></div>
   <p class="lede" id="gemLede">Copy the prompt, paste it into Gemini, then paste Gemini's whole answer below.</p>
   <div class="body">
@@ -339,9 +358,17 @@ function choicesBlock(path, c){
 function geminiPrompt(path, c){
   return choicesBlock(path, c) + "\n\n" + (path === "audio" ? AU_BODY : YT_BODY);
 }
+/* YouTube path: the transcript comes from YouTube's captions, not from Gemini */
+const MAKE_YT = MAKE.replace("- Skip the intro, adverts and credits.",
+  "- Skip the intro, adverts and credits.\n- The transcript comes from YouTube's captions: it may have no speaker names and little punctuation. Choose the clips yourself (the number of clips in the choices), 60 to 120 seconds each, starting and ending at natural pauses. Name speakers by role if you need to.");
+
 function finalPrompt(path, c, pasted){
   pasted = (pasted || "").replace(/\r\n?/g, "\n").trim();
   if (path === "materials") return choicesBlock(path, c) + "\n\n" + MAT_BODY + (pasted ? "\n" + pasted : "");
+  if (path === "youtube"){
+    const len = transcriptLength(pasted);
+    return MAKE_YT + "\n" + choicesBlock(path, c) + "\n\nTRANSCRIPT" + (len ? " (about " + len + " long)" : "") + ":\n" + pasted;
+  }
   return MAKE + "\n" + pasted;
 }
 </script>
@@ -434,6 +461,87 @@ const TIME_RE = /\[\s*\d{1,2}:\d{2}(?::\d{2})?\s*[–—-]\s*\d{1,2}:\d{2}(?::\d
 const STARTS_RE = /^[\s`*#>_]*(?:markdown|text|plaintext)?[\s`*#>_]*={3,}\s*TEACHER[’'`]?S CHOICES\s*={3,}/i;
 const FIX_MSG = "Please give me the full word-for-word transcript.";
 
+/* ---- Transcript tidy-up: any "time + text" format → [mm:ss–mm:ss] blocks of about 5–10 s ---- */
+const TS = String.raw`(?:\d{1,2}:)?\d{1,2}:\d{2}(?:[.,]\d+)?`;
+const LINE_RE = new RegExp(String.raw`^\s*[\[(]?(${TS})[\])]?\s*(?:[-–—:|]\s+)?(.*)$`);
+const toSec = t => t.replace(/[.,]\d+$/, "").split(":").reduce((a, b) => a * 60 + +b, 0);
+function fmtTime(s){
+  s = Math.max(0, Math.round(s));
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60, p = n => String(n).padStart(2, "0");
+  return h ? h + ":" + p(m) + ":" + p(x) : p(m) + ":" + p(x);
+}
+function parseTimed(raw){
+  let t = raw.replace(/\r\n?/g, "\n");
+  /* everything on one line? split it before each time */
+  if ((t.match(/\n/g) || []).length < 3)
+    t = t.replace(new RegExp(String.raw`(^|\s)[\[(]?(${TS})[\])]?(?=\s)`, "g"), "\n$2");
+  const segs = [];
+  for (const ln of t.split("\n")){
+    if (/^\s*\d+\s*$/.test(ln)) continue;                       // subtitle numbers
+    const m = ln.match(LINE_RE);
+    if (m){
+      const text = /-->/.test(m[2]) ? "" : m[2].trim();         // .srt / .vtt time lines
+      segs.push({s: toSec(m[1]), text});
+    } else if (ln.trim() && segs.length){
+      const g = segs[segs.length - 1];
+      g.text = (g.text ? g.text + " " : "") + ln.trim();
+    }
+  }
+  return segs.filter(s => s.text).sort((a, b) => a.s - b.s);
+}
+function groupBlocks(segs){
+  const out = [];
+  let i = 0;
+  while (i < segs.length){
+    const start = segs[i].s;
+    let text = segs[i].text, j = i + 1;
+    while (j < segs.length){
+      const dur = segs[j].s - start;
+      if (dur >= 10) break;
+      if (dur >= 5 && /[.?!…]["”’)]?$/.test(text)) break;
+      text += " " + segs[j].text; j++;
+    }
+    const last = segs[segs.length - 1];
+    const end = j < segs.length ? segs[j].s
+      : last.s + Math.max(2, Math.min(8, Math.round(last.text.split(/\s+/).length / 2.5)));
+    out.push("[" + fmtTime(start) + "–" + fmtTime(end) + "] " + text.replace(/\s+/g, " "));
+    i = j;
+  }
+  return out;
+}
+function tidyTranscript(raw){
+  if ((raw.match(TIME_RE) || []).length >= 3) return {text: raw.trim(), n: 0};   // already in blocks
+  const segs = parseTimed(raw);
+  if (segs.length < 3) return {text: raw, n: 0};
+  const b = groupBlocks(segs);
+  return {text: b.join("\n"), n: b.length};
+}
+function transcriptLength(t){
+  const all = (t || "").match(TIME_RE);
+  if (!all) return "";
+  const m = all[all.length - 1].match(/[–—-]\s*([\d:]+)/);
+  return m ? m[1] : "";
+}
+function videoId(url){
+  const m = (url || "").match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live)\/)([\w-]{11})/);
+  return m ? m[1] : "";
+}
+function setTranscript(raw, quiet){
+  const r = tidyTranscript(raw);
+  $("tr").value = r.text; store.set("tr", r.text); refresh();
+  if (!quiet) toast(r.n ? "Done: " + r.n + " timed blocks" : "Pasted");
+}
+
+function renderTrChecks(){
+  const t = $("tr").value, ul = $("trChecks");
+  if (!t.trim()){ ul.hidden = true; ul.innerHTML = ""; return; }
+  const n = (t.match(TIME_RE) || []).length, len = transcriptLength(t);
+  ul.hidden = false;
+  ul.innerHTML = n >= 5
+    ? `<li class="ok"><span class="i">✓</span><span>Transcript with times: ${n} blocks${len ? ", about " + len : ""}.</span></li>`
+    : `<li class="no"><span class="i">!</span><span>No times found. On the transcript page, turn <b>Timestamp ON</b>, click Copy again and paste here.</span></li>`;
+}
+
 function renderChecks(){
   const t = $("gem").value, ul = $("checks");
   if (!t.trim()){ ul.hidden = true; ul.innerHTML = ""; return; }
@@ -458,13 +566,48 @@ function refresh(){
   const c = choices();
   $("ytBtn").href = /^https?:\/\//i.test(c.link) ? c.link : "https://www.youtube.com/";
   $("ytBtn").textContent = /^https?:\/\//i.test(c.link) ? "Open video ↗" : "Open YouTube ↗";
-  if (path !== "materials") $("pvGemini").textContent = geminiPrompt(path, c);
-  const needsGem = path !== "materials" && !$("gem").value.trim();
-  $("copyFinal").disabled = needsGem;
-  $("finalWait").hidden = !needsGem;
-  $("pvFinal").textContent = needsGem ? "(Paste Gemini's answer in step 2 first.)" : finalPrompt(path, c, path === "materials" ? $("mat").value : $("gem").value);
-  if (path !== "materials") renderChecks();
+  const id = videoId(c.link);
+  $("trOpen").href = id ? "https://youtubetotranscript.com/transcript?v=" + id : "#";
+  if (path === "audio") $("pvGemini").textContent = geminiPrompt(path, c);
+  const src = sourceText();
+  const needs = path !== "materials" && !src.trim();
+  const waitMsg = path === "youtube" ? "Paste the transcript in step 2 first." : "Paste Gemini's answer in step 2 first.";
+  $("finalWait").textContent = waitMsg;
+  $("copyFinal").disabled = needs;
+  $("finalWait").hidden = !needs;
+  $("pvFinal").textContent = needs ? "(" + waitMsg + ")" : finalPrompt(path, c, src);
+  if (path === "audio") renderChecks();
+  if (path === "youtube") renderTrChecks();
 }
+const sourceText = () => path === "materials" ? $("mat").value : path === "youtube" ? $("tr").value : $("gem").value;
+
+/* Transcript box: tidy on paste */
+$("tr").value = store.get("tr", "");
+$("tr").addEventListener("paste", e => {
+  const t = (e.clipboardData || window.clipboardData).getData("text");
+  if (!t) return;
+  const r = tidyTranscript(t);
+  if (!r.n) return;                                   // nothing to tidy: normal paste
+  e.preventDefault(); setTranscript(t);
+});
+$("tr").addEventListener("input", () => { store.set("tr", $("tr").value); refresh(); });
+$("tr").addEventListener("change", () => { const r = tidyTranscript($("tr").value); if (r.n) setTranscript($("tr").value); });
+$("trPaste").onclick = async () => {
+  try {
+    const t = await navigator.clipboard.readText();
+    if (!t.trim()){ toast("The clipboard is empty."); return; }
+    setTranscript(t);
+  } catch(e){ $("tr").focus(); toast("Click in the box and press Ctrl+V (⌘V on Mac)."); }
+};
+$("trOpen").onclick = e => {
+  if (!$("link").value.trim()){ e.preventDefault(); requireField("link", "Paste the YouTube link first."); return; }
+  if (!videoId($("link").value)){ e.preventDefault(); $("link").classList.add("bad"); $("link").focus(); toast("That doesn't look like a YouTube video link."); }
+};
+document.querySelectorAll("[data-site]").forEach(a => a.onclick = e => {
+  if (!$("link").value.trim()){ e.preventDefault(); requireField("link", "Paste the YouTube link first."); return; }
+  copy($("link").value.trim());
+  toast("Link copied: paste it in " + a.dataset.site + ", then " + a.dataset.steps);
+});
 
 /* Copy */
 async function copy(text, btn, label){
@@ -496,8 +639,7 @@ $("copyGemini").onclick = () => {
   copy(geminiPrompt(path, choices()), $("copyGemini"), "Copied · now paste in Gemini");
 };
 $("copyFinal").onclick = () => {
-  const pasted = path === "materials" ? $("mat").value : $("gem").value;
-  copy(finalPrompt(path, choices(), pasted), $("copyFinal"), "Copied · attach SKILL.md and paste");
+  copy(finalPrompt(path, choices(), sourceText()), $("copyFinal"), "Copied · attach SKILL.md and paste");
   if (path === "materials" && !$("mat").value.trim()) toast("No text pasted: remember to attach your files.");
 };
 
@@ -510,8 +652,9 @@ $("pasteBtn").onclick = async () => {
 };
 
 $("newBtn").onclick = () => {
-  if (!confirm("Start a new lesson? This clears the link, Gemini's answers, your materials, topic and focus. Learners, level, length and style stay.")) return;
+  if (!confirm("Start a new lesson? This clears the link, the transcript, Gemini's answers, your materials, topic and focus. Learners, level, length and style stay.")) return;
   ["link","topic","focus","filenames"].forEach(f => { $(f).value = ""; store.set("f." + f, ""); });
+  $("tr").value = ""; store.set("tr", "");
   $("gem").value = ""; store.set("gem.youtube", ""); store.set("gem.audio", "");
   $("mat").value = ""; store.set("mat", "");
   refresh(); window.scrollTo({top:0, behavior:"smooth"});
@@ -519,7 +662,7 @@ $("newBtn").onclick = () => {
 };
 
 let tt;
-function toast(msg){ const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 2400); }
+function toast(msg){ const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), Math.max(2400, msg.length * 60)); }
 
 if (store.get("f.length", null) === null) suggestClips();
 setPath(path);
