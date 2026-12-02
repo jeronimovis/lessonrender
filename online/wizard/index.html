@@ -96,6 +96,12 @@ a.link:hover{text-decoration:underline}
 .paste-head{display:flex;justify-content:space-between;align-items:flex-end;margin:6px 0 6px}
 .paste-head span{font:600 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase}
 
+.plans{margin:0 0 16px;padding:0;list-style:none;font-size:13px;color:var(--muted)}
+.plans b{color:var(--ink);font-weight:600}
+.plans > li{margin:0 0 8px;padding-left:12px;border-left:2px solid var(--rule)}
+.plans details{margin:4px 0 0}
+.howto{margin:8px 0 6px;padding-left:20px}
+.howto li{margin:0 0 5px}
 details{margin:2px 0 12px}
 summary{cursor:pointer;font-size:13.5px;color:var(--muted)}
 summary:hover{color:var(--ink)}
@@ -177,17 +183,31 @@ pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 var(--mono);backg
 <!-- STEP 2 · YOUTUBE TRANSCRIPT -->
 <section class="step" data-for="youtube">
   <div class="step-head"><span class="num">2</span><h2>Get the transcript</h2></div>
-  <p class="lede">Open the transcript, check <b>Timestamp ON</b>, click <b>Copy</b>, then paste it below. The wizard tidies it for you.</p>
+  <p class="lede">Try Plan A first. If it doesn't work, try the next plan. The wizard tidies whatever you paste.</p>
   <div class="body">
     <div class="actions">
-      <a class="btn" id="trOpen" href="#" target="_blank" rel="noopener">Plan A: Open transcript ↗</a>
-      <a class="btn ghost" data-site="MiniWebTool" data-steps="Get transcript, choose English, Copy" href="https://miniwebtool.com/youtube-transcript-generator/" target="_blank" rel="noopener">Plan B: MiniWebTool ↗</a>
-      <a class="btn ghost" data-site="NoteGPT" data-steps="Generate, Timestamp on, Copy" href="https://notegpt.io/youtube-transcript-generator" target="_blank" rel="noopener">Plan C: NoteGPT ↗</a>
+      <a class="btn" id="trOpen" href="#" target="_blank" rel="noopener">Plan A ↗</a>
+      <a class="btn ghost" id="trTactiq" href="https://tactiq.io/tools/youtube-transcript" target="_blank" rel="noopener">Plan B ↗</a>
+      <a class="btn ghost" data-site="MiniWebTool" data-steps="Get transcript, choose English, Copy" href="https://miniwebtool.com/youtube-transcript-generator/" target="_blank" rel="noopener">Plan C ↗</a>
+      <a class="btn ghost" data-site="JDownloader" data-steps="see the steps below" href="https://jdownloader.org/download/index" target="_blank" rel="noopener">Plan D ↗</a>
     </div>
-    <p class="hint" style="margin:-4px 0 12px"><b>A</b> opens the transcript directly. <b>B</b> and <b>C</b> copy the video link for you: paste it on the site, then<br>
-      B: click Get transcript, choose <b>English</b> in Captions, keep Timestamps on, Copy.<br>
-      C: click Generate, turn on Timestamp, Copy. Use C if the video has no captions.</p>
-    <div class="paste-head"><span>Transcript</span><button class="btn ghost small" id="trPaste" type="button">Paste</button></div>
+    <ol class="plans">
+      <li><b>Plan A</b> opens the transcript. Check that <b>Timestamp</b> says ON, click <b>Copy</b>, come back here and click <b>Paste</b>.</li>
+      <li><b>Plan B</b> opens the transcript on Tactiq. Click <b>Copy</b>, come back and click <b>Paste</b>.</li>
+      <li><b>Plan C</b> copies your video link and opens MiniWebTool. Paste the link (Ctrl+V), click <b>Get transcript</b>, choose <b>English</b> in Captions, click <b>Copy</b>, come back and click <b>Paste</b>.</li>
+      <li><b>Plan D</b>: download only the subtitles with JDownloader, a free program for your computer.
+        <details><summary>Show me how</summary>
+          <ol class="howto">
+            <li>The Plan D button copies your video link and opens the JDownloader page. Download it and install it. If the installer offers extra programs, say no.</li>
+            <li>Open JDownloader. It notices the copied link by itself and shows the video in the <b>LinkGrabber</b> tab. (If not: right-click there › <b>Add new links</b> › paste.)</li>
+            <li>Click the little arrow next to the video to see its parts: video, audio, subtitles. <b>You don't need the video.</b> Right-click everything except the <b>English subtitles</b> (the file ending in .srt) and choose <b>Remove</b>.</li>
+            <li>Click <b>Start all downloads</b>. It takes a second: subtitles are tiny.</li>
+            <li>Come back here, click <b>Open file</b> and choose the .srt file (it's in your Downloads folder).</li>
+          </ol>
+          <p class="hint">No subtitles in the list? Then the video has no captions, and none of the plans will work for it.</p>
+        </details></li>
+    </ol>
+    <div class="paste-head"><span>Transcript</span><span class="inrow"><label class="btn ghost small" style="text-transform:none;letter-spacing:0">Open file<input id="trFile" type="file" accept=".srt,.vtt,.txt,text/plain" hidden></label><button class="btn ghost small" id="trPaste" type="button">Paste</button></span></div>
     <textarea id="tr" spellcheck="false" placeholder="Paste the transcript here, with its times."></textarea>
     <ul class="checks" id="trChecks" hidden></ul>
   </div>
@@ -235,9 +255,18 @@ pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 var(--mono);backg
     </div>
     <p class="hint" id="finalWait" hidden>Paste Gemini's answer in step 2 first.</p>
     <details><summary>See the prompt</summary><pre id="pvFinal"></pre></details>
-    <div class="finish">
+    <div class="finish" data-for="youtube materials">
       <p>The AI answers with your lesson in a box. <b>Copy it and open it in LessonRender.</b></p>
       <a class="btn big" href="https://jeronimovis.github.io/lessonrender/online/" target="_blank" rel="noopener">Open LessonRender ↗</a>
+    </div>
+    <div class="finish" data-for="audio">
+      <p><b>Last step:</b> one folder with the lesson, your media file and the local LessonRender page you can download here.</p>
+      <ol class="howto" style="font-size:15px;margin:0 0 16px">
+        <li>Download the starter kit and unzip it (right-click › <b>Extract all</b>).</li>
+        <li>Put your audio or video file <b>in the same folder as index.html</b>, with the same name you wrote in step 1.</li>
+        <li>Copy the lesson from the AI and open <b>index.html</b> from that folder.</li>
+      </ol>
+      <a class="btn big" href="https://jeronimovis.github.io/lessonrender/assets/starter-kit.zip" download>Download the starter kit ↓</a>
     </div>
   </div>
 </section>
@@ -487,7 +516,8 @@ function parseTimed(raw){
       g.text = (g.text ? g.text + " " : "") + ln.trim();
     }
   }
-  return segs.filter(s => s.text).sort((a, b) => a.s - b.s);
+  segs.forEach(s => s.text = s.text.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').trim());
+  return segs.filter((s, i, a) => s.text && !(i && a[i - 1].text === s.text)).sort((a, b) => a.s - b.s);
 }
 function groupBlocks(segs){
   const out = [];
@@ -568,6 +598,7 @@ function refresh(){
   $("ytBtn").textContent = /^https?:\/\//i.test(c.link) ? "Open video ↗" : "Open YouTube ↗";
   const id = videoId(c.link);
   $("trOpen").href = id ? "https://youtubetotranscript.com/transcript?v=" + id : "#";
+  $("trTactiq").href = id ? "https://tactiq.io/tools/run/youtube_transcript?yt=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id) : "https://tactiq.io/tools/youtube-transcript";
   if (path === "audio") $("pvGemini").textContent = geminiPrompt(path, c);
   const src = sourceText();
   const needs = path !== "materials" && !src.trim();
@@ -598,6 +629,13 @@ $("trPaste").onclick = async () => {
     if (!t.trim()){ toast("The clipboard is empty."); return; }
     setTranscript(t);
   } catch(e){ $("tr").focus(); toast("Click in the box and press Ctrl+V (⌘V on Mac)."); }
+};
+$("trFile").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  setTranscript(await f.text()); e.target.value = "";
+};
+$("trTactiq").onclick = e => {
+  if (!$("link").value.trim()){ e.preventDefault(); requireField("link", "Paste the YouTube link first."); }
 };
 $("trOpen").onclick = e => {
   if (!$("link").value.trim()){ e.preventDefault(); requireField("link", "Paste the YouTube link first."); return; }
