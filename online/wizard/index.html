@@ -79,6 +79,10 @@ textarea{font:13.5px/1.5 var(--mono);min-height:170px;resize:vertical}
 .finish{border:2px solid var(--accent);border-radius:12px;padding:20px 22px;margin:18px 0 8px;background:var(--paper)}
 .finish p{font:400 21px/1.4 var(--serif);margin:0 0 16px}
 .finish b{font-weight:600}
+.finish-head{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.finish-head h3{font:600 22px/1.2 var(--serif);margin:0}
+.finish p.finish-dek{font:400 16px/1.45 var(--sans);color:var(--muted);margin:0 0 16px}
+.pop .howto{font-size:15px;margin:14px 0 0}
 a.link{color:var(--accent);font-weight:600;text-decoration:none;font-size:14px}
 a.link:hover{text-decoration:underline}
 .ais{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;color:var(--muted)}
@@ -96,12 +100,24 @@ a.link:hover{text-decoration:underline}
 .paste-head{display:flex;justify-content:space-between;align-items:flex-end;margin:6px 0 6px}
 .paste-head span{font:600 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase}
 
-.plans{margin:0 0 16px;padding:0;list-style:none;font-size:13px;color:var(--muted)}
+.plans{margin:0;padding:0;list-style:none;font-size:13px;color:var(--muted)}
 .plans b{color:var(--ink);font-weight:600}
 .plans > li{margin:0 0 8px;padding-left:12px;border-left:2px solid var(--rule)}
 .plans details{margin:4px 0 0}
 .howto{margin:8px 0 6px;padding-left:20px}
 .howto li{margin:0 0 5px}
+/* Info popups */
+.info{margin-left:2px;width:22px;height:22px;border-radius:50%;border:1px solid var(--rule);background:var(--paper);color:var(--accent);font:italic 700 13px/1 var(--serif);cursor:pointer;align-self:center;flex:none}
+.info:hover{border-color:var(--accent)}
+.pop{max-width:560px;width:calc(100% - 32px);border:1px solid var(--rule);border-radius:12px;padding:22px 24px 18px;background:var(--paper);color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.pop::backdrop{background:rgba(20,22,25,.45)}
+.pop h3{font:600 22px/1.2 var(--serif);margin:0 28px 10px 0}
+.pop h4{font:600 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;margin:18px 0 10px}
+.pop > p{font-size:15px;margin:0 0 14px}
+.pop > p.pop-end{margin:14px 0 0}
+.pop-x{position:absolute;top:10px;right:12px;background:none;border:0;color:var(--muted);font-size:24px;line-height:1;cursor:pointer;padding:4px 8px}
+.pop-x:hover{color:var(--ink)}
+.pop{position:fixed}
 details{margin:2px 0 12px}
 summary{cursor:pointer;font-size:13.5px;color:var(--muted)}
 summary:hover{color:var(--ink)}
@@ -182,8 +198,8 @@ pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 var(--mono);backg
 
 <!-- STEP 2 · YOUTUBE TRANSCRIPT -->
 <section class="step" data-for="youtube">
-  <div class="step-head"><span class="num">2</span><h2>Get the transcript</h2></div>
-  <p class="lede">Try Plan A first. If it doesn't work, try the next plan. The wizard tidies whatever you paste.</p>
+  <div class="step-head"><span class="num">2</span><h2>Get the transcript</h2><button class="info" type="button" data-dialog="trInfo" aria-label="What is the transcript for?">i</button></div>
+  <p class="lede">Try Plan A first. If it doesn't work, try the next plan. The wizard tidies whatever you paste. Not sure how? Click the <b>i</b>.</p>
   <div class="body">
     <div class="actions">
       <a class="btn" id="trOpen" href="#" target="_blank" rel="noopener">Plan A ↗</a>
@@ -191,22 +207,6 @@ pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 var(--mono);backg
       <a class="btn ghost" data-site="MiniWebTool" data-steps="Get transcript, choose English, Copy" href="https://miniwebtool.com/youtube-transcript-generator/" target="_blank" rel="noopener">Plan C ↗</a>
       <a class="btn ghost" data-site="JDownloader" data-steps="see the steps below" href="https://jdownloader.org/download/index" target="_blank" rel="noopener">Plan D ↗</a>
     </div>
-    <ol class="plans">
-      <li><b>Plan A</b> opens the transcript. Check that <b>Timestamp</b> says ON, click <b>Copy</b>, come back here and click <b>Paste</b>.</li>
-      <li><b>Plan B</b> opens the transcript on Tactiq. Click <b>Copy</b>, come back and click <b>Paste</b>.</li>
-      <li><b>Plan C</b> copies your video link and opens MiniWebTool. Paste the link (Ctrl+V), click <b>Get transcript</b>, choose <b>English</b> in Captions, click <b>Copy</b>, come back and click <b>Paste</b>.</li>
-      <li><b>Plan D</b>: download only the subtitles with JDownloader, a free program for your computer.
-        <details><summary>Show me how</summary>
-          <ol class="howto">
-            <li>The Plan D button copies your video link and opens the JDownloader page. Download it and install it. If the installer offers extra programs, say no.</li>
-            <li>Open JDownloader. It notices the copied link by itself and shows the video in the <b>LinkGrabber</b> tab. (If not: right-click there › <b>Add new links</b> › paste.)</li>
-            <li>Click the little arrow next to the video to see its parts: video, audio, subtitles. <b>You don't need the video.</b> Right-click everything except the <b>English subtitles</b> (the file ending in .srt) and choose <b>Remove</b>.</li>
-            <li>Click <b>Start all downloads</b>. It takes a second: subtitles are tiny.</li>
-            <li>Come back here, click <b>Open file</b> and choose the .srt file (it's in your Downloads folder).</li>
-          </ol>
-          <p class="hint">No subtitles in the list? Then the video has no captions, and none of the plans will work for it.</p>
-        </details></li>
-    </ol>
     <div class="paste-head"><span>Transcript</span><span class="inrow"><label class="btn ghost small" style="text-transform:none;letter-spacing:0">Open file<input id="trFile" type="file" accept=".srt,.vtt,.txt,text/plain" hidden></label><button class="btn ghost small" id="trPaste" type="button">Paste</button></span></div>
     <textarea id="tr" spellcheck="false" placeholder="Paste the transcript here, with its times."></textarea>
     <ul class="checks" id="trChecks" hidden></ul>
@@ -216,9 +216,9 @@ pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 var(--mono);backg
 <!-- STEP 2 · GEMINI (audio) -->
 <section class="step" data-for="audio">
   <div class="step-head"><span class="num">2</span><h2>Ask Gemini for the script</h2></div>
-  <p class="lede" id="gemLede">Copy the prompt, paste it into Gemini, then paste Gemini's whole answer below.</p>
+  <p class="lede">Copy the prompt, paste it into Gemini, then paste Gemini's whole answer below.</p>
   <div class="body">
-    <p class="note" data-for="audio">In Gemini, first <b>attach your audio or video file</b> with the + button, then paste the prompt.</p>
+    <p class="note">In Gemini, first <b>attach your audio or video file</b> with the + button, then paste the prompt.</p>
     <div class="actions">
       <button class="btn" id="copyGemini" type="button">Copy for Gemini</button>
       <a class="btn ghost" href="https://gemini.google.com/app" target="_blank" rel="noopener">Open Gemini ↗</a>
@@ -260,12 +260,8 @@ pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 var(--mono);backg
       <a class="btn big" href="https://jeronimovis.github.io/lessonrender/online/" target="_blank" rel="noopener">Open LessonRender ↗</a>
     </div>
     <div class="finish" data-for="audio">
-      <p><b>Last step:</b> one folder with the lesson, your media file and the local LessonRender page you can download here.</p>
-      <ol class="howto" style="font-size:15px;margin:0 0 16px">
-        <li>Download the starter kit and unzip it (right-click › <b>Extract all</b>).</li>
-        <li>Put your audio or video file <b>in the same folder as index.html</b>, with the same name you wrote in step 1.</li>
-        <li>Copy the lesson from the AI and open <b>index.html</b> from that folder.</li>
-      </ol>
+      <div class="finish-head"><h3>Open your lesson</h3><button class="info" type="button" data-dialog="kitInfo" aria-label="How does the local LessonRender work?">i</button></div>
+      <p class="finish-dek">Open the lesson in a local LessonRender, with your media file in the same folder.</p>
       <a class="btn big" href="https://jeronimovis.github.io/lessonrender/assets/starter-kit.zip" download>Download the starter kit ↓</a>
     </div>
   </div>
@@ -276,6 +272,39 @@ pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 var(--mono);backg
   <button class="btn ghost small" id="newBtn" type="button">New lesson</button>
 </footer>
 </div>
+
+<dialog class="pop" id="trInfo" aria-labelledby="trInfoTitle">
+  <button class="pop-x" type="button" aria-label="Close">×</button>
+  <h3 id="trInfoTitle">Why the transcript matters</h3>
+  <p>The transcript is the heart of the lesson. The AI will need the timestamps to know what portions of the video to play. Here you have four ways to get the script.</p>
+  <ol class="plans">
+      <li><b>Plan A</b> opens the transcript. Check that <b>Timestamp</b> says ON, click <b>Copy</b>, come back here and click <b>Paste</b>.</li>
+      <li><b>Plan B</b> opens the transcript on Tactiq. Click <b>Copy</b>, come back and click <b>Paste</b>.</li>
+      <li><b>Plan C</b> copies your video link and opens MiniWebTool. Paste the link (Ctrl+V), click <b>Get transcript</b>, choose <b>English</b> in Captions, click <b>Copy</b>, come back and click <b>Paste</b>.</li>
+      <li><b>Plan D</b>: download only the subtitles with JDownloader, a free program for your computer.
+        <details><summary>Show me how</summary>
+          <ol class="howto">
+            <li>The Plan D button copies your video link and opens the JDownloader page. Download it and install it. If the installer offers extra programs, say no.</li>
+            <li>Open JDownloader. It notices the copied link by itself and shows the video in the <b>LinkGrabber</b> tab. (If not: right-click there › <b>Add new links</b> › paste.)</li>
+            <li>Click the little arrow next to the video to see its parts: video, audio, subtitles. <b>You don't need the video.</b> Right-click everything except the <b>English subtitles</b> (the file ending in .srt) and choose <b>Remove</b>.</li>
+            <li>Click <b>Start all downloads</b>. It takes a second: subtitles are tiny.</li>
+            <li>Come back here, click <b>Open file</b> and choose the .srt file (it's in your Downloads folder).</li>
+          </ol>
+          <p class="hint">No subtitles in the list? Then the video has no captions, and none of the plans will work for it.</p>
+        </details></li>
+    </ol>
+  <p class="pop-end">If none of these plans work, find a way to get the script with timestamps.</p>
+</dialog>
+<dialog class="pop" id="kitInfo" aria-labelledby="kitInfoTitle">
+  <button class="pop-x" type="button" aria-label="Close">×</button>
+  <h3 id="kitInfoTitle">Why a local LessonRender?</h3>
+  <p>Your audio or video file is on your computer, and the online LessonRender can't reach it. The starter kit is LessonRender in a folder: put your file next to it and the lesson can play it.</p>
+  <ol class="howto">
+    <li>Download the starter kit and unzip it (right-click › <b>Extract all</b>).</li>
+    <li>Put your audio or video file <b>in the same folder as index.html</b>, with the same name you wrote in step 1.</li>
+    <li>Copy the lesson from the AI and open <b>index.html</b> from that folder.</li>
+  </ol>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- ================= PROMPTS (copied word for word from the LessonRender .txt files) ================= -->
@@ -286,40 +315,6 @@ const line = (label, v) => {
   v = (v == null ? "" : String(v)).replace(/\s*\n\s*/g, " ").trim();
   return v ? label + " " + v : label;
 };
-
-/* 1-script-from-youtube.txt */
-const YT_BODY = `I am an English teacher preparing a listening lesson for the learners above. Watch the video and give me the information below. Accuracy matters more than speed: do not paraphrase, invent or guess. Write every time as plain text in [mm:ss] format, never as a link.
-
-0. MY CHOICES
-Start your answer with the TEACHER'S CHOICES block above, copied exactly as I wrote it, including the ==== lines. Another assistant will use it to write the lesson.
-
-1. VIDEO DETAILS
-- Exact title, channel name, total length (mm:ss) and the video link.
-- The speakers: their names if they say them or they appear on screen or in the title; otherwise a role (Narrator, Interviewer, Guide, Customer). Never "Speaker 1" or "Speaker 2".
-- The speakers' accents.
-
-2. WORD-FOR-WORD TRANSCRIPT WITH TIMES
-- The full transcript, word for word, in blocks of about 5 to 10 seconds.
-- Start each block with its start and end time: [mm:ss–mm:ss].
-- Start each turn with the speaker's name or role and a colon, e.g. "Rob Mills: …".
-- Mark anything unclear as [UNCERTAIN], and music or noise as [Music] or [Noise].
-- Mark the intro, any advert or sponsor message, the outro and the credits, with their times.
-
-3. SUGGESTED CLIPS
-Suggest the number of clips chosen above, each 60 to 120 seconds long, with exact start and end times. Start and end at a natural pause, never in the middle of a sentence. Skip the intro, adverts and credits. For each clip give:
-- a one-line summary;
-- 8 to 12 useful words or phrases for these learners, each with the time it is said.
-
-4. LANGUAGE AND DISCUSSION
-- Grammar: 3 to 5 sentences from the video that show a structure worth teaching at this level, each with its time. Only sentences that are correct in written English.
-- Discussion: 3 to 5 moments that could start a good class discussion, each with its time and a one-line reason.
-
-5. CHECKS
-- Which parts have music, people speaking at the same time, or very fast speech?
-- Is anything shown only on screen (text, charts, pictures) that learners would need to see?
-- Which times are you least sure about?
-
-Give everything as one plain-text answer I can copy, without tables or links. Do not summarise instead of transcribing.`;
 
 /* 2-script-from-audio.txt */
 const AU_BODY = `I am an English teacher. Listen to the attached file and give me:
@@ -385,11 +380,11 @@ function choicesBlock(path, c){
   return [TOP, ...rows, END].join("\n");
 }
 function geminiPrompt(path, c){
-  return choicesBlock(path, c) + "\n\n" + (path === "audio" ? AU_BODY : YT_BODY);
+  return choicesBlock(path, c) + "\n\n" + AU_BODY;
 }
 /* YouTube path: the transcript comes from YouTube's captions, not from Gemini */
 const MAKE_YT = MAKE.replace("- Skip the intro, adverts and credits.",
-  "- Skip the intro, adverts and credits.\n- The transcript comes from YouTube's captions: it may have no speaker names and little punctuation. Choose the clips yourself (the number of clips in the choices), 60 to 120 seconds each, starting and ending at natural pauses. Name speakers by role if you need to.");
+  "- Skip the intro, adverts and credits.\n- The transcript comes from YouTube's captions: it may have no speaker names and little punctuation. Choose the clips yourself (the number of clips in the choices), as SKILL.md says. Name speakers by role if you need to.");
 
 function finalPrompt(path, c, pasted){
   pasted = (pasted || "").replace(/\r\n?/g, "\n").trim();
@@ -672,7 +667,6 @@ function requireField(id, msg){
 }
 
 $("copyGemini").onclick = () => {
-  if (path === "youtube" && !requireField("link", "Paste the YouTube link first.")) return;
   if (path === "audio" && !requireField("file", "Write the file name first.")) return;
   copy(geminiPrompt(path, choices()), $("copyGemini"), "Copied · now paste in Gemini");
 };
@@ -693,11 +687,21 @@ $("newBtn").onclick = () => {
   if (!confirm("Start a new lesson? This clears the link, the transcript, Gemini's answers, your materials, topic and focus. Learners, level, length and style stay.")) return;
   ["link","topic","focus","filenames"].forEach(f => { $(f).value = ""; store.set("f." + f, ""); });
   $("tr").value = ""; store.set("tr", "");
-  $("gem").value = ""; store.set("gem.youtube", ""); store.set("gem.audio", "");
+  $("gem").value = ""; store.set("gem.audio", "");
   $("mat").value = ""; store.set("mat", "");
   refresh(); window.scrollTo({top:0, behavior:"smooth"});
   toast("Ready for a new lesson");
 };
+
+/* Info popups */
+document.querySelectorAll("[data-dialog]").forEach(b => b.onclick = () => $(b.dataset.dialog).showModal());
+document.querySelectorAll("dialog.pop").forEach(d => {
+  d.querySelector(".pop-x").onclick = () => d.close();
+  d.addEventListener("click", e => {                                        // click outside closes
+    const r = d.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+  });
+});
 
 let tt;
 function toast(msg){ const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), Math.max(2400, msg.length * 60)); }
