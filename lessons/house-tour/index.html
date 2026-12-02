@@ -506,6 +506,18 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
 @media (max-width:640px){:root[data-style=notebook] body:before{left:12px}}
 @media (prefers-reduced-motion:reduce){:root[data-style=notebook] .btn{transition:none}}
 
+/* ===== keybindings (Ctrl+K) ===== */
+.keys{width:460px;max-width:calc(100vw - 32px);max-height:calc(100vh - 48px);overflow:auto;border:1px solid var(--rule);border-radius:14px;background:var(--paper);color:var(--ink);padding:20px 22px 16px;font-family:var(--ui);box-shadow:0 1px 2px rgba(0,0,0,.1),0 20px 50px rgba(0,0,0,.28)}
+.keys::backdrop{background:rgba(0,0,0,.42)}
+.keys h2{font-family:var(--head);font-size:24px;font-weight:600;letter-spacing:-.01em;margin:0 34px 12px 0}
+.keys table{margin:0 0 10px;font-size:14.5px}
+.keys td{padding:8px 14px 8px 0;vertical-align:middle;border-bottom:1px solid var(--rule)}
+.keys td:first-child{white-space:nowrap}
+.keys kbd{display:inline-block;min-width:24px;text-align:center;font:600 12.5px/1 var(--ui);border:1px solid var(--slab-deep);border-bottom-width:2px;background:var(--slab);color:var(--ink);padding:4px 7px;border-radius:5px}
+.keys .x{position:absolute;top:12px;right:14px;width:32px;height:32px;border:1px solid transparent;background:none;color:var(--muted);font-size:22px;line-height:1;border-radius:6px;cursor:pointer}
+.keys .x:hover{color:var(--ink);border-color:var(--rule)}
+.keys .small{margin:0}
+
 /* ===== print ===== */
 @media print{
   .topbar,.appear,.actions,.player .pl-row,.frame,.player video,.order button,.warn,details.sugg,details.help,.btn,.timer,.made{display:none!important}
@@ -560,6 +572,19 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
 <main id="app"><p class="loading">Loading lesson…</p></main>
 <footer id="foot"></footer>
 <input type="file" id="fi" accept=".md,.txt,.markdown,text/plain,text/markdown" hidden>
+<dialog class="keys" id="keys" aria-labelledby="keys-t">
+  <h2 id="keys-t">Keybindings</h2>
+  <button type="button" class="x" aria-label="Close">×</button>
+  <table><tbody>
+    <tr><td><kbd class="mod">Ctrl</kbd> <kbd>E</kbd></td><td>Edit this lesson</td></tr>
+    <tr><td><kbd class="mod">Ctrl</kbd> <kbd>O</kbd></td><td>Open a lesson file</td></tr>
+    <tr><td><kbd class="mod">Ctrl</kbd> <kbd>V</kbd></td><td>Paste a lesson (outside the answer boxes)</td></tr>
+    <tr><td><kbd class="mod">Ctrl</kbd> <kbd>P</kbd></td><td>Print the lesson</td></tr>
+    <tr><td><kbd class="mod">Ctrl</kbd> <kbd>K</kbd></td><td>Show or hide these keybindings</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Close this window or the Appearance menu</td></tr>
+  </tbody></table>
+  <p class="small">You can also drag a lesson file onto the page to open it.</p>
+</dialog>
 
 <script>
 (function () {
@@ -1535,11 +1560,25 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     var t = e.clipboardData && e.clipboardData.getData('text');
     if (t && pasteLesson(t)) e.preventDefault();
   });
+  // Ctrl+K: the keybindings window
+  var keysDlg = document.getElementById('keys');
+  if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) each(keysDlg.querySelectorAll('kbd.mod'), function (x) { x.textContent = '⌘'; });
+  function toggleKeys() {
+    if (keysDlg.open) { keysDlg.close(); return; }
+    if (!panel.hidden) openPanel(false);
+    if (keysDlg.showModal) keysDlg.showModal(); else keysDlg.setAttribute('open', '');
+  }
+  keysDlg.querySelector('.x').addEventListener('click', function () { keysDlg.close(); });
+  keysDlg.addEventListener('click', function (e) {            // a click outside the window closes it
+    var r = keysDlg.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) keysDlg.close();
+  });
   document.getElementById('editf').addEventListener('click', goEdit);
   document.addEventListener('keydown', function (e) {
     if (window.parent !== window || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
     var k = e.key.toLowerCase();
     if (k === 'e') goEdit(e);
+    else if (k === 'k') { e.preventDefault(); toggleKeys(); }
     else if (k === 'o') { e.preventDefault(); document.getElementById('fi').click(); }
   });
   document.getElementById('openf').addEventListener('click', function () { document.getElementById('fi').click(); });
