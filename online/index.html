@@ -139,6 +139,9 @@ code{font-size:.88em;background:var(--slab);padding:1px 5px;border-radius:2px}
 .tool:hover{color:var(--ink);border-color:var(--rule)}
 .tool svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tool .lbl{margin-left:6px}
+a.tool{text-decoration:none}
+.drop .extra{margin:-4px 0 18px}
+.drop .extra .mini{display:inline-block;margin:0 4px 6px}
 :root[data-theme=dark] .ic-moon,:root:not([data-theme=dark]) .ic-sun{display:none}
 @media (max-width:640px){.tool .lbl{display:none}.topbar-in{padding-left:10px}}
 
@@ -524,8 +527,10 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     <a class="brand" href="#" title="Back to the top" aria-label="LessonRender: back to the top"><svg class="lm-mark" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="14" fill="var(--slab)"/><rect x="18" y="18" width="53" height="53" rx="4" fill="var(--ink)"/><path d="M55.6 60.4H55.2L52 58.9H37.9V57H54.7L51.3 57.9L57.4 49L58.2 49.2ZM42.6 30.3V58.9H30.8V58.1L34.1 57.2V30.3L30.8 29.4V28.6H45.9V29.4Z" fill="var(--slab)"/><path d="M82.2 21.2H102M82.2 36.8H102M82.2 52.2H102M82.2 67.8H102M21.2 83.2H102M21.2 98.8H46" stroke="var(--ink)" stroke-width="6.5" stroke-linecap="round"/><rect x="53" y="95.55" width="6.5" height="6.5" rx="1" fill="var(--accent)"/><rect x="63" y="95.55" width="6.5" height="6.5" rx="1" fill="var(--accent)" opacity="0.6"/><rect x="73" y="95.55" width="6.5" height="6.5" rx="1" fill="var(--accent)" opacity="0.3"/></svg></a>
     <nav id="nav" aria-label="Exercises"></nav>
     <div class="tools">
-      <button type="button" class="tool" id="openf" title="Open another lesson file">
+      <button type="button" class="tool" id="openf" title="Open another lesson file (Ctrl+O)">
         <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="lbl">Open</span></button>
+      <a class="tool" id="editf" href="editor.html" title="Edit this lesson (Ctrl+E)">
+        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="lbl">Edit</span></a>
       <button type="button" class="tool" id="pr" title="Print">
         <svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg><span class="lbl">Print</span></button>
       <button type="button" class="tool" id="font" title="Appearance: style and light or dark" aria-label="Appearance" aria-haspopup="dialog" aria-expanded="false" aria-controls="appear"><span class="aa">Aa</span></button>
@@ -1043,9 +1048,9 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   }
 
   /* ---------- page ---------- */
-  var lessonStyle = '';
+  var lessonStyle = '', lastText = '';
   function render(text) {
-    stopAll();
+    stopAll(); lastText = String(text);
     W = []; KEY = []; NAV = []; TEACH = []; EX = null; exCount = 0; qid = 0; clipN = 0; buf = []; BANKW = null; NOGAP = false;
     text = text.replace(/^﻿/, '').replace(/\r\n?/g, '\n')
       .replace(/\\([{}\[\]])/g, function (_, c) { return { '{': '\u0001', '}': '\u0002', '[': '\u0003', ']': '\u0004' }[c]; });
@@ -1320,6 +1325,19 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   });
   updatePanel();
   document.getElementById('pr').addEventListener('click', function () { window.print(); });
+  // Edit: hand the lesson on screen to editor.html (same folder) through localStorage
+  function goEdit(e) {
+    if (e) e.preventDefault();
+    try { if (lastText) localStorage.setItem('lr-handoff', JSON.stringify({ text: lastText, t: Date.now() })); } catch (x) {}
+    location.href = 'editor.html' + (lastText ? '#from-lesson' : '');
+  }
+  document.getElementById('editf').addEventListener('click', goEdit);
+  document.addEventListener('keydown', function (e) {
+    if (window.parent !== window || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+    var k = e.key.toLowerCase();
+    if (k === 'e') goEdit(e);
+    else if (k === 'o') { e.preventDefault(); document.getElementById('fi').click(); }
+  });
   document.getElementById('openf').addEventListener('click', function () { document.getElementById('fi').click(); });
   document.getElementById('fi').addEventListener('change', function () { if (this.files && this.files[0]) readFile(this.files[0]); this.value = ''; });
 
@@ -1352,7 +1370,8 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     }
     app.innerHTML = '<div class="drop" id="drop">' + LOGO_LOCKUP + '<h1>Open a lesson</h1>' +
       '<p>Drag a lesson file (<code>.md</code> or <code>.txt</code>) onto this page, or:</p>' +
-      '<p>' + buttons + '</p>' + (msg ? '<p class="small" style="color:var(--no)">' + msg + '</p>' : '') +
+      '<p>' + buttons + '</p>' +
+      '<p class="extra"><a class="mini" href="wizard.html">+ Create a new lesson</a><a class="mini" href="editor.html">Open the editor</a></p>' + (msg ? '<p class="small" style="color:var(--no)">' + msg + '</p>' : '') +
       '<p class="small">' + why + '</p>' +
       '<p class="or">or paste the lesson text</p>' +
       '<textarea id="paste" spellcheck="false" aria-label="Lesson text" placeholder="Copy the lesson from your AI assistant or text editor and paste it here. It starts with ---"></textarea>' +
@@ -1514,7 +1533,10 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     });
   }
 
-  if (foreign) showDrop(LABEL, 'This page only opens lessons from its own website. Download the lesson and choose it here, or paste its text below.');
+  var handoff = null;                       // a lesson sent from editor.html
+  if (location.hash === '#from-editor') { try { handoff = JSON.parse(localStorage.getItem('lr-handoff') || 'null'); } catch (e) {} }
+  if (handoff && handoff.text) render(handoff.text);
+  else if (foreign) showDrop(LABEL, 'This page only opens lessons from its own website. Download the lesson and choose it here, or paste its text below.');
   else if (LOCAL) tryLocal();
   else if (window.fetch) {
     var urls = NAMES.slice();                 // data.md, data.txt next to the page, then the repository copies
