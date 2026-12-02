@@ -75,6 +75,10 @@ textarea{font:13.5px/1.5 var(--mono);min-height:170px;resize:vertical}
 .btn.small{padding:6px 11px;font-size:13px}
 .btn[disabled]{opacity:.45;cursor:not-allowed;filter:none}
 .btn.done{background:var(--ok);border-color:var(--ok)}
+.btn.big{padding:15px 26px;font-size:18px}
+.finish{border:2px solid var(--accent);border-radius:12px;padding:20px 22px;margin:18px 0 8px;background:var(--paper)}
+.finish p{font:400 21px/1.4 var(--serif);margin:0 0 16px}
+.finish b{font-weight:600}
 a.link{color:var(--accent);font-weight:600;text-decoration:none;font-size:14px}
 a.link:hover{text-decoration:underline}
 .ais{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;color:var(--muted)}
@@ -119,8 +123,8 @@ pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 var(--mono);backg
 
 <div class="paths" role="tablist" aria-label="What is the lesson made from?">
   <button type="button" role="tab" data-path="youtube">YouTube video<small>Gemini writes the script</small></button>
-  <button type="button" role="tab" data-path="audio">My audio or video file<small>an .mp3 or .mp4 you have</small></button>
   <button type="button" role="tab" data-path="materials">My own text<small>article, notes, story, links…</small></button>
+  <button type="button" role="tab" data-path="audio">My audio or video file<small>an .mp3 or .mp4 you have</small></button>
 </div>
 
 <!-- STEP 1 -->
@@ -212,8 +216,10 @@ pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 var(--mono);backg
     </div>
     <p class="hint" id="finalWait" hidden>Paste Gemini's answer in step 2 first.</p>
     <details><summary>See the prompt</summary><pre id="pvFinal"></pre></details>
-    <p class="note">The AI answers with your lesson in a box. Copy it and open it in
-      <a class="link" href="https://jeronimovis.github.io/lessonrender/online/" target="_blank" rel="noopener">LessonRender ↗</a></p>
+    <div class="finish">
+      <p>The AI answers with your lesson in a box. <b>Copy it and open it in LessonRender.</b></p>
+      <a class="btn big" href="https://jeronimovis.github.io/lessonrender/online/" target="_blank" rel="noopener">Open LessonRender ↗</a>
+    </div>
   </div>
 </section>
 
@@ -373,16 +379,36 @@ function choices(){
 }
 const gemKey = () => "gem." + path;
 
+/* SKILL.md download: fetch it and save it as a file, so no right-click is needed */
+const SKILL_URL = "https://jeronimovis.github.io/lessonrender/ai/SKILL.md";
+async function downloadSkill(e){
+  e.preventDefault();
+  try {
+    const r = await fetch(SKILL_URL, {cache: "no-cache"});
+    if (!r.ok) throw new Error(r.status);
+    const blob = new Blob([await r.text()], {type: "text/markdown"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "SKILL.md";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast("SKILL.md saved in your Downloads folder");
+  } catch(err){
+    window.open(SKILL_URL, "_blank", "noopener");
+    toast("Couldn't save it. It opened in a new tab: press Ctrl+S (⌘S on Mac).");
+  }
+}
+
 /* Path switch */
 function setPath(p){
   path = p; store.set("path", p);
   document.querySelectorAll(".paths button").forEach(b => b.setAttribute("aria-selected", b.dataset.path === p));
   document.querySelectorAll("[data-for]").forEach(el => el.hidden = !el.dataset.for.split(" ").includes(p));
   $("gem").value = store.get(gemKey(), "");
-  const skill = '<a class="link" href="https://jeronimovis.github.io/lessonrender/ai/SKILL.md" target="_blank" rel="noopener">SKILL.md ↗</a>';
+  const skill = '<a class="link" id="skillLink" href="' + SKILL_URL + '" download="SKILL.md">SKILL.md ↓</a>';
   $("finalLede").innerHTML = p === "materials"
     ? "Open any AI, attach " + skill + " and any files (images, PDFs, audio), then paste."
     : "Open any AI, attach " + skill + ", and paste.";
+  $("skillLink").onclick = downloadSkill;
   refresh();
 }
 document.querySelectorAll(".paths button").forEach(b => b.onclick = () => setPath(b.dataset.path));
