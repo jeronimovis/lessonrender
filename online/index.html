@@ -1048,9 +1048,10 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   }
 
   /* ---------- page ---------- */
-  var lessonStyle = '', lastText = '';
+  var lessonStyle = '', lastText = '', lastFrom = null, lastSaved = true, nextFrom = null, nextSaved = true;
   function render(text) {
     stopAll(); lastText = String(text);
+    lastFrom = nextFrom; lastSaved = nextSaved; nextFrom = null; nextSaved = true;   // where this lesson came from, for the editor
     W = []; KEY = []; NAV = []; TEACH = []; EX = null; exCount = 0; qid = 0; clipN = 0; buf = []; BANKW = null; NOGAP = false;
     text = text.replace(/^﻿/, '').replace(/\r\n?/g, '\n')
       .replace(/\\([{}\[\]])/g, function (_, c) { return { '{': '\u0001', '}': '\u0002', '[': '\u0003', ']': '\u0004' }[c]; });
@@ -1328,7 +1329,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   // Edit: hand the lesson on screen to editor.html (same folder) through localStorage
   function goEdit(e) {
     if (e) e.preventDefault();
-    try { if (lastText) localStorage.setItem('lr-handoff', JSON.stringify({ text: lastText, t: Date.now() })); } catch (x) {}
+    try { if (lastText) localStorage.setItem('lr-handoff', JSON.stringify({ text: lastText, t: Date.now(), dir: DIR_KEY, from: lastFrom, saved: lastSaved })); } catch (x) {}
     location.href = 'editor.html' + (lastText ? '#from-lesson' : '');
   }
   document.getElementById('editf').addEventListener('click', goEdit);
@@ -1396,7 +1397,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     var ta = document.getElementById('paste'), msg = document.getElementById('paste-msg');
     var t = cleanPaste(ta ? ta.value : '');
     if (!t.trim()) { if (msg) { msg.textContent = 'The box is empty. Paste the lesson text first.'; msg.hidden = false; } if (ta) ta.focus(); return; }
-    render(t);
+    nextSaved = false; render(t);
   }
   document.addEventListener('dragover', function (e) { e.preventDefault(); var d = document.getElementById('drop'); if (d) d.classList.add('over'); });
   document.addEventListener('dragleave', function () { var d = document.getElementById('drop'); if (d) d.classList.remove('over'); });
@@ -1495,7 +1496,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
       t.oncomplete = function () { res(); }; t.onerror = function () { rej(t.error); };
     }); });
   }
-  function readFromDir(dir) { return firstOf(NAMES, function (n) { return readNameFromDir(dir, n); }); }
+  function readFromDir(dir) { return firstOf(NAMES, function (n) { return readNameFromDir(dir, n).then(function (t) { nextFrom = { file: n }; return t; }); }); }
   function readNameFromDir(dir, name) {
     var parts = name.split('/').filter(Boolean), fileName = parts.pop(), p = Promise.resolve(dir);
     parts.forEach(function (sub) { p = p.then(function (d) { return d.getDirectoryHandle(sub); }); });
@@ -1535,7 +1536,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
 
   var handoff = null;                       // a lesson sent from editor.html
   if (location.hash === '#from-editor') { try { handoff = JSON.parse(localStorage.getItem('lr-handoff') || 'null'); } catch (e) {} }
-  if (handoff && handoff.text) render(handoff.text);
+  if (handoff && handoff.text && handoff.dir === DIR_KEY) { nextFrom = handoff.from || null; nextSaved = handoff.saved !== false; render(handoff.text); }
   else if (foreign) showDrop(LABEL, 'This page only opens lessons from its own website. Download the lesson and choose it here, or paste its text below.');
   else if (LOCAL) tryLocal();
   else if (window.fetch) {
