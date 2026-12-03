@@ -521,6 +521,9 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
 /* ===== student mode: authoring tools hidden ===== */
 :root[data-who=student] #openf,:root[data-who=student] #pastef,:root[data-who=student] #editf,:root[data-who=student] .keys .t-only{display:none}
 
+/* ===== editor and wizard links: only when editor.html / wizard.html sit next to this page ===== */
+:root:not([data-ed=yes]) #editf,:root:not([data-ed=yes]) .ed-only,:root:not([data-wz=yes]) .wz-only{display:none}
+
 /* ===== print ===== */
 @media print{
   .topbar,.appear,.actions,.player .pl-row,.frame,.player video,.order button,.warn,details.sugg,details.help,.btn,.timer,.made{display:none!important}
@@ -579,7 +582,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   <h2 id="keys-t">Keybindings</h2>
   <button type="button" class="x" aria-label="Close">×</button>
   <table><tbody>
-    <tr class="t-only"><td><kbd class="mod">Ctrl</kbd> <kbd>E</kbd></td><td>Edit this lesson</td></tr>
+    <tr class="t-only ed-only"><td><kbd class="mod">Ctrl</kbd> <kbd>E</kbd></td><td>Edit this lesson</td></tr>
     <tr class="t-only"><td><kbd class="mod">Ctrl</kbd> <kbd>O</kbd></td><td>Open a lesson file</td></tr>
     <tr class="t-only"><td><kbd class="mod">Ctrl</kbd> <kbd>V</kbd></td><td>Paste a lesson (outside the answer boxes)</td></tr>
     <tr><td><kbd class="mod">Ctrl</kbd> <kbd>P</kbd></td><td>Print the lesson</td></tr>
@@ -1258,7 +1261,26 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     if (qs.has('student')) localStorage.removeItem('lr-teacher');
   } catch (e) {}
   function teacherHere() { try { return localStorage.getItem('lr-teacher') === '1'; } catch (e) { return false; } }
-  function setWho(student) { STUDENT = student; root.setAttribute('data-who', student ? 'student' : 'teacher'); }
+  function setWho(student) { STUDENT = student; root.setAttribute('data-who', student ? 'student' : 'teacher'); if (!student) checkTools(); }
+  // Edit and the editor link appear only when editor.html is next to this page; the wizard link only with wizard.html.
+  // From the computer the page can't check, so both are shown. Online, the first few KB of each file are read:
+  // it must be a LessonRender page (its <title> says so) and not this lesson page, which some hosts send for any missing file.
+  var toolsChecked = false;
+  function checkTools() {
+    if (toolsChecked) return; toolsChecked = true;
+    if (location.protocol === 'file:' || !window.fetch) { root.setAttribute('data-ed', 'yes'); root.setAttribute('data-wz', 'yes'); return; }
+    [['editor.html', 'data-ed'], ['wizard.html', 'data-wz']].forEach(function (f) {
+      fetch(f[0], { cache: 'no-cache', headers: { Range: 'bytes=0-4095' } }).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        if (!r.body || !r.body.getReader) return r.text();
+        var rd = r.body.getReader();
+        return rd.read().then(function (c) { try { rd.cancel(); } catch (e) {} return new TextDecoder().decode(c.value || new Uint8Array()); });
+      }).then(function (t) {
+        var ok = /<title>[^<]*LessonRender/i.test(t) && !/name="generator" content="LessonRender/i.test(t);
+        root.setAttribute(f[1], ok ? 'yes' : 'no');
+      }).catch(function () { root.setAttribute(f[1], 'no'); });
+    });
+  }
   function render(text) {
     stopAll(); lastText = String(text);
     lastFrom = nextFrom; lastSaved = nextSaved; nextFrom = null; nextSaved = true;
@@ -1303,7 +1325,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
       var nfix = fixableCount(lastText);
       out += '<div class="warn"><strong>Check your lesson file</strong><ul>' + W.map(function (w) { return '<li>Line ' + w.line + ': ' + esc(w.msg) + '</li>'; }).join('') + '</ul>' +
         (nfix ? '<p class="fixrow"><button type="button" class="btn fixall">Fix ' + (nfix > 1 ? 'all ' + nfix + ' problems' : 'it') + ' automatically</button>' +
-          '<span class="small">The fixed lesson is shown here. To keep it, press Edit and save.</span></p>' : '') + '</div>';
+          '<span class="small">The fixed lesson is shown here.<span class="ed-only"> To keep it, press Edit and save.</span></span></p>' : '') + '</div>';
     }
     out += buf.join('\n');
     app.innerHTML = restore(out);
@@ -1595,6 +1617,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     if (window.parent !== window || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
     var k = e.key.toLowerCase();
     if (STUDENT && (k === 'e' || k === 'o')) return;
+    if (k === 'e' && root.getAttribute('data-ed') !== 'yes') return;
     if (k === 'e') goEdit(e);
     else if (k === 'k') { e.preventDefault(); toggleKeys(); }
     else if (k === 'o') { e.preventDefault(); document.getElementById('fi').click(); }
@@ -1632,7 +1655,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     app.innerHTML = '<div class="drop" id="drop">' + LOGO_LOCKUP + '<h1>Open a lesson</h1>' +
       '<p>Drag a lesson file (<code>.md</code> or <code>.txt</code>) onto this page, or:</p>' +
       '<p>' + buttons + '</p>' +
-      '<p class="extra"><a class="mini" href="wizard.html">+ Create a new lesson</a><a class="mini" href="editor.html">Open the editor</a></p>' + (msg ? '<p class="small" style="color:var(--no)">' + msg + '</p>' : '') +
+      '<p class="extra"><a class="mini wz-only" href="wizard.html">+ Create a new lesson</a><a class="mini ed-only" href="editor.html">Open the editor</a></p>' + (msg ? '<p class="small" style="color:var(--no)">' + msg + '</p>' : '') +
       '<p class="small">' + why + '</p>' +
       '<p class="or">or paste the lesson text</p>' +
       '<textarea id="paste" spellcheck="false" aria-label="Lesson text" placeholder="Copy the lesson from your AI assistant or text editor and paste it here. It starts with ---"></textarea>' +
