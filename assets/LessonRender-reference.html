@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LessonRender Reference</title>
 <link rel="icon" type="image/svg+xml" href="logo/dropcap-icon-classic-light.svg">
-<script>(function(){var t;try{t=localStorage.getItem('lm-ref-theme')}catch(e){}if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';document.documentElement.setAttribute('data-theme',t||'light')})();</script>
+<script>(function(){var t;try{t=localStorage.getItem('lm-ref-theme')}catch(e){}document.documentElement.setAttribute('data-theme',t||'light')})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
@@ -90,14 +90,14 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 50px;font:13px var(--ui);co
 <div class="top"><div class="top-in">
   <a class="brand" href="../" title="LessonRender website" aria-label="LessonRender website"><svg class="lm-mark" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="14" fill="var(--slab)"/><rect x="18" y="18" width="53" height="53" rx="4" fill="var(--ink)"/><path d="M55.6 60.4H55.2L52 58.9H37.9V57H54.7L51.3 57.9L57.4 49L58.2 49.2ZM42.6 30.3V58.9H30.8V58.1L34.1 57.2V30.3L30.8 29.4V28.6H45.9V29.4Z" fill="var(--slab)"/><path d="M82.2 21.2H102M82.2 36.8H102M82.2 52.2H102M82.2 67.8H102M21.2 83.2H102M21.2 98.8H46" stroke="var(--ink)" stroke-width="6.5" stroke-linecap="round"/><rect x="53" y="95.55" width="6.5" height="6.5" rx="1" fill="var(--accent)"/><rect x="63" y="95.55" width="6.5" height="6.5" rx="1" fill="var(--accent)" opacity="0.6"/><rect x="73" y="95.55" width="6.5" height="6.5" rx="1" fill="var(--accent)" opacity="0.3"/></svg></a>
   <nav aria-label="Contents">
-    <a href="#most">Most used</a><a href="#rules">Rules</a><a href="#setup">Setup</a><a href="#header">Header</a><a href="#structure">Structure</a>
-    <a href="#present">Presentation</a><a href="#media">Media</a><a href="#activities">Activities</a><a href="#auto">Automatic</a><a href="#controls">Page controls</a><a href="#trouble">Troubleshooting</a>
+    <a href="#most">Most used</a><a href="#rules">Rules</a><a href="#tools">Wizard &amp; editor</a><a href="#setup">Setup</a><a href="#header">Header</a><a href="#structure">Structure</a>
+    <a href="#present">Presentation</a><a href="#media">Media</a><a href="#activities">Activities</a><a href="#auto">Automatic</a><a href="#controls">Page controls</a><a href="#modes">Teacher &amp; student</a><a href="#trouble">Troubleshooting</a>
   </nav>
   <button class="tb" id="theme" type="button">Dark / light</button>
 </div></div>
 
 <header class="hero"><div class="hero-in">
-  <p class="kicker">LessonRender 0.10 · Reference</p>
+  <p class="kicker">LessonRender 0.11 · Reference</p>
   <h1>LessonRender Reference</h1>
   <p class="dek">Every feature and exactly how to write it. Start with the most used; look up the rest when you need it.</p>
 </div></header>
@@ -109,6 +109,8 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 50px;font:13px var(--ui);co
   <ol>
     <li><a href="../#youtube">Make a lesson from a YouTube video.</a></li>
     <li><a href="../#own">Use your own audio or video.</a></li>
+    <li><a href="../online/wizard.html">Make a lesson with the wizard.</a></li>
+    <li><a href="../online/editor.html">Fix or change a lesson in the editor.</a></li>
     <li><a href="../lessons/house-tour/">See a finished lesson.</a></li>
   </ol>
   <p>The website takes you through your first lesson step by step. This page is for when you want to change things by hand.</p>
@@ -154,12 +156,34 @@ style: classic
     <li><b>Block tags</b> open and close on their own lines: <code>[m]</code> … <code>[/m]</code>.</li>
     <li><b>One-line tags</b> keep the whole item on one line and have no closing tag: <code>[tf]</code>, <code>[short]</code>, <code>[odd]</code>, <code>[discuss]</code>, <code>[play]</code>, <code>[img]</code>, <code>[timer]</code>, <code>[link]</code>.</li>
     <li>Inside a tag, titles, captions and names go in straight quotes: <code>"Clip A"</code>. Curly quotes break the tag.</li>
-    <li>Curly brackets always make a gap. To show the symbols themselves, write <code>\{ \}</code>.</li>
+    <li>Curly brackets always make a gap. To show the symbols themselves, write <code>\{ \}</code>. Write <code>\[ \]</code> for square brackets that would otherwise start a tag.</li>
     <li><code>*</code> marks the correct option · <code>=</code> introduces an answer · <code>|</code> separates accepted alternatives.</li>
     <li>Numbers, letters and the answer key are added by the page. Leave them out of the file.</li>
     <li>Times: <code>mm:ss</code> or <code>hh:mm:ss</code>, digits only.</li>
+    <li>Links open web pages (<code>https://</code>, <code>http://</code>), email (<code>mailto:</code>) or a file name in the lesson folder. Any other link shows as plain text, with a warning in the red box.</li>
   </ol>
   <p class="lead">The full rules for AI assistants are in the <a href="LessonRender-spec.md">LessonRender specification</a>.</p>
+</section>
+
+<section id="tools">
+  <h2>Wizard and editor <small>two pages that sit next to index.html</small></h2>
+  <p class="lead">Keep <code>index.html</code>, <code>wizard.html</code> and <code>editor.html</code> in the same folder. They link to each other.</p>
+  <div class="grid2">
+    <div class="box"><h3><a href="../online/wizard.html">The wizard</a>: make a lesson</h3><ul>
+      <li>Choose where the lesson comes from: a YouTube video, your own audio or video, or your own materials (texts, images, links, transcripts).</li>
+      <li>Fill in a short form: level, style, focus and extras.</li>
+      <li>The wizard builds the prompts for you. Copy them into a free AI (Gemini, ChatGPT, DeepSeek…) together with <code>SKILL.md</code>.</li>
+      <li>Paste the AI's answer into the lesson page, or save it as <code>data.md</code>.</li>
+    </ul></div>
+    <div class="box"><h3><a href="../online/editor.html">The editor</a>: fix and change a lesson</h3><ul>
+      <li>Open or paste a <code>data.md</code>. Mistakes in the notation are listed, and most are fixed with one click.</li>
+      <li>Edit, add, delete and move parts, exercises and blocks without touching the markup.</li>
+      <li>Everything you leave alone stays exactly as it was in the file.</li>
+      <li><b>Preview</b> shows the lesson in <code>index.html</code>. <b>Copy</b> or <b>Save</b> gives you the new <code>data.md</code>.</li>
+      <li>The editor starts empty after a refresh, so you never edit the wrong lesson by mistake.</li>
+      <li>From a lesson, <b>Edit</b> in the top bar (or <b>Ctrl+E</b>) opens it in the editor.</li>
+    </ul></div>
+  </div>
 </section>
 
 <section id="setup">
@@ -173,13 +197,16 @@ style: classic
     </ul></div>
     <div class="box"><h3>How a lesson opens</h3><ul>
       <li>The page looks for <code>data.md</code> next to it, then <code>data.txt</code>.</li>
-      <li>Another file: <code>index.html?lesson=venice.md</code></li>
-      <li>If it finds nothing, it shows <b>Open a lesson</b>: drag a file in, choose one, or paste the lesson text.</li>
+      <li>Another file: <code>index.html?lesson=venice.md</code>. Only files on the same website open this way.</li>
+      <li>On GitHub Pages, if <code>data.md</code> can't be read, the page also tries the copy in the repository.</li>
+      <li>If it finds nothing, it shows <b>Open a lesson</b>: drag a file in, choose one, or paste the lesson text. The same screen links to the wizard and the editor.</li>
       <li><b>LessonRender online</b> always starts on that screen. It's the place for YouTube lessons.</li>
-      <li><b>Open</b> in the top bar loads another lesson at any time.</li>
+      <li><b>Open</b> in the top bar loads another lesson at any time. <b>Paste</b> loads the lesson you copied.</li>
+      <li>A lesson that opens by itself from a website is shown in <a href="#modes">student mode</a>.</li>
     </ul></div>
     <div class="box"><h3>Pasting from an AI</h3><ul>
       <li>Paste the AI's whole answer if that's easier. The page keeps the lesson and drops the chat text around it.</li>
+      <li><b>Ctrl+V</b> anywhere on the page (outside the answer boxes) loads a copied lesson, or use <b>Paste</b> in the top bar.</li>
       <li><b>Ctrl+Enter</b> (<b>Cmd+Enter</b> on a Mac) shows the lesson.</li>
       <li>A pasted lesson lives in that browser tab. To keep it, save it as <code>data.md</code>.</li>
     </ul></div>
@@ -198,9 +225,10 @@ style: classic
     <tr><td>subtitle</td><td>Italic line under the title.</td><td><code>subtitle: How a city learned to cross its canals</code></td></tr>
     <tr><td>level</td><td>Shown in the small line above the title.</td><td><code>level: C1</code></td></tr>
     <tr><td>course</td><td>Replaces the word “Lesson” in that line.</td><td><code>course: English for Architects</code></td></tr>
-    <tr><td>intro</td><td>One short paragraph that sets the scene. One line in the file.</td><td><code>intro: Venice stands on mud…</code></td></tr>
+    <tr><td>intro</td><td>One short paragraph that sets the scene. One line in the file. <code>description</code> does the same.</td><td><code>intro: Venice stands on mud…</code></td></tr>
     <tr><td>meta</td><td>Small grey line of practical facts, separated by <code> · </code>.</td><td><code>meta: About 60 minutes · Audio: audio.mp3</code></td></tr>
-    <tr><td>style</td><td>The lesson's default look: <code>classic</code>, <code>modern</code>, <code>editorial</code>, <code>blueprint</code>, <code>concrete</code> or <code>notebook</code>. A reader's own choice in the Aa menu wins.</td><td><code>style: notebook</code></td></tr>
+    <tr><td>style</td><td>The lesson's default look: <code>classic</code>, <code>modern</code>, <code>editorial</code>, <code>blueprint</code>, <code>concrete</code> or <code>notebook</code>. A reader's own choice in the Aa menu wins. <code>serif</code> means classic and <code>sans</code> means modern.</td><td><code>style: notebook</code></td></tr>
+    <tr><td>key</td><td><code>hidden</code> hides the answer key from students. Teachers still see it. Leave it out and the key is shown to everyone.</td><td><code>key: hidden</code></td></tr>
   </tbody></table>
 </section>
 
@@ -232,7 +260,7 @@ Second paragraph…
 [/read]</pre></td></tr>
     <tr><td>Image</td><td>Always square. Full width by default, cropped from the centre; <code>left</code> or <code>right</code> puts it beside the text. The caption also describes the image for screen readers.</td><td><pre>[img plan.png "Caption"]
 [img plan.png right "Caption"]</pre></td></tr>
-    <tr><td>Transparent image</td><td>Blends with the page and keeps its whole shape. PNG and WebP are detected online; SVG always. Add <code>transparent</code> when the page is opened from your computer.</td><td><pre>[img piles.png right transparent "Caption"]</pre></td></tr>
+    <tr><td>Transparent image</td><td>Blends with the page and keeps its whole shape. PNG and WebP are detected online; SVG always. Add <code>transparent</code> (or <code>clear</code>) when the page is opened from your computer.</td><td><pre>[img piles.png right transparent "Caption"]</pre></td></tr>
     <tr><td>Image grid</td><td>Two or three <code>[img]</code> lines with no blank line between them sit side by side.</td><td><pre>[img a.png "Above"]
 [img b.png "Below"]
 [img c.png "Plan"]</pre></td></tr>
@@ -258,9 +286,10 @@ c. 697 = The Republic is declared
     <tr><td>Pull quote</td><td>Large quotation with the speaker underneath. Up to 15 words.</td><td><pre>[quote "Viljo Revell"]
 Text.
 [/quote]</pre></td></tr>
-    <tr><td>Timer</td><td>Countdown with Start, Pause, Reset and a progress bar. Hidden when printing.</td><td><pre>[timer 3:00 "Retell the story"]</pre></td></tr>
+    <tr><td>Timer</td><td>Countdown with Start, Pause, Reset and a progress bar. A single number means minutes. Hidden when printing.</td><td><pre>[timer 3:00 "Retell the story"]
+[timer 5 "Plan your answer"]</pre></td></tr>
     <tr><td>Link card</td><td>Box that opens a page in a new tab. Title optional.</td><td><pre>[link https://… "Read more"]</pre></td></tr>
-    <tr><td>Teacher's notes</td><td>Gathered into a folded “Teacher's notes” box at the end of the page. One block, at the end of the file.</td><td><pre>[teacher]
+    <tr><td>Teacher's notes</td><td>Gathered into a folded “Teacher's notes” box at the end of the page. One block, at the end of the file. Students never see it (see <a href="#modes">student mode</a>).</td><td><pre>[teacher]
 Notes for me.
 [/teacher]</pre></td></tr>
   </tbody></table>
@@ -334,10 +363,11 @@ Elements: beam, column
     </ul></div>
     <div class="box"><h3>Help and answer key</h3><ul>
       <li><b>Need help? Word bank</b>: a folded list of the answers under exercises with typed gaps or short answers.</li>
-      <li><b>Answer key</b>: folded at the end of the page, grouped by exercise.</li>
+      <li><b>Answer key</b>: folded at the end of the page, grouped by exercise. <code>key: hidden</code> in the header hides it from students.</li>
     </ul></div>
     <div class="box"><h3>Safety nets</h3><ul>
       <li>Mistakes in the lesson file appear in a red box with their line numbers.</li>
+      <li>When the page knows how to fix them, the box has a <b>Fix automatically</b> button. The fixed lesson is shown at once; to keep it, press <b>Edit</b> and save.</li>
       <li>A missing image shows “Cannot find … in this folder”. A missing recording shows a red message in its player.</li>
     </ul></div>
   </div>
@@ -347,11 +377,23 @@ Elements: beam, column
   <h2>Page controls <small>top bar</small></h2>
   <table><thead><tr><th>Control</th><th>What it does</th></tr></thead><tbody>
     <tr><td>Exercise menu</td><td>Jumps to any exercise.</td></tr>
-    <tr><td>Open</td><td>Loads another lesson file. Dragging a file onto the page does the same.</td></tr>
+    <tr><td>Open</td><td>Loads another lesson file. Dragging a file onto the page does the same. Teachers only.</td></tr>
+    <tr><td>Paste</td><td>Loads the lesson you copied to the clipboard. Teachers only.</td></tr>
+    <tr><td>Edit</td><td>Opens the lesson on screen in the <a href="#tools">editor</a>. Teachers only.</td></tr>
     <tr><td>Print</td><td>A clean printout: buttons, players, timers and help banks are left out; folded boxes print only if open.</td></tr>
     <tr><td>Aa</td><td>The Appearance menu: Light, Dark or Auto (follows the device), and the six styles below. The choice is remembered on that device.</td></tr>
     <tr><td>Moon / sun</td><td>Quick switch between light and dark.</td></tr>
   </tbody></table>
+  <h3>Keyboard shortcuts</h3>
+  <table><thead><tr><th>Keys</th><th>What it does</th></tr></thead><tbody>
+    <tr><td>Ctrl+E</td><td>Edit this lesson in the editor. Teachers only.</td></tr>
+    <tr><td>Ctrl+O</td><td>Open a lesson file. Teachers only.</td></tr>
+    <tr><td>Ctrl+V</td><td>Paste a lesson (outside the answer boxes). Teachers only.</td></tr>
+    <tr><td>Ctrl+P</td><td>Print the lesson.</td></tr>
+    <tr><td>Ctrl+K</td><td>Show or hide the list of shortcuts.</td></tr>
+    <tr><td>Esc</td><td>Close the shortcut list or the Appearance menu.</td></tr>
+  </tbody></table>
+  <p class="lead" style="margin-top:12px">On a Mac, use Cmd instead of Ctrl.</p>
   <h3>The six styles</h3>
   <div class="styles">
     <div class="sw"><i style="background:#fff;color:#1c1e21">Aa<span style="background:#1f3fb8"></span></i><b>Classic</b><em>Newspaper serif. The default.</em></div>
@@ -363,23 +405,51 @@ Elements: beam, column
   </div>
 </section>
 
+<section id="modes">
+  <h2>Teacher and student mode <small>who sees the authoring tools</small></h2>
+  <p class="lead">The page decides by itself who is looking. You don't have to set anything.</p>
+  <div class="grid2">
+    <div class="box"><h3>Student mode</h3><ul>
+      <li>When <code>data.md</code> sits next to <code>index.html</code> on a website and the lesson opens by itself.</li>
+      <li>Open, Paste and Edit are hidden, and their shortcuts do nothing.</li>
+      <li>Teacher's notes are hidden. The answer key is hidden only with <code>key: hidden</code>.</li>
+      <li>Print, Aa, light/dark and every exercise work as usual.</li>
+    </ul></div>
+    <div class="box"><h3>Teacher mode</h3><ul>
+      <li>When the page is opened from your computer, or the lesson was opened, dropped, pasted or sent from the editor.</li>
+      <li>When the folder has no lesson yet: the <b>Open a lesson</b> screen is for teachers.</li>
+      <li>Everything is visible: tools, teacher's notes and answer key.</li>
+    </ul></div>
+  </div>
+  <h3>Switching by hand</h3>
+  <table><thead><tr><th>Add</th><th>What it does</th></tr></thead><tbody>
+    <tr><td><code>?teacher</code></td><td>Teacher mode in this browser, on this website, from now on. Use it once on your own device to edit your published lessons.</td></tr>
+    <tr><td><code>?student</code></td><td>Back to student mode. Also handy to check what your students see.</td></tr>
+  </tbody></table>
+  <p class="lead" style="margin-top:12px">Example: <code>…/lessons/venice/?teacher</code>. Student mode only tidies the page. The lesson file stays public on the website, so anyone can still open it.</p>
+</section>
+
 <section id="trouble">
   <h2>Troubleshooting</h2>
   <table><thead><tr><th>Problem</th><th>Fix</th></tr></thead><tbody>
     <tr><td>The “Open a lesson” screen</td><td>On LessonRender online, that's where you start. Anywhere else, the page found no <code>data.md</code> or <code>data.txt</code> next to it. Check the name (capitals count), or choose the file.</td></tr>
-    <tr><td>A red box at the top</td><td>It lists mistakes with their line numbers. Fix them by hand, or paste the lines back to the AI that wrote the lesson.</td></tr>
+    <tr><td>A red box at the top</td><td>It lists mistakes with their line numbers. Press <b>Fix automatically</b> if it's there, open the lesson in the <a href="#tools">editor</a>, fix them by hand, or paste the lines back to the AI that wrote the lesson.</td></tr>
     <tr><td>Red box: “not closed”</td><td>A block tag is missing its <code>[/tag]</code> line.</td></tr>
     <tr><td>YouTube won't play</td><td>The page is opened from your computer. Use LessonRender online, or “Open on YouTube” for now.</td></tr>
     <tr><td>A gap appears where it shouldn't</td><td>Curly brackets in normal text. Write <code>\{</code> and <code>\}</code>.</td></tr>
     <tr><td>Pasted lesson shows chat text</td><td>Copy only the lesson box from the AI, starting at the first <code>---</code>.</td></tr>
-    <tr><td>Online, data.md can't be found on GitHub Pages</td><td>Add an empty file called <code>.nojekyll</code> at the top of the site, so <code>.md</code> files are published as they are.</td></tr>
+    <tr><td>Online, data.md can't be found on GitHub Pages</td><td>The page tries the copy in the repository by itself. If it still fails, add an empty file called <code>.nojekyll</code> at the top of the site, so <code>.md</code> files are published as they are.</td></tr>
+    <tr><td>Open, Paste and Edit are missing</td><td>The page is in student mode. Add <code>?teacher</code> to the address once on your device.</td></tr>
+    <tr><td>Teacher's notes or the answer key don't show</td><td>Student mode hides teacher's notes, and also the key when the header says <code>key: hidden</code>. Use <code>?teacher</code>.</td></tr>
+    <tr><td>A link shows as plain text</td><td>Links must start with <code>https://</code>, <code>http://</code> or <code>mailto:</code>, or be a file name.</td></tr>
+    <tr><td>“This page only opens lessons from its own website”</td><td><code>?lesson=</code> pointed to another site. Download the lesson and open it, or paste its text.</td></tr>
     <tr><td>A transparent PNG shows a box</td><td>The page is opened from your computer. Add <code>transparent</code> to the <code>[img]</code> line.</td></tr>
     <tr><td>A black drawing disappears in dark mode</td><td>Use mid-tone colours in transparent images.</td></tr>
   </tbody></table>
 </section>
 
 </main>
-<footer>LessonRender 0.10 · <a href="../">Website</a> · <a href="LessonRender-spec.md">Specification</a> · <a href="https://github.com/jeronimovis/lessonrender">GitHub</a></footer>
+<footer>LessonRender 0.11 · <a href="../">Website</a> · <a href="LessonRender-spec.md">Specification</a> · <a href="https://github.com/jeronimovis/lessonrender">GitHub</a></footer>
 
 <script>
 (function(){
