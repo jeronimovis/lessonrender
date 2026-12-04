@@ -128,6 +128,19 @@ pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 var(--mono);backg
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font:500 14px var(--sans);transition:.2s;pointer-events:none;z-index:9}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 [hidden]{display:none!important}
+/* V2 · Ink navy, cool blue-grey fields */
+:root{--accent:#243f7a;--field:#eef1f6;--field-line:#e1e6ef}
+[data-theme="dark"]{--accent:#a9bbe0;--field:#1e2229;--field-line:#2a303a}
+/* --- polish: shaded fields, softer selection --- */
+input,select,textarea{background:var(--field);border:1px solid var(--field-line);transition:background .15s,border-color .15s,box-shadow .15s}
+input:hover,select:hover,textarea:hover{border-color:var(--rule)}
+input:focus,select:focus,textarea:focus{outline:none;background:var(--paper);border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
+select option{background:var(--paper);color:var(--ink)}
+.paths button{transition:border-color .15s,background .15s}
+.paths button[aria-selected="true"]{background:color-mix(in srgb,var(--accent) 7%,var(--paper))}
+.paths button[aria-selected="true"] small{color:color-mix(in srgb,var(--accent) 55%,var(--muted))}
+.btn.ghost{background:var(--paper)}
+.finish{background:color-mix(in srgb,var(--accent) 4%,var(--paper))}
 </style>
 </head>
 <body>
@@ -144,7 +157,7 @@ pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 var(--mono);backg
 <p class="dek">Make a lesson in three steps: fill in your choices, copy, paste.</p>
 
 <div class="paths" role="tablist" aria-label="What is the lesson made from?">
-  <button type="button" role="tab" data-path="youtube">YouTube video<small>free transcript, no Gemini</small></button>
+  <button type="button" role="tab" data-path="youtube">YouTube video<small>any video with captions</small></button>
   <button type="button" role="tab" data-path="materials">My own text<small>article, notes, story, links…</small></button>
   <button type="button" role="tab" data-path="audio">My audio or video file<small>an .mp3 or .mp4 you have</small></button>
 </div>
