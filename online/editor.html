@@ -1084,9 +1084,9 @@ var EXAMPLE = "---\ntitle: Living on Your Own\nsubtitle: Practical tips for your
   /* ================= templates ================= */
   function lastSource(re) { var r = null; lines().forEach(function (x) { var m = x.trim().match(/^\[play\s+(\S+)/i); if (m && re.test(m[1])) r = m[1]; }); return r; }
   var TPL = {
-    video: function () { return ['[play ' + (lastSource(YT) || 'https://www.youtube.com/watch?v=VIDEO_ID') + ' 00:00 01:00 "Clip – label"]']; },
-    audio: function () { return ['[play ' + (lastSource(/\.(mp3|m4a|wav|ogg)(?:[?#]|$)/i) || 'audio.mp3') + ' 00:00 01:00 "Clip – label"]']; },
-    image: ['[img image01.png "Caption"]'],
+    video: function () { return ['[play ' + (lastSource(YT) || 'https://www.youtube.com/watch?v=VIDEO_ID') + ' 00:00 01:00]']; },
+    audio: function () { return ['[play ' + (lastSource(/\.(mp3|m4a|wav|ogg)(?:[?#]|$)/i) || 'audio.mp3') + ' 00:00 01:00]']; },
+    image: ['[img image01.png]'],
     transcript: ['[transcript "Transcript (after you have finished)"]', 'Narrator: …', '[/transcript]'],
     tf: ['[tf] Statement. [t]'],
     m: ['[m] Question?', '- Wrong option', '* Correct option', '- Wrong option', '[/m]'],
@@ -1111,7 +1111,7 @@ var EXAMPLE = "---\ntitle: Living on Your Own\nsubtitle: Practical tips for your
     note: ['[note "Did you know?"]', 'A short fact.', '[/note]'],
     roles: ['[roles]', 'Role A: What this person wants.', 'Role B: What this person wants.', '[/roles]'],
     timeline: ['[timeline]', '1591 = Something happens', '1600 = Something else happens', '[/timeline]'],
-    timer: ['[timer 5:00 "Discuss in pairs"]'],
+    timer: ['[timer 5:00]'],
     link: ['[link https://example.com "Title"]'],
     teacher: ['[teacher]', '**Notes.** …', '[/teacher]']
   };
