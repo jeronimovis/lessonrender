@@ -526,7 +526,6 @@ function setPath(p){
     ? "Attach " + chip + "SKILL.md and your files, then paste"
     : "Attach " + chip + "SKILL.md, then paste";
   $("attachHint").innerHTML = "In the AI, click <b>+</b> or the paper clip, choose <b>SKILL.md</b> from your Downloads folder"
-    + (p === "materials" ? " (and your images, PDFs or audio)" : "")
     + ", then paste the prompt (Ctrl+V) and send. <b>Without SKILL.md the lesson won't work.</b>";
   refresh();
 }
