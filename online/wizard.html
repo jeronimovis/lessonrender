@@ -757,6 +757,7 @@ $("newBtn").onclick = () => {
   $("tr").value = ""; store.set("tr", "");
   $("gem").value = ""; store.set("gem.audio", "");
   $("mat").value = ""; store.set("mat", "");
+  document.querySelectorAll(".todo > li").forEach(li => { if (!li.contains($("skillBtn"))) li.classList.remove("done"); });
   refresh(); window.scrollTo({top:0, behavior:"smooth"});
   toast("Ready for a new lesson");
 };
