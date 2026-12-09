@@ -177,6 +177,7 @@ style: classic
       <li>Open or paste a <code>data.md</code>. Mistakes in the notation are listed, and most are fixed with one click.</li>
       <li>Edit, add, delete and move parts, exercises and blocks without touching the markup.</li>
       <li>Everything you leave alone stays exactly as it was in the file.</li>
+      <li>The image form shows the picture in its shape, says which shape Auto picks and the picture's size, and suggests Original when Auto would cut off a lot of it.</li>
       <li><b>Preview</b> shows the lesson in <code>index.html</code>. <b>Copy</b> or <b>Save</b> gives you the new <code>data.md</code>.</li>
       <li>The editor starts empty after a refresh, so you never edit the wrong lesson by mistake.</li>
       <li>From a lesson, <b>Edit</b> in the top bar (or <b>Ctrl+E</b>) opens it in the editor.</li>
@@ -256,10 +257,13 @@ First paragraph…
 
 Second paragraph…
 [/read]</pre></td></tr>
-    <tr><td>Image</td><td>Always square. Full width by default, cropped from the centre; <code>left</code> or <code>right</code> puts it beside the text. The caption also describes the image for screen readers.</td><td><pre>[img plan.png "Caption"]
+    <tr><td>Image</td><td>Full width and centred by default; <code>left</code> or <code>right</code> puts it beside the text. The page measures the picture and picks the shape that crops it least: square, tall (4:5) or wide (7:4), cropped from the centre. Beside the text it picks only square or tall. The caption also describes the image for screen readers.</td><td><pre>[img plan.png "Caption"]
 [img plan.png right "Caption"]</pre></td></tr>
+    <tr><td>Image shape</td><td>Write <code>square</code>, <code>tall</code> or <code>wide</code> to choose the shape yourself. <code>original</code> shows the whole picture uncropped, at its own shape: good for graphs, plans and diagrams.</td><td><pre>[img photo.jpg tall left "Caption"]
+[img graph.png original "Caption"]</pre></td></tr>
+    <tr><td>Zoom</td><td>Adds a magnifier button to the picture. Students tap the picture or the button to see it whole and as large as the screen allows, with the caption underneath. A tap anywhere or Esc closes it. Not printed.</td><td><pre>[img plan.png right zoom "Caption"]</pre></td></tr>
     <tr><td>Transparent image</td><td>Blends with the page and keeps its whole shape. PNG and WebP are detected online; SVG always. Add <code>transparent</code> (or <code>clear</code>) when the page is opened from your computer.</td><td><pre>[img piles.png right transparent "Caption"]</pre></td></tr>
-    <tr><td>Image grid</td><td>Two or three <code>[img]</code> lines with no blank line between them sit side by side.</td><td><pre>[img a.png "Above"]
+    <tr><td>Image grid</td><td>Two or more <code>[img]</code> lines with no blank line between them sit side by side. All the pictures in a row share one shape, so their bottoms line up: the first shape written on any line, otherwise the shape most of them get (square if it's a tie). With <code>original</code>, each picture keeps its own height and they line up at the top.</td><td><pre>[img a.png wide "Above"]
 [img b.png "Below"]
 [img c.png "Plan"]</pre></td></tr>
     <tr><td>Transcript</td><td>Folded box. Straight after a <code>[play]</code> line, it folds inside that player. <code>Name:</code> lines show the speaker in bold; lines in square brackets show as sound cues.</td><td><pre>[transcript "Transcript (after listening)"]
@@ -441,6 +445,7 @@ Elements: beam, column
     <tr><td>Teacher's notes or the answer key don't show</td><td>Student mode hides teacher's notes, and also the key when the header says <code>key: hidden</code>. Use <code>?teacher</code>.</td></tr>
     <tr><td>A link shows as plain text</td><td>Links must start with <code>https://</code>, <code>http://</code> or <code>mailto:</code>, or be a file name.</td></tr>
     <tr><td>“This page only opens lessons from its own website”</td><td><code>?lesson=</code> pointed to another site. Download the lesson and open it, or paste its text.</td></tr>
+    <tr><td>A picture is cut off too much</td><td>Write the shape you want on the <code>[img]</code> line, or <code>original</code> to show it whole. Add <code>zoom</code> so students can open it whole.</td></tr>
     <tr><td>A transparent PNG shows a box</td><td>The page is opened from your computer. Add <code>transparent</code> to the <code>[img]</code> line.</td></tr>
     <tr><td>A black drawing disappears in dark mode</td><td>Use mid-tone colours in transparent images.</td></tr>
   </tbody></table>
