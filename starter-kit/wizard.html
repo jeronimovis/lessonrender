@@ -85,6 +85,25 @@ textarea{font:13.5px/1.5 var(--mono);min-height:170px;resize:vertical}
 .pop .howto{font-size:15px;margin:14px 0 0}
 a.link{color:var(--accent);font-weight:600;text-decoration:none;font-size:14px}
 a.link:hover{text-decoration:underline}
+.or{font-size:14px;color:var(--muted)}
+/* Step 3 checklist */
+.todo{list-style:none;padding:0;margin:0 0 6px}
+.todo > li{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.todo > li:last-child{border-bottom:0}
+.todo > li > div{flex:1;min-width:0}
+.todo > li > div > b{font:600 17px/1.3 var(--serif)}
+.todo .hint{margin:3px 0 8px}
+.todo .actions{margin:6px 0 4px}
+.todo .ais{margin-top:6px;gap:6px 18px}
+.tn{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);font:600 13px/23px var(--sans);text-align:center}
+.todo > li.done .tn::before{content:"✓"}
+.todo > li.done .tn{background:var(--ok);border-color:var(--ok);color:var(--accent-ink)}
+.todo > li.must{background:var(--warn-bg);border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);border-radius:10px;padding:12px 14px;margin-top:8px}
+.todo > li.must .tn{border-color:var(--warn);color:var(--warn)}
+.filechip{display:inline-block;font:700 9.5px/1 var(--sans);letter-spacing:.04em;padding:4px 4px 3px;border-radius:3px;background:currentColor;vertical-align:2px}
+.btn .filechip{background:var(--accent-ink);color:var(--accent)}
+.btn.done .filechip{color:var(--ok)}
+.todo b .filechip{background:var(--warn);color:var(--warn-bg)}
 .ais{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;color:var(--muted)}
 
 /* Notes & checks */
@@ -128,6 +147,19 @@ pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 var(--mono);backg
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font:500 14px var(--sans);transition:.2s;pointer-events:none;z-index:9}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 [hidden]{display:none!important}
+/* V2 · Ink navy, cool blue-grey fields */
+:root{--accent:#243f7a;--field:#eef1f6;--field-line:#e1e6ef}
+[data-theme="dark"]{--accent:#a9bbe0;--field:#1e2229;--field-line:#2a303a}
+/* --- polish: shaded fields, softer selection --- */
+input,select,textarea{background:var(--field);border:1px solid var(--field-line);transition:background .15s,border-color .15s,box-shadow .15s}
+input:hover,select:hover,textarea:hover{border-color:var(--rule)}
+input:focus,select:focus,textarea:focus{outline:none;background:var(--paper);border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
+select option{background:var(--paper);color:var(--ink)}
+.paths button{transition:border-color .15s,background .15s}
+.paths button[aria-selected="true"]{background:color-mix(in srgb,var(--accent) 7%,var(--paper))}
+.paths button[aria-selected="true"] small{color:color-mix(in srgb,var(--accent) 55%,var(--muted))}
+.btn.ghost{background:var(--paper)}
+.finish{background:color-mix(in srgb,var(--accent) 4%,var(--paper))}
 </style>
 </head>
 <body>
@@ -144,7 +176,7 @@ pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 var(--mono);backg
 <p class="dek">Make a lesson in three steps: fill in your choices, copy, paste.</p>
 
 <div class="paths" role="tablist" aria-label="What is the lesson made from?">
-  <button type="button" role="tab" data-path="youtube">YouTube video<small>free transcript, no Gemini</small></button>
+  <button type="button" role="tab" data-path="youtube">YouTube video<small>any video with captions</small></button>
   <button type="button" role="tab" data-path="materials">My own text<small>article, notes, story, links…</small></button>
   <button type="button" role="tab" data-path="audio">My audio or video file<small>an .mp3 or .mp4 you have</small></button>
 </div>
@@ -199,13 +231,14 @@ pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 var(--mono);backg
 <!-- STEP 2 · YOUTUBE TRANSCRIPT -->
 <section class="step" data-for="youtube">
   <div class="step-head"><span class="num">2</span><h2>Get the transcript</h2><button class="info" type="button" data-dialog="trInfo" aria-label="What is the transcript for?">i</button></div>
-  <p class="lede">Try Plan A first. If it doesn't work, try the next plan. The wizard tidies whatever you paste. Not sure how? Click the <b>i</b>.</p>
+  <p class="lede">The transcript is the heart of the lesson. The AI will need the timestamps to know what portions of the video to play. Here you have four ways to get the script. Click <b>i</b> to learn more.</p>
   <div class="body">
     <div class="actions">
-      <a class="btn" id="trOpen" href="#" target="_blank" rel="noopener">Plan A ↗</a>
-      <a class="btn ghost" id="trTactiq" href="https://tactiq.io/tools/youtube-transcript" target="_blank" rel="noopener">Plan B ↗</a>
-      <a class="btn ghost" data-site="MiniWebTool" data-steps="Get transcript, choose English, Copy" href="https://miniwebtool.com/youtube-transcript-generator/" target="_blank" rel="noopener">Plan C ↗</a>
-      <a class="btn ghost" data-site="JDownloader" data-steps="see the steps below" href="https://jdownloader.org/download/index" target="_blank" rel="noopener">Plan D ↗</a>
+      <a class="btn" id="trOpen" href="#" target="_blank" rel="noopener">Get the transcript ↗</a>
+      <span class="or">Didn't work? Try:</span>
+      <a class="btn ghost" id="trTactiq" href="https://tactiq.io/tools/youtube-transcript" target="_blank" rel="noopener">Tactiq ↗</a>
+      <a class="btn ghost" data-site="MiniWebTool" data-steps="Get transcript, choose English, Copy" href="https://miniwebtool.com/youtube-transcript-generator/" target="_blank" rel="noopener">MiniWebTool ↗</a>
+      <a class="btn ghost" data-site="JDownloader" data-steps="see the steps in the i" href="https://jdownloader.org/download/index" target="_blank" rel="noopener">JDownloader (free program) ↗</a>
     </div>
     <div class="paste-head"><span>Transcript</span><span class="inrow"><label class="btn ghost small" style="text-transform:none;letter-spacing:0">Open file<input id="trFile" type="file" accept=".srt,.vtt,.txt,text/plain" hidden></label><button class="btn ghost small" id="trPaste" type="button">Paste</button></span></div>
     <textarea id="tr" spellcheck="false" placeholder="Paste the transcript here, with its times."></textarea>
@@ -244,17 +277,32 @@ pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 var(--mono);backg
 <!-- STEP 3 -->
 <section class="step">
   <div class="step-head"><span class="num">3</span><h2>Make the lesson</h2></div>
-  <p class="lede" id="finalLede">Open any AI, attach <b>SKILL.md</b>, and paste.</p>
+  <p class="lede">Four quick steps, in this order.</p>
   <div class="body">
-    <div class="actions">
-      <button class="btn" id="copyFinal" type="button">Copy final prompt</button>
-      <span class="ais">Open: <a class="link" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
-        <a class="link" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a>
-        <a class="link" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
-        <a class="link" href="https://chat.deepseek.com/" target="_blank" rel="noopener">DeepSeek</a></span>
-    </div>
-    <p class="hint" id="finalWait" hidden>Paste Gemini's answer in step 2 first.</p>
-    <details><summary>See the prompt</summary><pre id="pvFinal"></pre></details>
+    <ol class="todo">
+      <li><span class="tn"></span><div>
+        <b>Download SKILL.md</b>
+        <p class="hint">The instructions the AI follows to build the lesson. Once is enough: it stays in your Downloads folder.</p>
+        <div class="actions"><a class="btn" id="skillBtn" href="https://jeronimovis.github.io/lessonrender/ai/SKILL.md" download="SKILL.md"><span class="filechip">MD</span> Download SKILL.md ↓</a></div>
+      </div></li>
+      <li><span class="tn"></span><div>
+        <b>Copy the prompt</b>
+        <div class="actions"><button class="btn" id="copyFinal" type="button">Copy final prompt</button></div>
+        <p class="hint" id="finalWait" hidden>Paste Gemini's answer in step 2 first.</p>
+        <details><summary>See the prompt</summary><pre id="pvFinal"></pre></details>
+      </div></li>
+      <li><span class="tn"></span><div>
+        <b>Open an AI</b>
+        <div class="ais"><a class="link" href="https://claude.ai/new" target="_blank" rel="noopener">Claude ↗</a>
+          <a class="link" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini ↗</a>
+          <a class="link" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a>
+          <a class="link" href="https://chat.deepseek.com/" target="_blank" rel="noopener">DeepSeek ↗</a></div>
+      </div></li>
+      <li class="must"><span class="tn"></span><div>
+        <b id="attachHead">Attach <span class="filechip">MD</span> SKILL.md, then paste</b>
+        <p class="hint" id="attachHint">In the AI, click <b>+</b> or the paper clip, choose <b>SKILL.md</b> from your Downloads folder, then paste the prompt (Ctrl+V) and send. <b>Without SKILL.md the lesson won't work.</b></p>
+      </div></li>
+    </ol>
     <div class="finish" data-for="youtube materials">
       <p>The AI answers with your lesson in a box. <b>Copy it and open it in LessonRender.</b></p>
       <a class="btn big" href="https://jeronimovis.github.io/lessonrender/online/" target="_blank" rel="noopener">Open LessonRender ↗</a>
@@ -275,16 +323,16 @@ pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 var(--mono);backg
 
 <dialog class="pop" id="trInfo" aria-labelledby="trInfoTitle">
   <button class="pop-x" type="button" aria-label="Close">×</button>
-  <h3 id="trInfoTitle">Why the transcript matters</h3>
-  <p>The transcript is the heart of the lesson. The AI will need the timestamps to know what portions of the video to play. Here you have four ways to get the script.</p>
+  <h3 id="trInfoTitle">How to get the transcript</h3>
+  <p>Start with the first button. If it doesn't work, try the next one. The wizard tidies whatever you paste.</p>
   <ol class="plans">
-      <li><b>Plan A</b> opens the transcript. Check that <b>Timestamp</b> says ON, click <b>Copy</b>, come back here and click <b>Paste</b>.</li>
-      <li><b>Plan B</b> opens the transcript on Tactiq. Click <b>Copy</b>, come back and click <b>Paste</b>.</li>
-      <li><b>Plan C</b> copies your video link and opens MiniWebTool. Paste the link (Ctrl+V), click <b>Get transcript</b>, choose <b>English</b> in Captions, click <b>Copy</b>, come back and click <b>Paste</b>.</li>
-      <li><b>Plan D</b>: download only the subtitles with JDownloader, a free program for your computer.
+      <li><b>Get the transcript</b> opens the transcript. Check that <b>Timestamp</b> says ON, click <b>Copy</b>, come back here and click <b>Paste</b>.</li>
+      <li><b>Tactiq</b> opens the transcript on Tactiq. Click <b>Copy</b>, come back and click <b>Paste</b>.</li>
+      <li><b>MiniWebTool</b> copies your video link and opens MiniWebTool. Paste the link (Ctrl+V), click <b>Get transcript</b>, choose <b>English</b> in Captions, click <b>Copy</b>, come back and click <b>Paste</b>.</li>
+      <li><b>JDownloader</b>: download only the subtitles with JDownloader, a free program for your computer.
         <details><summary>Show me how</summary>
           <ol class="howto">
-            <li>The Plan D button copies your video link and opens the JDownloader page. Download it and install it. If the installer offers extra programs, say no.</li>
+            <li>The JDownloader button copies your video link and opens the JDownloader page. Download it and install it. If the installer offers extra programs, say no.</li>
             <li>Open JDownloader. It notices the copied link by itself and shows the video in the <b>LinkGrabber</b> tab. (If not: right-click there › <b>Add new links</b> › paste.)</li>
             <li>Click the little arrow next to the video to see its parts: video, audio, subtitles. <b>You don't need the video.</b> Right-click everything except the <b>English subtitles</b> (the file ending in .srt) and choose <b>Remove</b>.</li>
             <li>Click <b>Start all downloads</b>. It takes a second: subtitles are tiny.</li>
@@ -293,7 +341,7 @@ pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 var(--mono);backg
           <p class="hint">No subtitles in the list? Then the video has no captions, and none of the plans will work for it.</p>
         </details></li>
     </ol>
-  <p class="pop-end">If none of these plans work, find a way to get the script with timestamps.</p>
+  <p class="pop-end">If none of these work, find a way to get the script with timestamps.</p>
 </dialog>
 <dialog class="pop" id="gemInfo" aria-labelledby="gemInfoTitle">
   <button class="pop-x" type="button" aria-label="Close">×</button>
@@ -449,11 +497,23 @@ async function downloadSkill(e){
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     toast("SKILL.md saved in your Downloads folder");
+    markSkill();
   } catch(err){
     window.open(SKILL_URL, "_blank", "noopener");
     toast("Couldn't save it. It opened in a new tab: press Ctrl+S (⌘S on Mac).");
   }
 }
+
+function markSkill(){
+  store.set("skillDone", "1");
+  const b = $("skillBtn");
+  b.classList.add("done");
+  b.innerHTML = '<span class="filechip">MD</span> ✓ SKILL.md downloaded · get it again ↓';
+  b.closest("li").classList.add("done");
+}
+$("skillBtn").onclick = downloadSkill;
+document.querySelectorAll(".todo .ais a").forEach(a => a.addEventListener("click", () => a.closest("li").classList.add("done")));
+if (store.get("skillDone", "") === "1") markSkill();
 
 /* Path switch */
 function setPath(p){
@@ -461,11 +521,12 @@ function setPath(p){
   document.querySelectorAll(".paths button").forEach(b => b.setAttribute("aria-selected", b.dataset.path === p));
   document.querySelectorAll("[data-for]").forEach(el => el.hidden = !el.dataset.for.split(" ").includes(p));
   $("gem").value = store.get(gemKey(), "");
-  const skill = '<a class="link" id="skillLink" href="' + SKILL_URL + '" download="SKILL.md">SKILL.md ↓</a>';
-  $("finalLede").innerHTML = p === "materials"
-    ? "Open any AI, attach " + skill + " and any files (images, PDFs, audio), then paste."
-    : "Open any AI, attach " + skill + ", and paste.";
-  $("skillLink").onclick = downloadSkill;
+  const chip = '<span class="filechip">MD</span> ';
+  $("attachHead").innerHTML = p === "materials"
+    ? "Attach " + chip + "SKILL.md and your files, then paste"
+    : "Attach " + chip + "SKILL.md, then paste";
+  $("attachHint").innerHTML = "In the AI, click <b>+</b> or the paper clip, choose <b>SKILL.md</b> from your Downloads folder"
+    + ", then paste the prompt (Ctrl+V) and send. <b>Without SKILL.md the lesson won't work.</b>";
   refresh();
 }
 document.querySelectorAll(".paths button").forEach(b => b.onclick = () => setPath(b.dataset.path));
@@ -677,7 +738,8 @@ $("copyGemini").onclick = () => {
   copy(geminiPrompt(path, choices()), $("copyGemini"), "Copied · now paste in Gemini");
 };
 $("copyFinal").onclick = () => {
-  copy(finalPrompt(path, choices(), sourceText()), $("copyFinal"), "Copied · attach SKILL.md and paste");
+  copy(finalPrompt(path, choices(), sourceText()), $("copyFinal"), "Copied · attach SKILL.md and paste")
+    .then(ok => { if (ok) $("copyFinal").closest("li").classList.add("done"); });
   if (path === "materials" && !$("mat").value.trim()) toast("No text pasted: remember to attach your files.");
 };
 
@@ -695,6 +757,7 @@ $("newBtn").onclick = () => {
   $("tr").value = ""; store.set("tr", "");
   $("gem").value = ""; store.set("gem.audio", "");
   $("mat").value = ""; store.set("mat", "");
+  document.querySelectorAll(".todo > li").forEach(li => { if (!li.contains($("skillBtn"))) li.classList.remove("done"); });
   refresh(); window.scrollTo({top:0, behavior:"smooth"});
   toast("Ready for a new lesson");
 };
