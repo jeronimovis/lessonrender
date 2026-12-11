@@ -234,10 +234,10 @@ figure figcaption{font-family:var(--ui);font-size:13px;line-height:1.45;color:va
   .imgwrap.left.tall,.imgwrap.right.tall{width:auto;max-width:400px}
 }
 /* zoom: the whole picture, never cropped, never bigger than its own size */
-.zoomdlg{padding:0;border:0;border-radius:4px;background:#fff;color:#1c1e21;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.zoomdlg{padding:0;border:0;border-radius:4px;background:var(--paper);color:var(--ink);max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.4)}
 .zoomdlg::backdrop{background:rgba(0,0,0,.82)}
 .zoomdlg img{display:block;width:auto;height:auto;max-width:calc(100vw - 32px);max-height:calc(100vh - 84px);margin:0 auto;touch-action:pinch-zoom}
-.zoomdlg p{margin:0;padding:10px 14px 12px;font-family:var(--ui);font-size:14px;line-height:1.45;color:#3a3f46}
+.zoomdlg p{margin:0;padding:10px 14px 12px;font-family:var(--ui);font-size:14px;line-height:1.45;color:var(--muted)}
 .zoomdlg .zx{position:absolute;top:8px;right:8px;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;font-size:18px;line-height:1;cursor:pointer}
 .zoomdlg .zx:hover{background:#000}
 
@@ -691,6 +691,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   function unquoted(s) { return String(s).replace(/"[^"]*"/g, ' ').trim(); }
   function linesOf(L, s, e, first) { var a = L.slice(s, e).map(trim).filter(Boolean); if (first) a.unshift(first); return a; }
   var LETTERS = 'abcdefghijklmnopqrstuvwxyz';
+  function colLabel(n) { var s = ''; n++; while (n > 0) { n--; s = LETTERS[n % 26].toUpperCase() + s; n = Math.floor(n / 26); } return s; }   // A…Z, AA, AB…
 
 
   /* ---------- automatic fixes (the same checks as editor.html) ---------- */
@@ -744,7 +745,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
           inEx = true;
           if (m[2].indexOf(' | ') < 0) add(i, 'An exercise title needs a detail after “ | ”, e.g. “## Warm-up | Pairs · 5 minutes”.');
           if (/^(exercise|task)\s*\d|^\d+[.)]/i.test(m[2])) add(i, 'Don’t number exercises yourself: the page numbers them.');
-          var n = i + 1; while (n < L.length && !L[n].trim()) n++;
+          var n = i + 1; while (n < L.length && (!L[n].trim() || /^\[(img|play|link|timer)\s+.+\]$/i.test(L[n].trim()))) n++;   // pictures, clips, links or a timer may come first
           if (n >= L.length || L[n].trim().charAt(0) !== '>') add(i, 'This exercise has no instructions line starting with “> ”.', function (A) { A.splice(li + 1, 0, '> Instructions for students.'); }, 'Add an instructions line');
         }
         continue;
@@ -821,8 +822,10 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
           else {
             if (!/\(([^()]+)\)\s*$/.test(all[0].t)) add(all[0].i, 'The first line needs the key word in brackets at the end, e.g. (BEEN).');
             var l2 = all[1].t;
-            if (l2.charAt(0) === '=' || /=\s*$/.test(l2)) add(all[1].i, 'Line 2 must look like “start = answer = end”, with text before the first = and after the second.');
-            else if ((l2.match(/=/g) || []).length !== 2) add(all[1].i, 'Line 2 needs exactly two = signs around the answer.');
+            var neq = (l2.match(/=/g) || []).length, tp = l2.split(/\s*=\s*/);
+            if (l2.charAt(0) === '=') add(all[1].i, 'Line 2 must look like “start = answer = end”, with text before the first =.');
+            else if (neq < 1 || neq > 2) add(all[1].i, 'Line 2 needs one or two = signs around the answer. The end can be left out when the answer finishes the sentence.');
+            else if (!tp[1]) add(all[1].i, 'The answer between the = signs is empty.');
           }
         } else if (btag === 'bank') {
           var answers = {};
@@ -986,8 +989,8 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
       lines.forEach(function (x) { if (x.charAt(0) === '=') a.push(x.replace(/^=\s*/, '')); else s.push(x); });
       if (!a.length) { warn(ln, 'Error correction has no correct version (a line starting with =).'); return; }
       need(); var n = ++EX.q; EX.graded = true; var sent = s.join(' ');
-      buf.push(itemHtml(n, '<p class="wrong">' + inline(sent, true) + '</p>' + textInput(a.join(' '), 'full', sent)));
-      EX.key.push(k(n, esc(alts(a.join(' ')).join(' / '))));
+      buf.push(itemHtml(n, '<p class="wrong">' + inline(sent, true) + '</p>' + textInput(a.join('|'), 'full', sent)));
+      EX.key.push(k(n, esc(alts(a.join('|')).join(' / '))));
     },
     transform: function (lines, ln) {
       var first = lines[0] || '', target = lines.slice(1).join(' ');
@@ -1006,12 +1009,12 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
       if (pairs.length < 2) return;
       need(); EX.graded = true;
       var order = shuffle(pairs.map(function (_, i) { return i; })), letterOf = {};
-      order.forEach(function (orig, pos) { letterOf[orig] = LETTERS[pos].toUpperCase(); });
-      var sel = '<option value=""></option>' + order.map(function (_, p) { return '<option>' + LETTERS[p].toUpperCase() + '</option>'; }).join('');
+      order.forEach(function (orig, pos) { letterOf[orig] = colLabel(pos); });
+      var sel = '<option value=""></option>' + order.map(function (_, p) { return '<option>' + colLabel(p) + '</option>'; }).join('');
       buf.push('<div class="match"><ol class="ml">' + pairs.map(function (p, i) {
         return '<li><span>' + inline(p[0], true) + '</span><select class="gap" data-ans="' + letterOf[i] + '" aria-label="Match for ' + esc(p[0]) + '">' + sel + '</select></li>';
       }).join('') + '</ol><ol class="mr">' + order.map(function (orig, p) {
-        return '<li><b>' + LETTERS[p].toUpperCase() + '</b>' + inline(pairs[orig][1], true) + '</li>';
+        return '<li><b>' + colLabel(p) + '</b>' + inline(pairs[orig][1], true) + '</li>';
       }).join('') + '</ol></div>');
       pairs.forEach(function (p, i) { EX.key.push(inline(p[0], true) + ' → ' + letterOf[i] + ' (' + inline(p[1], true) + ')'); });
     },
@@ -1577,6 +1580,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
       var li = b.parentNode, list = li.parentNode;
       if (b.classList.contains('up') && li.previousElementSibling) list.insertBefore(li, li.previousElementSibling);
       if (b.classList.contains('down') && li.nextElementSibling) list.insertBefore(li.nextElementSibling, li);
+      b.focus();                          // moving the item can drop keyboard focus
       rmMarks(list);
     }
     else if (b.classList.contains('fixall')) {
