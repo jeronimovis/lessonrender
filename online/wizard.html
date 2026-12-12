@@ -230,7 +230,7 @@ select option{background:var(--paper);color:var(--ink)}
 
 <!-- STEP 2 · YOUTUBE TRANSCRIPT -->
 <section class="step" data-for="youtube">
-  <div class="step-head"><span class="num">2</span><h2>Get the transcript</h2><button class="info" type="button" data-dialog="trInfo" aria-label="What is the transcript for?">i</button></div>
+  <div class="step-head"><span class="num">2</span><h2>Get the transcript</h2><button class="info" type="button" data-dialog="trInfo" aria-label="How to get the transcript">i</button></div>
   <p class="lede">The transcript is the heart of the lesson. The AI will need the timestamps to know what portions of the video to play. Here you have four ways to get the script. Click <b>i</b> to learn more.</p>
   <div class="body">
     <div class="actions">
@@ -447,6 +447,10 @@ function finalPrompt(path, c, pasted){
     const len = transcriptLength(pasted);
     return MAKE_YT + "\n" + choicesBlock(path, c) + "\n\nTRANSCRIPT" + (len ? " (about " + len + " long)" : "") + ":\n" + pasted;
   }
+  /* audio: replace Gemini's copy of the choices with the current ones (or add them) */
+  const BLOCK_RE = /^[^\n]*={3,}\s*TEACHER[’'`]?S CHOICES\s*={3,}[\s\S]*?\n[ \t`*#>_]*={3,}[ \t`*#>_]*(?=\n|$)/im;
+  const fresh = choicesBlock(path, c);
+  pasted = BLOCK_RE.test(pasted) ? pasted.replace(BLOCK_RE, fresh) : fresh + "\n\n" + pasted;
   return MAKE + "\n" + pasted;
 }
 </script>
@@ -516,7 +520,11 @@ document.querySelectorAll(".todo .ais a").forEach(a => a.addEventListener("click
 if (store.get("skillDone", "") === "1") markSkill();
 
 /* Path switch */
+function resetTicks(){
+  document.querySelectorAll(".todo > li").forEach(li => { if (!li.contains($("skillBtn"))) li.classList.remove("done"); });
+}
 function setPath(p){
+  if (p !== path) resetTicks();
   path = p; store.set("path", p);
   document.querySelectorAll(".paths button").forEach(b => b.setAttribute("aria-selected", b.dataset.path === p));
   document.querySelectorAll("[data-for]").forEach(el => el.hidden = !el.dataset.for.split(" ").includes(p));
@@ -526,6 +534,7 @@ function setPath(p){
     ? "Attach " + chip + "SKILL.md and your files, then paste"
     : "Attach " + chip + "SKILL.md, then paste";
   $("attachHint").innerHTML = "In the AI, click <b>+</b> or the paper clip, choose <b>SKILL.md</b> from your Downloads folder"
+    + (p === "materials" ? " and add your images, PDFs or audio" : "")
     + ", then paste the prompt (Ctrl+V) and send. <b>Without SKILL.md the lesson won't work.</b>";
   refresh();
 }
@@ -554,7 +563,7 @@ const FIX_MSG = "Please give me the full word-for-word transcript.";
 
 /* ---- Transcript tidy-up: any "time + text" format → [mm:ss–mm:ss] blocks of about 5–10 s ---- */
 const TS = String.raw`(?:\d{1,2}:)?\d{1,2}:\d{2}(?:[.,]\d+)?`;
-const LINE_RE = new RegExp(String.raw`^\s*[\[(]?(${TS})[\])]?\s*(?:[-–—:|]\s+)?(.*)$`);
+const LINE_RE = new RegExp(String.raw`^\s*[\[(]?(${TS})(?:\s*(-->|[-–—]|to)\s*(${TS}))?[\])]?\s*(?:[-–—:|]\s+)?(.*)$`);
 const toSec = t => t.replace(/[.,]\d+$/, "").split(":").reduce((a, b) => a * 60 + +b, 0);
 function fmtTime(s){
   s = Math.max(0, Math.round(s));
@@ -565,13 +574,13 @@ function parseTimed(raw){
   let t = raw.replace(/\r\n?/g, "\n");
   /* everything on one line? split it before each time */
   if ((t.match(/\n/g) || []).length < 3)
-    t = t.replace(new RegExp(String.raw`(^|\s)[\[(]?(${TS})[\])]?(?=\s)`, "g"), "\n$2");
+    t = t.replace(new RegExp(String.raw`(^|\s)[\[(]?(${TS}(?:\s*(?:-->|[-–—]|to)\s*${TS})?)[\])]?(?=\s)`, "g"), "\n$2");
   const segs = [];
   for (const ln of t.split("\n")){
     if (/^\s*\d+\s*$/.test(ln)) continue;                       // subtitle numbers
     const m = ln.match(LINE_RE);
     if (m){
-      const text = /-->/.test(m[2]) ? "" : m[2].trim();         // .srt / .vtt time lines
+      const text = m[2] === "-->" || /-->/.test(m[4]) ? "" : m[4].trim();   // .srt / .vtt time lines
       segs.push({s: toSec(m[1]), text});
     } else if (ln.trim() && segs.length){
       const g = segs[segs.length - 1];
@@ -579,7 +588,21 @@ function parseTimed(raw){
     }
   }
   segs.forEach(s => s.text = s.text.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').trim());
-  return segs.filter((s, i, a) => s.text && !(i && a[i - 1].text === s.text)).sort((a, b) => a.s - b.s);
+  return dropRepeats(segs.filter(s => s.text).sort((a, b) => a.s - b.s));
+}
+/* Remove words a caption repeats from the one before (YouTube's rolling .vtt captions) */
+function dropRepeats(segs){
+  const out = [];
+  let prev = [];
+  for (const s of segs){
+    const cur = s.text.split(/\s+/), lc = cur.map(w => w.toLowerCase());
+    let k = Math.min(prev.length, cur.length);
+    for (; k > 0; k--) if (prev.slice(-k).join(" ") === lc.slice(0, k).join(" ")) break;
+    if (k && (k >= 3 || k === cur.length || k === prev.length)) s.text = cur.slice(k).join(" ");
+    prev = lc;
+    if (s.text) out.push(s);
+  }
+  return out;
 }
 function groupBlocks(segs){
   const out = [];
@@ -629,8 +652,10 @@ function renderTrChecks(){
   if (!t.trim()){ ul.hidden = true; ul.innerHTML = ""; return; }
   const n = (t.match(TIME_RE) || []).length, len = transcriptLength(t);
   ul.hidden = false;
-  ul.innerHTML = n >= 5
+  ul.innerHTML = n >= 3
     ? `<li class="ok"><span class="i">✓</span><span>Transcript with times: ${n} blocks${len ? ", about " + len : ""}.</span></li>`
+    : n
+    ? `<li class="no"><span class="i">!</span><span>Only ${n} timed block${n > 1 ? "s" : ""}${len ? ", about " + len : ""}. Fine for a very short video; if yours is longer, copy the whole transcript again.</span></li>`
     : `<li class="no"><span class="i">!</span><span>No times found. On the transcript page, turn <b>Timestamp ON</b>, click Copy again and paste here.</span></li>`;
 }
 
@@ -663,8 +688,8 @@ function refresh(){
   $("trTactiq").href = id ? "https://tactiq.io/tools/run/youtube_transcript?yt=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id) : "https://tactiq.io/tools/youtube-transcript";
   if (path === "audio") $("pvGemini").textContent = geminiPrompt(path, c);
   const src = sourceText();
-  const needs = path !== "materials" && !src.trim();
-  const waitMsg = path === "youtube" ? "Paste the transcript in step 2 first." : "Paste Gemini's answer in step 2 first.";
+  const needs = path === "youtube" ? !(src.match(TIME_RE) || []).length : path === "audio" && !src.trim();
+  const waitMsg = path === "youtube" ? "Paste the transcript, with its times, in step 2 first." : "Paste Gemini's answer in step 2 first.";
   $("finalWait").textContent = waitMsg;
   $("copyFinal").disabled = needs;
   $("finalWait").hidden = !needs;
@@ -681,7 +706,11 @@ $("tr").addEventListener("paste", e => {
   if (!t) return;
   const r = tidyTranscript(t);
   if (!r.n) return;                                   // nothing to tidy: normal paste
-  e.preventDefault(); setTranscript(t);
+  e.preventDefault();
+  const ta = $("tr"), all = ta.selectionStart === 0 && ta.selectionEnd === ta.value.length;
+  if (all || !ta.value.trim()){ setTranscript(t); return; }
+  ta.setRangeText(r.text, ta.selectionStart, ta.selectionEnd, "end");     // keep what was there
+  store.set("tr", ta.value); refresh(); toast("Added: " + r.n + " timed blocks");
 });
 $("tr").addEventListener("input", () => { store.set("tr", $("tr").value); refresh(); });
 $("tr").addEventListener("change", () => { const r = tidyTranscript($("tr").value); if (r.n) setTranscript($("tr").value); });
@@ -738,6 +767,8 @@ $("copyGemini").onclick = () => {
   copy(geminiPrompt(path, choices()), $("copyGemini"), "Copied · now paste in Gemini");
 };
 $("copyFinal").onclick = () => {
+  if (path === "youtube" && !requireField("link", "Paste the YouTube link in step 1 first.")) return;
+  if (path === "audio" && !requireField("file", "Write the file name in step 1 first.")) return;
   copy(finalPrompt(path, choices(), sourceText()), $("copyFinal"), "Copied · attach SKILL.md and paste")
     .then(ok => { if (ok) $("copyFinal").closest("li").classList.add("done"); });
   if (path === "materials" && !$("mat").value.trim()) toast("No text pasted: remember to attach your files.");
@@ -752,12 +783,12 @@ $("pasteBtn").onclick = async () => {
 };
 
 $("newBtn").onclick = () => {
-  if (!confirm("Start a new lesson? This clears the link, the transcript, Gemini's answers, your materials, topic and focus. Learners, level, length and style stay.")) return;
-  ["link","topic","focus","filenames"].forEach(f => { $(f).value = ""; store.set("f." + f, ""); });
+  if (!confirm("Start a new lesson? This clears the link, the file name, the transcript, Gemini's answer, your materials, topic, focus and file names. Learners, level, length and style stay.")) return;
+  ["link","file","topic","focus","filenames"].forEach(f => { $(f).value = ""; store.set("f." + f, ""); $(f).classList.remove("bad"); });
   $("tr").value = ""; store.set("tr", "");
   $("gem").value = ""; store.set("gem.audio", "");
   $("mat").value = ""; store.set("mat", "");
-  document.querySelectorAll(".todo > li").forEach(li => { if (!li.contains($("skillBtn"))) li.classList.remove("done"); });
+  resetTicks();
   refresh(); window.scrollTo({top:0, behavior:"smooth"});
   toast("Ready for a new lesson");
 };
@@ -766,7 +797,15 @@ $("newBtn").onclick = () => {
 document.querySelectorAll("[data-dialog]").forEach(b => b.onclick = () => $(b.dataset.dialog).showModal());
 document.querySelectorAll("dialog.pop").forEach(d => {
   d.querySelector(".pop-x").onclick = () => d.close();
-  d.addEventListener("click", e => {                                        // click outside closes
+  let downOnBackdrop = false;
+  d.addEventListener("mousedown", e => { downOnBackdrop = e.target === d && outside(e); });
+  function outside(e){
+    const r = d.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  }
+  d.addEventListener("click", e => {                                        // click on the backdrop closes
+    if (e.target !== d || !downOnBackdrop || !outside(e)) return;
+    downOnBackdrop = false;
     const r = d.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
   });

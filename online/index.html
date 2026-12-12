@@ -38,7 +38,7 @@ window.LM_FONTS = {"modern": "https://fonts.googleapis.com/css2?family=Manrope:w
 :root[data-theme=dark]{
   --paper:#141619; --slab:#1f2226; --slab-deep:#3a3f46; --ink:#e9e7e2; --muted:#a0a6ae; --rule:#2d3136;
   --accent:#9db0ff; --accent-soft:#1c2442; --ok:#6fd39a; --ok-soft:#14301f; --no:#ff9488; --no-soft:#3b1d1a;
-  --field:#1a1d21; --grid:rgba(255,255,255,.03); --bar:rgba(20,22,25,.93);
+  --field:#1a1d21; --grid:rgba(255,255,255,.03); --bar:rgba(20,22,25,.93); --on-accent:#141619;
   color-scheme:dark;
 }
 /* modern: blue-grey and violet */
@@ -122,8 +122,8 @@ code{font-size:.88em;background:var(--slab);padding:1px 5px;border-radius:2px}
 /* ===== top bar ===== */
 .topbar{position:sticky;top:0;z-index:20;background:var(--bar);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
 .topbar-in{max-width:980px;margin:0 auto;padding:0 12px 0 24px;display:flex;align-items:center}
-.topbar nav{flex:1;display:flex;overflow-x:auto;font-family:var(--ui);font-size:14px;min-width:0;scrollbar-width:none;
-  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+.topbar nav{flex:1;display:flex;overflow-x:auto;font-family:var(--ui);font-size:14px;min-width:0;scrollbar-width:none}
+.topbar nav.fade{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
 .topbar nav::-webkit-scrollbar{display:none}
 .brand{flex:none;display:flex;align-items:center;margin-right:8px;border-radius:7px}
 .lm-mark{display:block}
@@ -294,7 +294,7 @@ details.help li{background:var(--slab);border:1px solid var(--slab-deep);padding
 /* ===== numbered items ===== */
 .item{display:flex;padding:16px 0;border-bottom:1px solid var(--rule)}
 .item .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--paper);font-family:var(--ui);font-size:14px;display:flex;align-items:center;justify-content:center;margin:2px 14px 0 0}
-:root[data-style=modern] .item .n{background:var(--accent);font-weight:600}
+:root[data-style=modern] .item .n{background:var(--accent);color:var(--on-accent);font-weight:600}
 .item .ib{flex:1;min-width:0}
 .item .ib > p:last-child{margin-bottom:0}
 .discuss .ib p{font-size:1.06em;line-height:1.5}
@@ -323,7 +323,7 @@ textarea{min-height:72px;resize:vertical;margin-top:4px}
 .choice.mc input{margin:4px 10px 0 0;accent-color:var(--accent);flex:none}
 .lt{font-weight:700;margin-right:6px;text-transform:uppercase;color:var(--muted)}
 .choice.pills{display:flex;flex-wrap:wrap}
-.choice.pills label{cursor:pointer;margin:0 8px 8px 0}
+.choice.pills label{position:relative;cursor:pointer;margin:0 8px 8px 0}
 .choice.pills input{position:absolute;opacity:0;pointer-events:none}
 .choice.pills span{display:inline-block;font-family:var(--ui);font-size:15px;border:1px solid var(--slab-deep);background:var(--field);padding:6px 14px;border-radius:var(--r)}
 :root[data-style=modern] .choice.pills span{border-radius:999px;padding:6px 16px}
@@ -338,7 +338,7 @@ textarea{min-height:72px;resize:vertical;margin-top:4px}
 .choice.mc.shown input:checked + span{color:var(--accent);font-weight:600}
 .choice.pills.ok input:checked + span{background:var(--ok);border-color:var(--ok);color:var(--paper)}
 .choice.pills.bad input:checked + span{background:var(--no);border-color:var(--no);color:var(--paper)}
-.choice.pills.shown input:checked + span{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.choice.pills.shown input:checked + span{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 
 /* ===== matching, sorting, ordering, bank ===== */
 .match{clear:both;display:flex;flex-wrap:wrap;margin:4px 0 8px}
@@ -369,7 +369,7 @@ textarea{min-height:72px;resize:vertical;margin-top:4px}
 .pl-row{display:flex;align-items:center;flex-wrap:wrap}
 .pl-row > *{margin:0 12px 6px 0}
 .play{width:48px;height:48px;border-radius:50%;border:0;background:var(--ink);color:var(--paper);cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
-.play:hover{background:var(--accent)}
+.play:hover{background:var(--accent);color:var(--on-accent)}
 .play svg{width:20px;height:20px;fill:currentColor}
 .play .ic-pause,.player.playing .play .ic-play{display:none}
 .player.playing .play .ic-pause{display:block}
@@ -381,6 +381,19 @@ textarea{min-height:72px;resize:vertical;margin-top:4px}
 .player video{width:100%;display:block;background:#000;margin-bottom:10px;border-radius:var(--r)}
 .frame{position:relative;padding-top:56.25%;background:#000;margin-bottom:10px;border-radius:var(--r);overflow:hidden}
 .frame iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+.thumb{position:relative;display:block;padding-top:56.25%;background:#000;border-radius:var(--r);overflow:hidden;margin-bottom:10px}
+.thumb img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:.9}
+.thumb .pbtn{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:rgba(0,0,0,.72);color:#fff;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.thumb:hover .pbtn,.thumb:focus-visible .pbtn{background:var(--accent);color:var(--on-accent)}
+.thumb .pbtn svg{width:30px;height:30px;fill:currentColor;stroke:none;margin-left:5px}
+.watch{font-size:15px;margin:0 0 4px}
+.vpop{width:400px;max-width:calc(100vw - 32px);border:1px solid var(--rule);border-radius:var(--r);background:var(--paper);color:var(--ink);padding:24px 26px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.28)}
+.vpop::backdrop{background:rgba(0,0,0,.45)}
+.vp-k{font-family:var(--ui);font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+.vp-range{font-family:var(--head);font-size:44px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;margin:0 0 10px}
+.vp-say{font-family:var(--ui);font-size:16px;line-height:1.5;margin:0 0 20px}
+.vp-go{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:0}
+.vp-go a.btn{text-decoration:none}
 details.tr{margin-top:8px;border-top:1px solid var(--slab-deep);padding-top:6px}
 .tr-solo{margin:8px 0 26px;background:var(--slab);padding:8px 18px;border-radius:var(--r)}
 .tr-solo details.tr{border:0;margin:0}
@@ -394,7 +407,7 @@ details.tr summary,details.sugg summary{cursor:pointer;font-family:var(--ui);fon
 .actions > *{margin:0 10px 8px 0}
 .btn{font-family:var(--ui);font-size:15px;padding:9px 16px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer;border-radius:var(--r)}
 :root[data-style=modern] .btn{border-radius:999px;padding:9px 20px;font-weight:600}
-.btn:hover{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.btn:hover{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .btn.ghost{background:transparent;color:var(--ink)}
 .btn.ghost:hover{background:var(--slab);color:var(--ink);border-color:var(--ink)}
 .score{font-size:15px;font-weight:600}
@@ -502,7 +515,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
 
 /* ===== notebook ===== */
 :root[data-style=notebook] body{font-size:18px;line-height:1.62;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,var(--lines) 31px,var(--lines) 32px);background-position:0 12px}
-:root[data-style=notebook] body:before{content:"";position:fixed;top:0;bottom:0;left:40px;border-left:2px solid var(--margin);pointer-events:none;z-index:0}
+:root[data-style=notebook] body:before{content:"";position:fixed;top:0;bottom:0;left:clamp(12px,calc(50vw - 490px),40px);border-left:2px solid var(--margin);pointer-events:none;z-index:0}
 :root[data-style=notebook] .topbar,:root[data-style=notebook] main,:root[data-style=notebook] footer,:root[data-style=notebook] .hero{position:relative;z-index:1}
 :root[data-style=notebook] .topbar{z-index:20}
 :root[data-style=notebook] .hero{background:transparent;border-bottom:0}
@@ -547,6 +560,9 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
 
 /* ===== editor and wizard links: only when editor.html / wizard.html sit next to this page ===== */
 :root:not([data-ed=yes]) #editf,:root:not([data-ed=yes]) .ed-only,:root:not([data-wz=yes]) .wz-only{display:none}
+
+/* ===== inside the editor's preview, or a lesson saved as one HTML file: no opening, pasting or editing ===== */
+:root[data-emb] #openf,:root[data-emb] #editf,:root[data-emb] #pastef,:root[data-emb] .warn .fixrow,:root[data-emb] .keys .t-only{display:none!important}
 
 /* ===== print ===== */
 @media print{
@@ -719,7 +735,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
         var key = hm[1].toLowerCase(), val = hm[2].trim();
         if (key === 'title' && val) hasTitle = true;
         if (!HEADER_KEYS[key]) add(k, 'Unknown header key “' + hm[1] + '”. It is ignored.', del(k), 'Remove line');
-        if (key === 'key' && val && !/^(hidden|visible)$/i.test(val)) add(k, 'key: must be hidden or visible.');
+        if (key === 'key' && val && !/^(hidden|visible)$/i.test(val)) add(k, 'key: must be hidden or visible.', /^hid/i.test(val) ? setL(k, 'key: hidden') : null, 'Use “hidden”');
         if (key === 'style' && val && !STYLE_OK[val.toLowerCase()]) {
           var w = (val.toLowerCase().match(/^[a-z]+/) || [''])[0]; w = ({ serif: 'classic', sans: 'modern' })[w] || w;
           add(k, 'style: must be one word: classic, modern, editorial, blueprint, concrete or notebook.', STYLE_OK[w] ? setL(k, 'style: ' + w) : null, 'Use “' + w + '”');
@@ -750,7 +766,8 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
         }
         continue;
       }
-      if (/^\[[a-z]+\b[^\]]*[“”]/i.test(t)) add(i, 'Curly quotes “ ” inside a tag break it.', function (A) { A[li] = A[li].replace(/^(\s*\[[^\]]*\])/, function (x) { return x.replace(/[“”]/g, '"'); }); }, 'Use straight quotes');
+      if (new RegExp('^\\[(' + EXER + '|' + PRES + '|tf|short|odd|discuss|play|img|timer|link)\\b[^\\]]*$', 'i').test(t)) { add(i, 'This tag has no closing ]: ' + t.slice(0, 40)); continue; }
+      if (/^\[[a-z]+\b[^\]]*[“”][^\]]*\]/i.test(t)) add(i, 'Curly quotes “ ” inside a tag break it.', function (A) { A[li] = A[li].replace(/^(\s*\[[^\]]*\])/, function (x) { return x.replace(/[“”]/g, '"'); }); }, 'Use straight quotes');
       if ((m = t.match(/^\[(tf|short|odd|discuss)\]\s*(.*)$/i))) {
         var tag = m[1].toLowerCase(), rest = m[2], cl = rest.match(/\s*\[\/(tf|short|odd|discuss)\]\s*$/i);
         if (cl) { add(i, '[' + tag + '] is a one-line tag: it has no closing tag.', setL(i, raw.replace(/\s*\[\/(tf|short|odd|discuss)\]\s*$/i, '')), 'Remove [/' + cl[1].toLowerCase() + ']'); rest = rest.slice(0, cl.index); }
@@ -805,7 +822,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
         if (gaps && !/^(bank|read)$/.test(btag)) add(i, 'Gaps {…} don’t work inside [' + btag + ']: the braces show as text.');
         if (btag === 'm') {
           var opts = all.filter(function (o) { return /^[*-]\s+/.test(o.t); }), stars = opts.filter(function (o) { return o.t.charAt(0) === '*'; }).length;
-          all.forEach(function (o) { if (/^[*-]\S/.test(o.t)) add(o.i, 'Options start with “* ” or “- ” followed by a space.', function (A) { A[o.i] = A[o.i].replace(/^(\s*[*-])(\S)/, '$1 $2'); }, 'Add the space'); });
+          all.forEach(function (o) { if (/^[*-]\S/.test(o.t) && !/^\*\*|^\*[^*\s][^*]*\*(?!\*)/.test(o.t)) add(o.i, 'Options start with “* ” or “- ” followed by a space.', function (A) { A[o.i] = A[o.i].replace(/^(\s*[*-])(\S)/, '$1 $2'); }, 'Add the space'); });
           if (opts.length < 2) add(i, 'Multiple choice needs at least two options (lines starting with - or *).');
           else if (stars !== 1) add(i, 'Multiple choice needs exactly one correct option marked with *.');
         } else if (btag === 'long') {
@@ -850,7 +867,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
         }
         i = found; continue;
       }
-      if (/^\[[^\]]+\]$/.test(t)) { add(i, 'A line that is only “' + t + '” is read as an unknown tag. Sound cues belong inside [transcript].', del(i), 'Remove line'); continue; }
+      if (/^\[\/?[a-z][^\]]*\]$/i.test(t)) { add(i, 'A line that is only “' + t + '” is read as an unknown tag. Sound cues belong inside [transcript].', del(i), 'Remove line'); continue; }
       if (/^\[\/?[a-z]+\b[^\]]*\]/i.test(t) && !/^\[[^\]]*\]\(/.test(t)) add(i, 'Unknown tag: ' + t.slice(0, 40));
     }
     return out.sort(function (a, b) { return a.line - b.line; });
@@ -860,7 +877,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     for (var g = 0; g < 300; g++) { var f = lint(L).filter(function (x) { return x.fix; })[0]; if (!f) break; f.fix(L); n++; }
     return { text: L.join('\n'), n: n };
   }
-  function fixableCount(t) { try { return lint(String(t).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n')).filter(function (x) { return x.fix; }).length; } catch (e) { return 0; } }
+  function fixableList(t) { try { return lint(String(t).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n')).filter(function (x) { return x.fix; }); } catch (e) { return []; } }
 
   /* ---------- exercises ---------- */
   function openEx(title) {
@@ -882,7 +899,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   }
   function need() { if (!EX) openEx(''); }
   function helpBank(words) {                 // 'Need help?' list for typed gaps and short answers
-    var seen = {}, list = words.filter(function (w) { var k = w.toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; })
+    var seen = {}, list = words.filter(function (w) { if (!w) return false; var k = w.toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; })
       .sort(function (a, b) { return a.toLowerCase().localeCompare(b.toLowerCase()); });
     return '<details class="help"><summary>Need help? Word bank</summary><ul>' + list.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul></details>';
   }
@@ -900,14 +917,19 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   }
 
   /* ---------- inline text ---------- */
+  function emph(h) {                       // bold and italic, on text that is already escaped
+    return h.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^\w*])\*([^*\s][^*]*?)\*(?!\w)/g, '$1<em>$2</em>');
+  }
   function inline(t, noGaps) {
-    var gaps = [];
+    // Code and links are set aside first, so * and {gaps} inside them stay as they are.
+    var gaps = [], codes = [], links = [];
+    t = t.replace(/`([^`]+)`/g, function (_, c) { codes.push(c); return '\u000e' + (codes.length - 1) + '\u000f'; });
     if (!noGaps && !NOGAP) t = t.replace(/\{([^{}\n]+)\}(?:\(([^()\n]+)\))?/g, function (_, g, base) { gaps.push([g, base]); return '\u0005' + (gaps.length - 1) + '\u0006'; });
-    t = esc(t)
-      .replace(/`([^`]+)`/g, '<code>$1</code>')
-      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-      .replace(/(^|[^\w*])\*([^*\s][^*]*?)\*(?!\w)/g, '$1<em>$2</em>')
-      .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_, txt, url) { return safeUrl(url) === null ? txt : '<a href="' + url + '" target="_blank" rel="noopener">' + txt + '</a>'; });
+    t = t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_, txt, url) { links.push([txt, url]); return '\u0010' + (links.length - 1) + '\u0011'; });
+    t = emph(esc(t)).replace(/\u0010(\d+)\u0011/g, function (_, i) {
+      var txt = emph(esc(links[+i][0])), url = safeUrl(links[+i][1]);
+      return url === null ? txt : '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + txt + '</a>';
+    }).replace(/\u000e(\d+)\u000f/g, function (_, i) { return '<code>' + esc(codes[+i]) + '</code>'; });
     if (gaps.length) { need(); t = t.replace(/\u0005(\d+)\u0006/g, function (_, i) { return gapHtml(gaps[+i][0], gaps[+i][1]); }); }
     return t;
   }
@@ -923,8 +945,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
       EX.key.push(k(n, esc(ans)));
     } else {
       html = textInput(opts.join('|'), 'gap', null, n);
-      if (BANKW) BANKW.push(opts[0]);
-      EX.help.push(opts[0]);
+      if (opts[0]) { if (BANKW) BANKW.push(opts[0]); EX.help.push(opts[0]); }
       EX.key.push(k(n, esc(opts.join(' / '))));
     }
     return '<span class="gw">' + html + (base ? ' <span class="base">(' + esc(base.trim()) + ')</span>' : '') + '</span>';
@@ -939,7 +960,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   function shortQ(q, a) {
     need(); var n = ++EX.q; EX.graded = true;
     buf.push(itemHtml(n, '<p>' + inline(q, true) + '</p>' + textInput(a, 'gap')));
-    EX.help.push(alts(a)[0] || '');
+    if (alts(a)[0]) EX.help.push(alts(a)[0]);
     EX.key.push(k(n, esc(alts(a).join(' / '))));
   }
   function odd(list) {
@@ -969,10 +990,10 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
       if (right.length !== 1) warn(ln, 'Multiple choice needs exactly one correct option marked with *.');
       need(); var n = ++EX.q; EX.graded = true;
       var html = '<p>' + inline(q.join(' '), true) + '</p>' + choices('q' + (++qid), opts.map(function (o, i) {
-        return [String(i), '<b class="lt">' + LETTERS[i] + '</b>' + inline(o[1], true)];
+        return [String(i), '<b class="lt">' + colLabel(i).toLowerCase() + '</b>' + inline(o[1], true)];
       }), right.length ? String(right[0]) : '-1', 'mc');
       buf.push(itemHtml(n, html));
-      if (right.length) EX.key.push(k(n, LETTERS[right[0]] + ' — ' + inline(opts[right[0]][1], true)));
+      if (right.length) EX.key.push(k(n, colLabel(right[0]).toLowerCase() + ' — ' + inline(opts[right[0]][1], true)));
     },
     long: function (lines, ln) {
       var q = [], a = [];
@@ -1066,7 +1087,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     transcript: function (args, first, L, s, e) {
       var html = '<details class="tr"><summary>' + esc(quoted(args) || 'Transcript') + '</summary><div class="tx">' + linesOf(L, s, e, first).map(function (x) {
         if (/^\[.*\]$/.test(x)) return '<p class="cue">' + inline(x, true) + '</p>';
-        var m = x.match(/^([A-Z][^:]{0,30}):\s+(.*)$/);
+        var m = x.match(/^(\p{Lu}[^:]{0,30}):\s+(.*)$/u);
         return m ? '<p><b>' + esc(m[1]) + ':</b> ' + inline(m[2], true) + '</p>' : '<p>' + inline(x, true) + '</p>';
       }).join('') + '</div></details>';
       var last = buf.length - 1;
@@ -1142,6 +1163,8 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   }
 
   /* ---------- media ---------- */
+  // YouTube only plays inside pages with a web address. The editor's preview counts as the editor's own page.
+  var ONLINE = (function () { var p = location.protocol; try { if (p === 'about:') p = window.parent.location.protocol; } catch (e) {} return /^https?:$/.test(p); })();
   function player(arg) {
     var label = quoted(arg); arg = unquoted(arg);
     var p = arg.split(/\s+/), src = p[0], tt = p.slice(1);
@@ -1154,11 +1177,18 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     var head = '<p class="label">' + esc(label || 'Extract ' + clipN) + '<span>' + range + '</span></p>';
     var yt = src.match(YT);
     if (yt) {
-      var id = yt[1], base = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1' + (st ? '&start=' + Math.floor(st) : '') + (en ? '&end=' + Math.ceil(en) : '');
+      var id = yt[1], watch = 'https://www.youtube.com/watch?v=' + id + (st ? '&t=' + Math.floor(st) + 's' : '');
+      var open = ' href="' + esc(watch) + '" data-st="' + st + '" data-en="' + en + '" target="_blank" rel="noopener"';
+      if (!ONLINE) {                         // YouTube refuses to play inside a page opened from the computer (error 153)
+        var say = (st || en) ? 'Watch from <b>' + fmt(st) + '</b>' + (en ? ' to <b>' + fmt(en) + '</b>' : ' to the end') + '.' : 'Watch the whole video.';
+        return '<div class="player yt">' + head + '<a class="thumb ytopen"' + open + ' aria-label="Open the video on YouTube">' +
+          '<img src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="" loading="lazy"><span class="pbtn"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span></a>' +
+          '<p class="watch">' + say + ' Click the picture to open the video on YouTube, then come back here.</p></div>';
+      }
+      var base = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1' + (st ? '&start=' + Math.floor(st) : '') + (en ? '&end=' + Math.ceil(en) : '');
       return '<div class="player yt">' + head + '<div class="frame"><iframe src="' + esc(base) + '" data-src="' + esc(base) + '" title="' + esc(label || 'Video clip') +
         '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>' +
-        '<div class="pl-row"><button type="button" class="mini replay-yt">↺ Restart clip</button><a class="mini" href="https://www.youtube.com/watch?v=' + id + (st ? '&amp;t=' + Math.floor(st) + 's' : '') + '" target="_blank" rel="noopener">Open on YouTube</a></div>' +
-        (location.protocol === 'file:' ? '<p class="msg">YouTube often refuses to play while the page is opened from your computer. Use “Open on YouTube”, or put the lesson online.</p>' : '') + '</div>';
+        '<div class="pl-row"><button type="button" class="mini replay-yt">↺ Restart clip</button><a class="mini ytopen"' + open + '>Open on YouTube</a></div></div>';
     }
     if (/\.(mp4|m4v|webm|mov|ogv)(?:[?#]|$)/i.test(src)) {
       return '<div class="player vid">' + head + '<video class="clip" controls preload="metadata" playsinline src="' + esc(src + (src.indexOf('#') < 0 && (st || en) ? '#t=' + st + (en ? ',' + en : '') : '')) +
@@ -1234,11 +1264,14 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
         var sameLine = new RegExp('\\s*\\[\\/' + tag + '\\]\\s*$', 'i');
         if (sameLine.test(first)) { first = first.replace(sameLine, ''); innerEnd = s; next = s; }
         else {
-          var close = new RegExp('^\\[\\/' + tag + '\\]$', 'i'), j = s;
-          while (j < end && !close.test(L[j].trim())) j++;
+          var close = new RegExp('^\\[\\/' + tag + '\\]$', 'i'), opener = new RegExp('^\\[' + tag + '\\b', 'i'), j = s, stop = end;
+          while (j < end && !close.test(L[j].trim())) {   // a new [tag] of the same kind or a # / ## heading: this one was never closed
+            if (tag !== 'teacher' && (opener.test(L[j].trim()) || /^#{1,2}\s/.test(L[j].trim()))) { stop = j; j = end; break; }
+            j++;
+          }
           if (j >= end) {
             warn(open, '[' + tag + '] is not closed with [/' + tag + '].');
-            j = s; while (j < end && L[j].trim()) j++;
+            j = s; while (j < stop && L[j].trim()) j++;
             innerEnd = j; next = j;
           } else { innerEnd = j; next = j + 1; }
         }
@@ -1263,6 +1296,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
         buf.push(ordered ? '<ol>' + lis + '</ol>' : '<ul>' + lis + '</ul>');
         continue;
       }
+      if (new RegExp('^\\[(' + EXER + '|' + PRES + '|tf|short|odd|discuss|play|img|timer|link)\\b[^\\]]*$', 'i').test(t)) warn(i, 'This tag has no closing ]: ' + t.slice(0, 40));   // shown as text
       if (!para.length) pstart = i;
       para.push(t); i++;
     }
@@ -1297,7 +1331,11 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   }
 
   /* ---------- page ---------- */
-  var lessonStyle = '', lastText = '', lastFrom = null, lastSaved = true, nextFrom = null, nextSaved = true;
+  var lessonStyle = '', lastText = '', lastFrom = null, lastSaved = true, nextFrom = null, nextSaved = true, lastReload = false, nextReload = false;
+  // Where this page runs: as itself (index.html), inside the editor's preview, or as a lesson saved as one HTML file.
+  // In the last two there is nothing to open, paste or edit, so those tools are hidden and their shortcuts do nothing.
+  var EMB = document.getElementById('lr-lesson'), PREVIEW = !EMB && location.href === 'about:srcdoc' && window.parent !== window;
+  if (EMB || PREVIEW) root.setAttribute('data-emb', EMB ? 'export' : 'preview');
   // Student mode: the lesson was loaded automatically from the website (data.md next to the page).
   // Opening, pasting, dropping, the editor or a page opened from the computer means teacher mode.
   // ?teacher keeps teacher mode on in this browser; ?student turns it off again.
@@ -1314,7 +1352,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   // it must be a LessonRender page (its <title> says so) and not this lesson page, which some hosts send for any missing file.
   var toolsChecked = false;
   function checkTools() {
-    if (toolsChecked) return; toolsChecked = true;
+    if (toolsChecked || EMB || PREVIEW) return; toolsChecked = true;
     if (location.protocol === 'file:' || !window.fetch) { root.setAttribute('data-ed', 'yes'); root.setAttribute('data-wz', 'yes'); return; }
     [['editor.html', 'data-ed'], ['wizard.html', 'data-wz']].forEach(function (f) {
       fetch(f[0], { cache: 'no-cache', headers: { Range: 'bytes=0-4095' } }).then(function (r) {
@@ -1332,15 +1370,21 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     stopAll(); lastText = String(text);
     lastFrom = nextFrom; lastSaved = nextSaved; nextFrom = null; nextSaved = true;
     lastAuto = nextAuto; nextAuto = false; setWho(lastAuto && !teacherHere());   // where this lesson came from, for the editor
+    lastReload = nextReload; nextReload = false;            // a lesson from the editor comes back after a refresh (F5)
+    try { if (lastReload) sessionStorage.setItem('lr-reload', JSON.stringify({ text: lastText, from: lastFrom, saved: lastSaved, dir: DIR_KEY })); else sessionStorage.removeItem('lr-reload'); } catch (e) {}
     W = []; KEY = []; NAV = []; TEACH = []; EX = null; exCount = 0; qid = 0; clipN = 0; buf = []; BANKW = null; NOGAP = false;
-    text = text.replace(/^﻿/, '').replace(/\r\n?/g, '\n')
+    text = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
       .replace(/\\([{}\[\]])/g, function (_, c) { return { '{': '\u0001', '}': '\u0002', '[': '\u0003', ']': '\u0004' }[c]; });
     var L = text.split('\n'), i = 0, meta = {};
     if (L[0] && L[0].trim() === '---') {
-      for (i = 1; i < L.length && L[i].trim() !== '---'; i++) {
-        var m = L[i].match(/^\s*([\w-]+)\s*:\s*(.*)$/); if (m) meta[m[1].toLowerCase()] = m[2].trim();
+      var hEnd = 1; while (hEnd < L.length && L[hEnd].trim() !== '---') hEnd++;
+      var closed = hEnd < L.length;
+      if (!closed) {                          // no closing ---: the header is the "key: value" lines, the lesson starts after them
+        hEnd = 1; while (hEnd < L.length && /^\s*[\w-]+\s*:/.test(L[hEnd])) hEnd++;
+        warn(0, 'The header is not closed with a line that contains only ---.');
       }
-      i++;
+      for (i = 1; i < hEnd; i++) { var m = L[i].match(/^\s*([\w-]+)\s*:\s*(.*)$/); if (m) meta[m[1].toLowerCase()] = m[2].trim(); }
+      i = closed ? hEnd + 1 : hEnd;
     }
     if (!meta.title) {
       var f = i; while (f < L.length && !L[f].trim()) f++;
@@ -1355,7 +1399,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     lessonStyle = STYLE_IDS[ms] ? ms : '';
     if (meta.style && !lessonStyle) W.push({ line: 1, msg: 'Unknown style "' + meta.style + '". Use classic, modern, editorial, blueprint, concrete or notebook.' });
     var stored = ''; try { stored = localStorage.getItem('lesson-style') || ''; } catch (e) {}
-    if (!stored && lessonStyle) setStyle(lessonStyle, false);
+    if (!stored) setStyle(lessonStyle || 'classic', false);
 
     var title = meta.title || 'Lesson';
     document.title = title.replace(/[*`]/g, '');
@@ -1366,11 +1410,15 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
       (meta.meta ? '<p class="meta">' + inline(meta.meta, true) + '</p>' : '') + '</div>');
     hero.hidden = false;
     nav.innerHTML = restore(NAV.map(function (e) { return '<a href="#ex' + e.n + '"><b>' + e.n + '</b>' + (e.title ? inline(e.title, true) : 'Exercise') + '</a>'; }).join(''));
+    navFade();
 
-    var out = '';
-    if (W.length) {
-      var nfix = fixableCount(lastText);
-      out += '<div class="warn"><strong>Check your lesson file</strong><ul>' + W.map(function (w) { return '<li>Line ' + w.line + ': ' + esc(w.msg) + '</li>'; }).join('') + '</ul>' +
+    // The list shows every problem: the page's own warnings and the ones the Fix button can repair.
+    var out = '', fixes = fixableList(lastText), nfix = fixes.length, seenLine = {};
+    W.forEach(function (w) { seenLine[w.line] = 1; });
+    var listed = W.concat(fixes.filter(function (f) { return !seenLine[f.line + 1]; }).map(function (f) { return { line: f.line + 1, msg: f.msg }; }))
+      .sort(function (a, b) { return a.line - b.line; });
+    if (listed.length) {
+      out += '<div class="warn"><strong>Check your lesson file</strong><ul>' + listed.map(function (w) { return '<li>Line ' + w.line + ': ' + esc(w.msg) + '</li>'; }).join('') + '</ul>' +
         (nfix ? '<p class="fixrow"><button type="button" class="btn fixall">Fix ' + (nfix > 1 ? 'all ' + nfix + ' problems' : 'it') + ' automatically</button>' +
           '<span class="small">The fixed lesson is shown here.<span class="ed-only"> To keep it, press Edit and save.</span></span></p>' : '') + '</div>';
     }
@@ -1407,7 +1455,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   }
   function setupAudio(el) {
     var src = el.getAttribute('data-src'), st = +el.getAttribute('data-start'), en = +el.getAttribute('data-end');
-    var a = getAudio(src), pos = 0, raf = 0;
+    var a = getAudio(src), pos = 0, raf = 0, waiting = false;
     var btn = el.querySelector('.play'), range = el.querySelector('.scrub'), time = el.querySelector('.time'),
         speed = el.querySelector('.speed'), msg = el.querySelector('.msg');
     var frame = window.requestAnimationFrame || function (f) { return setTimeout(f, 50); };
@@ -1417,6 +1465,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     var p = { pause: function () { if (active === p) a.pause(); unframe(raf); el.classList.remove('playing'); } };
     function finish() { a.pause(); unframe(raf); pos = 0; ui(); el.classList.remove('playing'); active = null; }
     function tick() {
+      if (active === p && a.ended) { finish(); return; }     // the file ended by itself: back to the start
       if (active !== p || a.paused) { el.classList.remove('playing'); return; }
       pos = a.currentTime - st; var d = dur();
       if (d && pos >= d) { finish(); return; }
@@ -1430,13 +1479,18 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
         try { a.currentTime = st + pos; } catch (e) {}
         a.playbackRate = +speed.value;
         var pr = a.play();
-        if (pr && pr.catch) pr.catch(function () { msg.textContent = 'Could not play ' + src + '.'; msg.hidden = false; el.classList.remove('playing'); });
+        if (pr && pr.catch) pr.catch(function () { msg.textContent = 'Could not play ' + src + '.'; msg.hidden = false; el.classList.remove('playing'); if (active === p) active = null; });
         el.classList.add('playing'); unframe(raf); raf = frame(tick);
       }
       if (a.readyState >= 1) go();
-      else { var once = function () { a.removeEventListener('loadedmetadata', once); go(); }; a.addEventListener('loadedmetadata', once); a.load(); }
+      else if (!waiting) {                    // still loading: start once it is ready, if this clip is still the one wanted
+        waiting = true;
+        var once = function () { a.removeEventListener('loadedmetadata', once); waiting = false; if (active === p) go(); };
+        a.addEventListener('loadedmetadata', once); a.load();
+      }
     }
     a.addEventListener('loadedmetadata', ui);
+    a.addEventListener('ended', function () { if (active === p) finish(); });
     btn.addEventListener('click', function () { if (active === p && !a.paused) p.pause(); else begin(); });
     el.querySelector('.restart').addEventListener('click', function () { pos = 0; ui(); if (active === p && !a.paused) a.currentTime = st; else begin(); });
     range.addEventListener('input', function () { pos = +range.value; ui(); if (active === p) a.currentTime = st + pos; });
@@ -1546,6 +1600,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
       var good;
       if (el.classList.contains('choice')) { var c = el.querySelector('input:checked'); good = !!c && c.value === el.getAttribute('data-ans'); }
       else if (el.classList.contains('order')) { good = Array.prototype.every.call(el.children, function (li, i) { return +li.getAttribute('data-i') === i; }); }
+      else if (el.tagName === 'SELECT') { var sv = el.value.replace(/\s+/g, ' ').trim(); good = sv !== '' && sv === el.getAttribute('data-ans').replace(/\s+/g, ' ').trim(); }   // a dropdown: exactly the right option
       else { var v = norm(el.value); good = v !== '' && alts(el.getAttribute('data-ans')).some(function (a) { return norm(a) === v; }); }
       tot++; if (good) ok++;
       rmMarks(el); el.classList.add(good ? 'ok' : 'bad');
@@ -1557,7 +1612,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
       var ans = el.getAttribute('data-ans');
       if (el.classList.contains('choice')) each(el.querySelectorAll('input'), function (r) { r.checked = r.value === ans; });
       else if (el.classList.contains('order')) Array.prototype.slice.call(el.children).sort(function (x, y) { return x.getAttribute('data-i') - y.getAttribute('data-i'); }).forEach(function (li) { el.appendChild(li); });
-      else el.value = el.tagName === 'SELECT' ? ans : alts(ans)[0];
+      else el.value = el.tagName === 'SELECT' ? ans : (alts(ans)[0] || '');
       rmMarks(el); el.classList.add('shown');
     });
     sec.querySelector('.score').textContent = '';
@@ -1566,6 +1621,10 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     each(sec.querySelectorAll('input[type=text],textarea'), function (el) { el.value = el.defaultValue; });
     each(sec.querySelectorAll('select.gap'), function (el) { el.selectedIndex = 0; });
     each(sec.querySelectorAll('input[type=radio]'), function (el) { el.checked = false; });
+    each(sec.querySelectorAll('ol.order'), function (ol) {     // mix the ordering items again (Show answers put them in order)
+      var lis = Array.prototype.slice.call(ol.children).sort(function (x, y) { return x.getAttribute('data-i') - y.getAttribute('data-i'); });
+      shuffle(lis).forEach(function (li) { ol.appendChild(li); });
+    });
     each(sec.querySelectorAll('.ok,.bad,.shown'), rmMarks);
     sec.querySelector('.score').textContent = '';
   }
@@ -1585,7 +1644,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     }
     else if (b.classList.contains('fixall')) {
       var r = fixLines(lastText);
-      if (r.n) { nextFrom = lastFrom; nextSaved = false; nextAuto = lastAuto; render(r.text); }
+      if (r.n) { nextFrom = lastFrom; nextSaved = false; nextAuto = lastAuto; nextReload = lastReload; render(r.text); }
     }
     else if (b.classList.contains('replay-yt')) { var f = b.closest('.player').querySelector('iframe'); f.src = f.getAttribute('data-src') + '&autoplay=1'; }
     else if (b.id === 'choose') document.getElementById('fi').click();
@@ -1600,7 +1659,35 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     if (holder) rmMarks(holder);
   });
 
+  /* ---------- before opening YouTube: which part to watch ---------- */
+  var vpop = document.createElement('dialog');
+  vpop.className = 'vpop'; vpop.setAttribute('aria-labelledby', 'vp-t');
+  vpop.innerHTML = '<p class="vp-k" id="vp-t">Watch this part</p><p class="vp-range"></p><p class="vp-say"></p>' +
+    '<p class="vp-go"><a class="btn" target="_blank" rel="noopener">Open the video</a><button type="button" class="btn ghost">Cancel</button></p>';
+  document.body.appendChild(vpop);
+  function closePop() { if (vpop.close) vpop.close(); else vpop.removeAttribute('open'); }
+  vpop.querySelector('a').addEventListener('click', closePop);
+  vpop.querySelector('button').addEventListener('click', closePop);
+  vpop.addEventListener('click', function (e) {   // a click outside the box
+    var r = vpop.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closePop();
+  });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a.ytopen');
+    if (!a) return;
+    var st = +a.getAttribute('data-st'), en = +a.getAttribute('data-en');
+    if (!st && !en) return;                  // the whole video: open it straight away
+    e.preventDefault();
+    vpop.querySelector('.vp-range').textContent = fmt(st) + ' \u2192 ' + (en ? fmt(en) : '\u2026');
+    vpop.querySelector('.vp-say').textContent = (st ? 'YouTube opens the video at ' + fmt(st) + '. ' : '') + (en ? 'Stop it at ' + fmt(en) + ' and come back to this page.' : 'Watch until the end, then come back to this page.');
+    vpop.querySelector('a').href = a.href;
+    if (vpop.showModal) vpop.showModal(); else vpop.setAttribute('open', '');
+  });
+
   /* ---------- toolbar: theme, style, print, open ---------- */
+  // The last exercise links fade out only while there are more to scroll to.
+  function navFade() { nav.classList.toggle('fade', nav.scrollWidth - nav.clientWidth - nav.scrollLeft > 2); }
+  nav.addEventListener('scroll', navFade); window.addEventListener('resize', navFade); window.addEventListener('load', navFade);
   var panel = document.getElementById('appear'), aaBtn = document.getElementById('font'), cardsEl = document.getElementById('cards');
   var darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   function loadFonts(id) {
@@ -1686,7 +1773,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     var tg = e.target, inBox = tg && tg.id === 'paste' && !tg.value.trim();
     if (!inBox && tg && /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)) return;     // typing an answer: normal paste
     var t = e.clipboardData && e.clipboardData.getData('text');
-    if (STUDENT) return;
+    if (STUDENT || EMB || PREVIEW) return;
     if (t && pasteLesson(t)) e.preventDefault();
   });
   // Ctrl+K: the keybindings window
@@ -1706,7 +1793,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   document.addEventListener('keydown', function (e) {
     if (window.parent !== window || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
     var k = e.key.toLowerCase();
-    if (STUDENT && (k === 'e' || k === 'o')) return;
+    if ((STUDENT || EMB) && (k === 'e' || k === 'o')) return;
     if (k === 'e' && root.getAttribute('data-ed') !== 'yes') return;
     if (k === 'e') goEdit(e);
     else if (k === 'k') { e.preventDefault(); toggleKeys(); }
@@ -1727,7 +1814,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   function codeNames(label) { return label.split(' or ').map(function (n) { return '<code>' + esc(n) + '</code>'; }).join(' or '); }
   function showDrop(name, msg) {
     stopAll(); setWho(false);
-    hero.hidden = true; nav.innerHTML = ''; foot.innerHTML = '';
+    hero.hidden = true; nav.innerHTML = ''; foot.innerHTML = ''; navFade();
     var why, buttons = '';
     if (LOCAL && PICK_DIR) {
       why = 'Browsers don’t let a page open files by itself when it is opened from your computer. Choose this lesson’s folder once: from then on ' + codeNames(name) + ' opens automatically.';
@@ -1776,7 +1863,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   document.addEventListener('dragleave', function () { var d = document.getElementById('drop'); if (d) d.classList.remove('over'); });
   document.addEventListener('drop', function (e) {
     e.preventDefault();
-    if (STUDENT) return;
+    if (STUDENT || EMB || PREVIEW) return;
     var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
     if (f) readFile(f);
   });
@@ -1817,12 +1904,13 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   function githubRawUrls(name) {                 // GitHub Pages turns .md files with a --- header into web pages,
     var h = location.hostname.match(/^([^.]+)\.github\.io$/i);   // so read the original from the repository
     if (!h) return [];
-    var owner = h[1], dirs = location.pathname.replace(/[^\/]*$/, '').split('/').filter(Boolean).map(decodeURIComponent);
-    var file = name.split('/'), out = [];
-    var repos = dirs.length ? [[dirs[0], dirs.slice(1)], [owner + '.github.io', dirs]] : [[owner + '.github.io', []]];
+    var owner = h[1], segs, out = [];
+    try { segs = new URL(name, location.href).pathname.split('/').filter(Boolean).map(decodeURIComponent); } catch (e) { return []; }   // ../ and / resolved, ?query dropped
+    if (!segs.length) return [];
+    var repos = segs.length > 1 ? [[segs[0], segs.slice(1)], [owner + '.github.io', segs]] : [[owner + '.github.io', segs]];
     repos.forEach(function (r) {
       ['main', 'master', 'gh-pages'].forEach(function (branch) {
-        out.push('https://raw.githubusercontent.com/' + owner + '/' + r[0] + '/' + branch + '/' + r[1].concat(file).map(encodeURIComponent).join('/'));
+        out.push('https://raw.githubusercontent.com/' + owner + '/' + r[0] + '/' + branch + '/' + r[1].map(encodeURIComponent).join('/'));
       });
     });
     return out;
@@ -1872,7 +1960,8 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   }
   function readFromDir(dir) { return firstOf(NAMES, function (n) { return readNameFromDir(dir, n).then(function (t) { nextFrom = { file: n }; return t; }); }); }
   function readNameFromDir(dir, name) {
-    var parts = name.split('/').filter(Boolean), fileName = parts.pop(), p = Promise.resolve(dir);
+    var parts = name.split(/[\/\\]/).filter(function (x) { return x && x !== '.'; }), fileName = parts.pop(), p = Promise.resolve(dir);
+    if (!fileName || parts.indexOf('..') > -1) return Promise.reject(new Error('outside the folder'));
     parts.forEach(function (sub) { p = p.then(function (d) { return d.getDirectoryHandle(sub); }); });
     return p.then(function (d) { return d.getFileHandle(fileName); }).then(function (h) { return h.getFile(); }).then(function (f) { return f.text(); });
   }
@@ -1908,19 +1997,47 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     });
   }
 
+  var embText = null;
+  if (EMB) { try { embText = JSON.parse(EMB.textContent); } catch (e) {} }
+  window.addEventListener('message', function (e) {            // the editor's preview: the lesson arrives from the editor
+    if (!PREVIEW || e.source !== window.parent) return;
+    var d = e.data || {};
+    if (d.lr === 'render') {
+      var y = window.scrollY;
+      try { render(String(d.text)); setStyle(lessonStyle || 'classic', false); }
+      catch (err) { app.innerHTML = '<div class="warn">The preview could not show this lesson: ' + esc(err.message) + '</div>'; }
+      window.scrollTo(0, y);
+    } else if (d.lr === 'theme') setMode(d.mode, false);
+    else if (d.lr === 'scroll') {
+      if (d.id === 'top') window.scrollTo({ top: 0, behavior: 'smooth' });
+      else { var sel = document.getElementById(d.id); if (sel) sel.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    }
+  });
+  if (EMB) {                                 // a lesson saved as one HTML file: online it opens in student mode, as with data.md
+    if (typeof embText === 'string') { nextAuto = !LOCAL; nextSaved = true; render(embText); }
+    else app.innerHTML = '<div class="warn">The lesson inside this page could not be read. Save it again from the editor.</div>';
+  } else if (PREVIEW) {
+    app.innerHTML = '<p class="loading">Waiting for the lesson…</p>';
+    window.parent.postMessage({ lr: 'ready' }, '*');
+  } else {
   var handoff = null;                       // a lesson sent from editor.html: only the one sent just now (same id)
-  var fromEd = location.hash.match(/^#from-editor(?:=(\w+))?$/);
+  var fromEd = location.hash.match(/^#from-editor(?:=(\w+))?(-c)?$/);   // -c: the editor also copied the lesson (Done)
+  var reloaded = false;
+  try { var nav0 = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; reloaded = nav0 ? nav0.type === 'reload' : performance.navigation.type === 1; } catch (e) {}
   if (fromEd) {
     var hid = fromEd[1], good = function (h) { return h && h.src === 'editor' && hid && h.id === hid && h.text && h.dir === DIR_KEY; };
     try { handoff = JSON.parse(localStorage.getItem('lr-handoff') || 'null'); } catch (e) {}
     if (!good(handoff)) { handoff = null; try { if (window.name.indexOf('lr-handoff:') === 0) handoff = JSON.parse(window.name.slice(11)); } catch (e) {} }
     if (!good(handoff)) handoff = null;
     try { window.name = ''; } catch (e) {}
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}   // Back and Refresh then don't come here again
+  } else if (reloaded) {                     // Refresh after a lesson from the editor: show it again
+    try { var rl = JSON.parse(sessionStorage.getItem('lr-reload') || 'null'); if (rl && rl.text && rl.dir === DIR_KEY) handoff = rl; } catch (e) {}
   }
   window.addEventListener('hashchange', function () { if (/^#from-editor/.test(location.hash)) location.reload(); });
-  if (handoff) { nextFrom = handoff.from || null; nextSaved = handoff.saved !== false; render(handoff.text); }
-  else if (fromEd) {                         // the editor copied the lesson: ask for it
-    showDrop(LABEL, 'The editor copied your lesson. Click in the box below and paste it (Ctrl+V, or ⌘V on Mac).');
+  if (handoff) { nextFrom = handoff.from || null; nextSaved = handoff.saved !== false; nextReload = true; render(handoff.text); }
+  else if (fromEd) {                         // the lesson did not arrive: ask for it
+    showDrop(LABEL, fromEd[2] ? 'The editor copied your lesson. Click in the box below and paste it (Ctrl+V, or ⌘V on Mac).' : 'The lesson didn’t arrive from the editor. Go back to the editor and press Done: it copies the lesson, so you can paste it here.');
     var pb = document.getElementById('paste'); if (pb) pb.focus();
   }
   else if (foreign) showDrop(LABEL, 'This page only opens lessons from its own website. Download the lesson and choose it here, or paste its text below.');
@@ -1931,6 +2048,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     firstThatLoads(urls).then(function (t) { nextAuto = true; render(t); }, function () { showDrop(LABEL); });
   }
   else firstOf(NAMES, viaXHR).then(function (t) { nextAuto = true; render(t); }, function () { showDrop(LABEL); });
+  }
 })();
 </script>
 </body>
