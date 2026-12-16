@@ -200,6 +200,9 @@ mark.gap{background:var(--mark);color:inherit;padding:0 4px;border-bottom:2px so
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 12px}
 @media (max-width:560px){.grid2,.grid3{grid-template-columns:1fr}}
+.frow{display:flex;align-items:stretch;gap:6px}
+.frow input{flex:1;min-width:0}
+.frow .gsearch{flex:none}
 .tbox{display:flex;align-items:center;gap:4px}
 .tbox input{text-align:center;font-family:var(--ui)!important;font-variant-numeric:tabular-nums}
 .tbox .ib{border-color:var(--deep);width:32px;height:34px;font-size:18px}
@@ -633,6 +636,7 @@ var EXAMPLE = "---\ntitle: Living on Your Own\nsubtitle: Practical tips for your
     var input = o.area
       ? '<textarea id="' + id + '" data-f="' + name + '" rows="' + (o.rows || 2) + '"' + (o.mono ? ' class="mono" spellcheck="false"' : '') + ph + '>' + esc(val) + '</textarea>'
       : '<input id="' + id + '" type="' + (o.type || 'text') + '" data-f="' + name + '" value="' + esc(val) + '"' + (o.list ? ' list="' + o.list + '"' : '') + (o.min != null ? ' min="' + o.min + '"' : '') + ph + ' autocomplete="off">';
+    if (o.after) input = '<div class="frow">' + input + o.after + '</div>';
     return '<div class="fr"><label for="' + id + '">' + label + '</label>' + input + (o.hint ? '<div class="hint">' + o.hint + '</div>' : '') + '</div>';
   }
   function seg(label, name, choices, val) {
@@ -796,7 +800,7 @@ var EXAMPLE = "---\ntitle: Living on Your Own\nsubtitle: Practical tips for your
           if (/^(left|right|full)$/.test(x)) pos = x; else if (/^(square|tall|wide|original)$/.test(x)) shape = x;
           else if (/^(transparent|clear)$/.test(x)) clear = true; else if (x === 'zoom') zoom = true;
         });
-        return fld('File name', 'file', w[0], { hint: 'The image must be in the lesson folder, e.g. image01.png' }) +
+        return fld('File name', 'file', w[0], { hint: 'The image must be in the lesson folder (e.g. image01.png) or be a link to an image online.', after: '<button type="button" class="btn ghost gsearch" data-act="gimg" title="Search Google Images for the words in the box">Google</button>' }) +
           seg('Position', 'pos', [['full', 'Full width'], ['left', 'Left'], ['right', 'Right']], pos) +
           seg('Shape', 'shape', [['', 'Auto'], ['square', 'Square'], ['tall', 'Tall'], ['wide', 'Wide'], ['original', 'Original']], shape) +
           '<div class="hint imgauto" data-imgauto></div><div class="it none" data-thumb><div class="it-box"><img alt=""></div></div>' +
@@ -1387,6 +1391,12 @@ var EXAMPLE = "---\ntitle: Living on Your Own\nsubtitle: Practical tips for your
       else if (act === 'toraw') { closeEditor(false); openEditor(te, 'raw'); }
       else if (act === 'toform') { computeRanges(); var ln = te.start; closeEditor(true); var t2 = findTokAt(ln); if (t2) openEditor(t2, 'form'); }
       else if (act === 'opt-add') addOption(ed, null);
+      else if (act === 'gimg') {                 // Google Images: the typed words, or a blank search for the default name
+        var gq = (ed.querySelector('[data-f="file"]') || {}).value || '';
+        gq = gq.trim().replace(/\.(png|jpe?g|gif|webp|svg|avif)$/i, '').trim();
+        if (/^image\d*$/i.test(gq) || /^https?:/i.test(gq)) gq = '';
+        window.open(gq ? 'https://www.google.com/search?udm=2&q=' + encodeURIComponent(gq) : 'https://images.google.com/', '_blank', 'noopener');
+      }
       else if (act === 'opt-del') { b.closest('.opt').remove(); applyEdit(ed); }
       else if (act === 'tm') {
         var inp = ed.querySelector('[data-f="' + b.dataset.for + '"]'), v = inp.value.trim();
