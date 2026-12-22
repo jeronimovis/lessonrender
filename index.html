@@ -305,11 +305,14 @@ a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
 .end h2{font-size:clamp(2.2rem,5.6vw,4rem);line-height:1.03;max-width:17em;margin-inline:auto}
 .end .btn{margin-top:2.2rem;background:var(--on-accent);border-color:var(--on-accent);color:var(--accent)}
 .end .btn:hover{background:var(--night);border-color:var(--night);color:var(--on-night)}
-.more{padding-block:2.5rem 2rem}
-.more h2{font-size:1.35rem;margin-bottom:.8rem}
-.more ul{list-style:none;display:flex;flex-wrap:wrap;gap:.2rem 1.8rem;font:400 1rem/1.4 var(--sans)}
-.more a{display:inline-block;padding-block:.6rem}
+.more{display:flex;flex-wrap:wrap;gap:1.2rem 2.5rem;padding-block:clamp(2.5rem,5vw,3.5rem) clamp(2rem,4vw,3rem)}
+.more h2{flex:1 1 13rem;font-size:2rem;line-height:1.1;padding-top:.5rem}
+.more ul{flex:999 1 32rem;list-style:none;border-top:1px solid var(--ink)}
+.more li{border-bottom:1px solid var(--rule)}
+.more a{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.1rem 1.5rem;padding-block:.75rem;font:500 1.31rem/1.25 var(--serif);text-decoration:none}
+.more a span{font:400 .94rem/1.45 var(--sans);color:var(--muted)}
 .more a:hover{color:var(--accent)}
+@media (max-width:640px){.more a{display:block}.more a span{display:block}}
 footer{border-top:1px solid var(--rule)}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.4rem 1.5rem;padding-block:1.3rem 2.25rem;font:400 .93rem/1.5 var(--sans);color:var(--muted)}
 footer a{color:var(--ink)}
@@ -324,13 +327,13 @@ footer a{color:var(--ink)}
 <section class="wrap more" id="more" data-reveal>
   <h2>For the curious</h2>
   <ul>
-    <li><a href="assets/starter-kit.zip" download>Download it for your computer (.zip)</a></li>
-    <li><a href="lessons/house-tour/">A C1 lesson for architects</a></li>
-    <li><a href="lessons/feature-guide/">Every kind of exercise</a></li>
-    <li><a href="online/editor.html">The editor</a></li>
-    <li><a href="assets/LessonRender-reference.html">Reference</a></li>
-    <li><a href="https://github.com/jeronimovis/lessonrender/tree/main/ai" target="_blank" rel="noopener">Files for AI</a></li>
-    <li><a href="https://github.com/jeronimovis/lessonrender" target="_blank" rel="noopener">Source code</a></li>
+    <li><a href="assets/starter-kit.zip" download>Download it for your computer (.zip) <span>The starter kit</span></a></li>
+    <li><a href="lessons/house-tour/">A C1 lesson for architects <span>Made from a house tour on YouTube</span></a></li>
+    <li><a href="lessons/feature-guide/">Every kind of exercise <span>All of them in one lesson</span></a></li>
+    <li><a href="online/editor.html">The editor <span>Change a lesson in your browser</span></a></li>
+    <li><a href="assets/LessonRender-reference.html">Reference <span>How a lesson file is written</span></a></li>
+    <li><a href="https://github.com/jeronimovis/lessonrender/tree/main/ai" target="_blank" rel="noopener">Files for AI <span>What the AI reads before it writes</span></a></li>
+    <li><a href="https://github.com/jeronimovis/lessonrender" target="_blank" rel="noopener">Source code <span>On GitHub</span></a></li>
   </ul>
 </section>
 </main>
