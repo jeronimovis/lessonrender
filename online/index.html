@@ -11,7 +11,7 @@ window.LM_FONTS = {"modern": "https://fonts.googleapis.com/css2?family=Manrope:w
 (function () {
   var d = document.documentElement, t, s;
   try { t = localStorage.getItem('lesson-theme'); s = localStorage.getItem('lesson-style'); } catch (e) {}
-  t = t || 'auto';
+  t = t || 'light';                       // the first visit is light; Auto and Dark are in the Aa menu
   var dark = t === 'dark' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
   d.setAttribute('data-mode', t);
   d.setAttribute('data-theme', dark ? 'dark' : 'light');
@@ -447,13 +447,18 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
 .topbar-in{position:relative}
 .tool[aria-expanded=true]{color:var(--ink);border-color:var(--rule);background:var(--slab)}
 .aa{font-family:var(--head);font-weight:700;font-size:15px;letter-spacing:-.01em}
-.appear{position:absolute;top:calc(100% + 6px);right:12px;z-index:30;width:344px;max-width:calc(100vw - 24px);background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.1),0 16px 40px rgba(0,0,0,.18);padding:18px;font-family:var(--ui)}
+.appear{position:absolute;top:calc(100% + 6px);right:12px;z-index:30;width:344px;max-width:calc(100vw - 24px);max-height:calc(100vh - 76px);overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.1),0 16px 40px rgba(0,0,0,.18);padding:18px;font-family:var(--ui)}
 .appear[hidden]{display:none}
 .ap-t{margin:0 0 14px;font-weight:700;font-size:16px}
 .ap-lbl{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:var(--slab);border-radius:10px;margin:0 0 16px}
 .seg button{min-height:38px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-family:var(--ui);font-size:14px;font-weight:600;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.own{display:block;width:100%;margin:0 0 10px;padding:9px 12px;text-align:left;border:1px solid var(--rule);border-radius:11px;background:var(--field);color:var(--ink);cursor:pointer;font-family:var(--ui)}
+.own:hover{border-color:var(--slab-deep)}
+.own[aria-pressed=true]{box-shadow:0 0 0 2px var(--accent);border-color:transparent}
+.own b{display:block;font-size:14px}
+.own span{display:block;font-size:12px;line-height:1.35;color:var(--muted)}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .card{padding:0;text-align:left;border:1px solid var(--rule);border-radius:11px;background:var(--field);color:var(--ink);overflow:hidden;cursor:pointer;font-family:var(--ui)}
 .card:hover{border-color:var(--slab-deep)}
@@ -516,7 +521,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
 /* ===== notebook ===== */
 :root[data-style=notebook] body{font-size:18px;line-height:1.62;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,var(--lines) 31px,var(--lines) 32px);background-position:0 12px}
 :root[data-style=notebook] body:before{content:"";position:fixed;top:0;bottom:0;left:clamp(12px,calc(50vw - 490px),40px);border-left:2px solid var(--margin);pointer-events:none;z-index:0}
-:root[data-style=notebook] .topbar,:root[data-style=notebook] main,:root[data-style=notebook] footer,:root[data-style=notebook] .hero{position:relative;z-index:1}
+:root[data-style=notebook] main,:root[data-style=notebook] footer,:root[data-style=notebook] .hero{position:relative;z-index:1}
 :root[data-style=notebook] .topbar{z-index:20}
 :root[data-style=notebook] .hero{background:transparent;border-bottom:0}
 :root[data-style=notebook] .hero h1{font-weight:900;letter-spacing:-.045em;line-height:.9;font-variation-settings:"opsz" 144,"SOFT" 100,"WONK" 1}
@@ -565,9 +570,24 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
 :root[data-emb] #openf,:root[data-emb] #editf,:root[data-emb] #pastef,:root[data-emb] .warn .fixrow,:root[data-emb] .keys .t-only{display:none!important}
 
 /* ===== print ===== */
+.popts,.pcats{display:none}               /* only on paper: dropdown options and category boxes */
 @media print{
   .topbar,.appear,.actions,.player .pl-row,.frame,.player video,.order button,.warn,details.sugg,details.help,.btn,.timer,.made{display:none!important}
-  :root,:root[data-theme],:root[data-style],:root[data-style][data-theme]{--paper:#fff;--ink:#000;--slab:#fff;--field:#fff;--muted:#444;--rule:#bbb;--slab-deep:#999;color-scheme:light}
+  :root,:root[data-theme],:root[data-style],:root[data-style][data-theme]{--paper:#fff;--ink:#000;--slab:#fff;--field:#fff;--muted:#444;--rule:#bbb;--slab-deep:#999;
+    --accent-soft:#fff;--on-accent:#fff;--ok:#17683c;--ok-soft:#fff;--no:#a8261d;--no-soft:#fff;--hi:#fff27a;color-scheme:light}
+  /* printed from the dark theme: the accent colour of the light one */
+  :root[data-theme=dark]{--accent:#1f3fb8}
+  :root[data-style=modern][data-theme=dark]{--accent:#5b3fc4}
+  :root[data-style=editorial][data-theme=dark]{--accent:#b3401f}
+  :root[data-style=blueprint][data-theme=dark]{--accent:#0a63c4}
+  :root[data-style=concrete][data-theme=dark]{--accent:#ff4f00}
+  :root[data-style=notebook][data-theme=dark]{--accent:#d62f2f}
+  select.gap{-webkit-appearance:none;appearance:none}
+  .popts{display:inline;font-family:var(--ui);font-size:.85em}
+  .chip{padding-right:12px}
+  .chip select{display:none}
+  .pcats{display:grid;grid-template-columns:repeat(auto-fit,minmax(38mm,1fr));gap:4mm;margin:3mm 0 6mm}
+  .pcats div{border:1px solid #999;border-radius:var(--r);min-height:30mm;padding:2mm 3mm;break-inside:avoid;font-family:var(--ui);font-size:.9em}
   body{font-size:11.5pt;background:#fff!important;background-image:none!important}
   body:before{display:none!important}
   .task,.note,.btn{transform:none!important;box-shadow:none!important}
@@ -618,6 +638,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
         <button type="button" data-mode="auto" aria-pressed="false">Auto</button>
       </div>
       <p class="ap-lbl" id="ap-style">Style</p>
+      <button type="button" class="own" id="ownstyle" aria-pressed="false"><b>Lesson’s own style</b><span>Each lesson opens in the style its author chose</span></button>
       <div class="cards" id="cards" role="group" aria-labelledby="ap-style"></div>
       <p class="ap-note">Your choice is remembered on this device.</p>
     </div>
@@ -691,12 +712,18 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     for (var i = 0; i < W.length; i++) if (W[i].line === line + 1 && W[i].msg === msg) return;
     W.push({ line: line + 1, msg: msg });
   }
+  // The folder of the lesson on screen, when it is not the folder of this page (?lesson=venice/data.md gives "venice/").
+  // File names in the lesson (pictures, audio, video, links) are looked for there.
+  var BASE = '';
+  function dirOf(path) { return String(path || '').replace(/[?#].*$/, '').replace(/[^\/]*$/, ''); }
+  function fileOf(path) { path = String(path || '').replace(/[?#].*$/, '').replace(/^.*\//, ''); try { return decodeURIComponent(path); } catch (e) { return path; } }
+  function fileUrl(name) { return !BASE || /^([a-z][a-z0-9+.-]*:|[\/\\?#])/i.test(name) ? name : BASE + name; }
   // Links may only open web pages (http, https), email (mailto) or files on the same site.
   // Anything else, such as javascript: or data:, could run code, so it is shown as plain text.
   function safeUrl(url) {
     url = String(url).trim();
     if (/^(https?:|mailto:)/i.test(url)) return url;
-    if (!/^[^\/?#]*:/.test(url) && !/^[\/\\]{2}/.test(url)) return url;
+    if (!/^[^\/?#]*:/.test(url) && !/^[\/\\]{2}/.test(url)) return fileUrl(url);
     warn(curLine, 'This link can\u2019t be opened: ' + url.slice(0, 40) + '. Links must start with https://, http:// or mailto:, or be a file name.');
     return null;
   }
@@ -721,6 +748,16 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     function add(i, msg, fix, label) { out.push({ line: i, msg: msg, fix: fix || null, label: label || 'Fix' }); }
     function del(i) { return function (A) { A.splice(i, 1); if (i > 0 && i < A.length && !A[i - 1].trim() && !A[i].trim()) A.splice(i, 1); }; }
     function setL(i, v) { return function (A) { A[i] = v; }; }
+    function noEsc(s) { return s.replace(/\\[{}\[\]]/g, ''); }          // \{ and \[ are ordinary symbols, not gaps or tags
+    function gapIn(s) { return /\{[^{}\n]+\}/.test(noEsc(s)); }
+    function starCheck(i, s) {
+      (noEsc(s).match(/\{[^{}\n]+\}/g) || []).forEach(function (g) {
+        var o = alts(g.slice(1, -1)); if (o.length > 1 && o.filter(function (x) { return x.charAt(0) === '*'; }).length > 1) add(i, 'A dropdown gap has more than one correct option (*).');
+      });
+    }
+    function urlCheck(i, u) {               // the same rule as the links of the lesson page
+      if (!/^(https?:|mailto:)/i.test(u) && (/^[^\/?#]*:/.test(u) || /^[\/\\]{2}/.test(u))) add(i, 'This link can’t be opened: ' + u.slice(0, 40) + '. Links must start with https://, http:// or mailto:, or be a file name.');
+    }
     var start = 0;
     if (L.length && L[0].trim() === '---') {
       var j = 1; while (j < L.length && L[j].trim() !== '---') j++;
@@ -743,6 +780,10 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
       }
       if (!hasTitle) add(0, 'The header has no title.');
       start = j + 1;
+    }
+    for (let q = start; q < L.length; q++) {   // links in the text
+      var lre = /\[[^\]]+\]\(((?:[^()\s]|\([^()\s]*\))+|[^)\s]+)\)/g, lm, lt = L[q].replace(/`[^`]+`/g, '');
+      while ((lm = lre.exec(lt))) urlCheck(q, lm[1]);
     }
     var inEx = false;
     for (let i = start; i < L.length; i++) {
@@ -772,7 +813,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
         var tag = m[1].toLowerCase(), rest = m[2], cl = rest.match(/\s*\[\/(tf|short|odd|discuss)\]\s*$/i);
         if (cl) { add(i, '[' + tag + '] is a one-line tag: it has no closing tag.', setL(i, raw.replace(/\s*\[\/(tf|short|odd|discuss)\]\s*$/i, '')), 'Remove [/' + cl[1].toLowerCase() + ']'); rest = rest.slice(0, cl.index); }
         if (!inEx && tag !== 'discuss') add(i, 'This item is outside an exercise. Put it under a “## ” heading.');
-        if (tag === 'tf') { if (!/\[(t|f)\]\s*$/i.test(rest)) add(i, 'A true/false item must end with [t] or [f].'); if (/\{[^{}\n]+\}/.test(rest)) add(i, 'Gaps don’t work inside [tf].'); }
+        if (tag === 'tf') { if (!/\[(t|f)\]\s*$/i.test(rest)) add(i, 'A true/false item must end with [t] or [f].'); if (gapIn(rest)) add(i, 'Gaps don’t work inside [tf].'); }
         if (tag === 'short') { var eq = rest.lastIndexOf('='); if (eq < 1) add(i, 'A short answer needs “ = answer” at the end of the line.'); else if (!rest.slice(eq + 1).trim()) add(i, 'The short answer is empty.'); }
         if (tag === 'odd' && (rest.match(/(^|,)\s*\*/g) || []).length !== 1) add(i, 'Odd one out needs exactly one word marked with *.');
         continue;
@@ -784,7 +825,15 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
         continue;
       }
       if ((m = t.match(/^\[timer\s+(.+)\]$/i))) { var tv = unquoted(m[1]); if (!/^\d{1,3}$/.test(tv) && !/^\d{1,2}:\d{1,2}$/.test(tv)) add(i, 'A timer needs a time like 5:00.'); continue; }
-      if (/^\[(img|link)\s+.+\]$/i.test(t)) continue;
+      if ((m = t.match(/^\[(img|link)\s+(.+)\]$/i))) {
+        var w2 = unquoted(m[2]).split(/\s+/);
+        if (/^link$/i.test(m[1])) urlCheck(i, w2[0]);
+        else if (!/[“”]/.test(t)) {
+          var unk = w2.slice(1).filter(function (x) { return x && !/^(full|left|right|square|tall|wide|original|transparent|clear|zoom)$/i.test(x); });
+          if (unk.length) add(i, 'Unknown image option “' + unk.join(' ') + '”. A file name can’t have spaces, and the caption goes in straight quotes.');
+        }
+        continue;
+      }
       if ((m = t.match(/^\[\/([a-z]+)\]$/i))) {
         let ctag = m[1].toLowerCase(), top = i;
         while (top - 1 >= start && L[top - 1].trim() && !/^(#|>)/.test(L[top - 1].trim()) && !isTagLine(L[top - 1].trim()) && !/^\[\//.test(L[top - 1].trim())) top--;
@@ -800,12 +849,15 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
           continue;
         }
         var close = new RegExp('^\\[\\/' + btag + '\\]$', 'i'), opener = new RegExp('^\\[' + btag + '\\b', 'i'), multi = /^(read|note|teacher|quote|transcript)$/.test(btag);
-        var found = -1, stop = -1;
+        // The block ends where the page ends it: at its closing tag, with blank lines allowed inside. Only these blocks can
+        // also hold pictures, links and other tags. "stop" is where the closing tag goes if there isn't one.
+        var holds = /^(read|note|quote|transcript|bank)$/.test(btag), found = -1, stop = -1;
         for (var k2 = i + 1; k2 < L.length; k2++) {
-          var x = L[k2].trim();
+          var x = L[k2].trim(), isTag = isTagLine(x);
           if (close.test(x)) { found = k2; break; }
           if (btag === 'teacher') continue;
-          if (opener.test(x) || /^#{1,2}\s/.test(x) || isTagLine(x) || (!multi && !x)) { stop = k2; break; }
+          if (stop < 0 && (isTag || (!multi && !x))) stop = k2;
+          if (opener.test(x) || /^#{1,2}\s/.test(x) || (isTag && !holds)) { if (stop < 0) stop = k2; break; }
         }
         if (found < 0) {
           if (stop < 0) stop = L.length;
@@ -818,11 +870,14 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
         var inner = [];
         for (var k3 = i + 1; k3 < found; k3++) inner.push({ i: k3, t: L[k3].trim() });
         var all = (first.trim() ? [{ i: i, t: first.trim() }] : []).concat(inner).filter(function (o) { return o.t; });
-        var gaps = all.some(function (o) { return /\{[^{}\n]+\}/.test(o.t); });
+        var gaps = all.some(function (o) { return gapIn(o.t); });
         if (gaps && !/^(bank|read)$/.test(btag)) add(i, 'Gaps {…} don’t work inside [' + btag + ']: the braces show as text.');
+        if (/^(bank|read)$/.test(btag)) all.forEach(function (o) { starCheck(o.i, o.t); });
         if (btag === 'm') {
           var opts = all.filter(function (o) { return /^[*-]\s+/.test(o.t); }), stars = opts.filter(function (o) { return o.t.charAt(0) === '*'; }).length;
           all.forEach(function (o) { if (/^[*-]\S/.test(o.t) && !/^\*\*|^\*[^*\s][^*]*\*(?!\*)/.test(o.t)) add(o.i, 'Options start with “* ” or “- ” followed by a space.', function (A) { A[o.i] = A[o.i].replace(/^(\s*[*-])(\S)/, '$1 $2'); }, 'Add the space'); });
+          var optSeen = false;
+          all.forEach(function (o) { if (/^[*-]\s+/.test(o.t)) optSeen = true; else if (optSeen && !/^[*-]/.test(o.t)) add(o.i, 'Only [/m] can come after the options: “' + o.t.slice(0, 40) + '”.'); });
           if (opts.length < 2) add(i, 'Multiple choice needs at least two options (lines starting with - or *).');
           else if (stars !== 1) add(i, 'Multiple choice needs exactly one correct option marked with *.');
         } else if (btag === 'long') {
@@ -846,7 +901,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
           }
         } else if (btag === 'bank') {
           var answers = {};
-          all.forEach(function (o) { var re = /\{([^{}\n]+)\}/g, g; while ((g = re.exec(o.t))) alts(g[1].replace(/^\*/, '')).forEach(function (a) { answers[a.toLowerCase()] = 1; }); });
+          all.forEach(function (o) { var re = /\{([^{}\n]+)\}/g, g; while ((g = re.exec(noEsc(o.t)))) alts(g[1].replace(/^\*/, '')).forEach(function (a) { answers[a.toLowerCase()] = 1; }); });
           var extras = args.replace(/^\s*\+/, '').split(',').map(trim).filter(Boolean), clash = extras.filter(function (e) { return answers[e.toLowerCase()]; });
           if (!Object.keys(answers).length) add(i, 'This word bank has no gaps {…}.');
           if (clash.length) {
@@ -857,9 +912,13 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
           all.forEach(function (o) { if (o.t.indexOf('=') < 1) add(o.i, 'Lines here must look like “left = right”.'); });
           if (btag === 'match' && all.length < 2) add(i, 'Matching needs at least two pairs.');
         } else if (btag === 'sort') {
+          if (all.length < 2) add(i, 'Categorising needs at least two categories.');
           all.forEach(function (o) { if (o.t.indexOf(':') < 1) add(o.i, 'Lines here must look like “Category: word, word”.'); });
         } else if (btag === 'order') {
+          if (all.length < 2) add(i, 'Ordering needs at least two items.');
           all.forEach(function (o) { if (/^\d+[.)]\s+/.test(o.t)) add(o.i, 'Don’t number ordering items: the page shuffles them.', function (A) { A[o.i] = A[o.i].replace(/^(\s*)\d+[.)]\s+/, '$1'); }, 'Remove the number'); });
+        } else if (btag === 'read') {
+          if (found === i + 1) add(i, 'This reading text is empty: the text goes between [read] and [/read].');
         } else if (btag === 'quote') {
           if (/Speaker\s*\d/i.test(args)) add(i, 'Use the speaker’s real name or role.');
         } else if (btag === 'transcript') {
@@ -869,6 +928,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
       }
       if (/^\[\/?[a-z][^\]]*\]$/i.test(t)) { add(i, 'A line that is only “' + t + '” is read as an unknown tag. Sound cues belong inside [transcript].', del(i), 'Remove line'); continue; }
       if (/^\[\/?[a-z]+\b[^\]]*\]/i.test(t) && !/^\[[^\]]*\]\(/.test(t)) add(i, 'Unknown tag: ' + t.slice(0, 40));
+      else starCheck(i, t);
     }
     return out.sort(function (a, b) { return a.line - b.line; });
   }
@@ -925,7 +985,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     var gaps = [], codes = [], links = [];
     t = t.replace(/`([^`]+)`/g, function (_, c) { codes.push(c); return '\u000e' + (codes.length - 1) + '\u000f'; });
     if (!noGaps && !NOGAP) t = t.replace(/\{([^{}\n]+)\}(?:\(([^()\n]+)\))?/g, function (_, g, base) { gaps.push([g, base]); return '\u0005' + (gaps.length - 1) + '\u0006'; });
-    t = t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_, txt, url) { links.push([txt, url]); return '\u0010' + (links.length - 1) + '\u0011'; });
+    t = t.replace(/\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+|[^)\s]+)\)/g, function (_, txt, url) { links.push([txt, url]); return '\u0010' + (links.length - 1) + '\u0011'; });
     t = emph(esc(t)).replace(/\u0010(\d+)\u0011/g, function (_, i) {
       var txt = emph(esc(links[+i][0])), url = safeUrl(links[+i][1]);
       return url === null ? txt : '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + txt + '</a>';
@@ -934,7 +994,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     return t;
   }
   function gapHtml(g, base) {
-    var n = ++EX.q, opts = alts(g), html;
+    var n = ++EX.q, opts = alts(g), html, onPaper = '';
     EX.graded = true;
     var starred = opts.filter(function (o) { return o.charAt(0) === '*'; });
     if (opts.length > 1 && starred.length) {
@@ -943,12 +1003,13 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
       html = '<select class="gap" data-ans="' + esc(ans) + '" aria-label="Gap ' + n + '"><option value="">' + n + '</option>' +
         opts.map(function (o) { o = o.replace(/^\*/, '').trim(); return '<option>' + esc(o) + '</option>'; }).join('') + '</select>';
       EX.key.push(k(n, esc(ans)));
+      onPaper = '<span class="popts" aria-hidden="true"> (' + opts.map(function (o) { return esc(o.replace(/^\*/, '').trim()); }).join(' / ') + ')</span>';
     } else {
       html = textInput(opts.join('|'), 'gap', null, n);
       if (opts[0]) { if (BANKW) BANKW.push(opts[0]); EX.help.push(opts[0]); }
       EX.key.push(k(n, esc(opts.join(' / '))));
     }
-    return '<span class="gw">' + html + (base ? ' <span class="base">(' + esc(base.trim()) + ')</span>' : '') + '</span>';
+    return '<span class="gw">' + html + (base ? ' <span class="base">(' + esc(base.trim()) + ')</span>' : '') + '</span>' + onPaper;
   }
 
   /* ---------- one-line exercise items ---------- */
@@ -1061,7 +1122,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
       var sel = '<option value=""></option>' + cats.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
       buf.push('<div class="chips">' + shuffle(words).map(function (w) {
         return '<label class="chip">' + inline(w[0], true) + '<select class="gap" data-ans="' + esc(w[1]) + '">' + sel + '</select></label>';
-      }).join('') + '</div>');
+      }).join('') + '</div><div class="pcats" aria-hidden="true">' + cats.map(function (c) { return '<div><b>' + esc(c) + '</b></div>'; }).join('') + '</div>');
       cats.forEach(function (c) { EX.key.push('<b>' + esc(c) + ':</b> ' + words.filter(function (w) { return w[1] === c; }).map(function (w) { return esc(w[0]); }).join(', ')); });
     }
   };
@@ -1143,7 +1204,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
       else if (w === 'transparent' || w === 'clear') clear = true;
       else if (w) warn(curLine, 'Unknown image option "' + w + '". Use full, left or right; square, tall, wide or original; transparent; zoom.');
     });
-    return { pos: pos, shape: shape, html: '<figure class="img"><div class="sq' + (clear ? ' transparent' : '') + (zoom ? ' zoomable' : '') + '"><img src="' + esc(src) + '" alt="' + esc(cap) + '" loading="lazy" data-file="' + esc(src) + '">' +
+    return { pos: pos, shape: shape, html: '<figure class="img"><div class="sq' + (clear ? ' transparent' : '') + (zoom ? ' zoomable' : '') + '"><img src="' + esc(fileUrl(src)) + '" alt="' + esc(cap) + '" loading="lazy" data-file="' + esc(src) + '">' +
       (zoom ? '<button type="button" class="zbtn" aria-label="' + ZOOM_L[0] + '" title="' + ZOOM_L[0] + '">' + ZOOM_IC + '</button>' : '') + '</div>' +
       (cap ? '<figcaption>' + inline(cap, true) + '</figcaption>' : '') + '</figure>' };
   }
@@ -1157,8 +1218,8 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   }
   function linkHtml(arg) {
     var url = unquoted(arg).split(/\s+/)[0], host = url.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
-    var ok = safeUrl(url) !== null;
-    return (ok ? '<a class="linkcard" href="' + esc(url) + '" target="_blank" rel="noopener">' : '<div class="linkcard">') + '<span class="lc-body"><span class="lc-t">' + esc(quoted(arg) || host) +
+    var href = safeUrl(url), ok = href !== null;
+    return (ok ? '<a class="linkcard" href="' + esc(href) + '" target="_blank" rel="noopener">' : '<div class="linkcard">') + '<span class="lc-body"><span class="lc-t">' + esc(quoted(arg) || host) +
       '</span><span class="lc-u">' + esc(url.replace(/^https?:\/\//, '')) + '</span></span>' + (ok ? '<span class="lc-a" aria-hidden="true">↗</span></a>' : '</div>');
   }
 
@@ -1191,10 +1252,10 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
         '<div class="pl-row"><button type="button" class="mini replay-yt">↺ Restart clip</button><a class="mini ytopen"' + open + '>Open on YouTube</a></div></div>';
     }
     if (/\.(mp4|m4v|webm|mov|ogv)(?:[?#]|$)/i.test(src)) {
-      return '<div class="player vid">' + head + '<video class="clip" controls preload="metadata" playsinline src="' + esc(src + (src.indexOf('#') < 0 && (st || en) ? '#t=' + st + (en ? ',' + en : '') : '')) +
+      return '<div class="player vid">' + head + '<video class="clip" controls preload="metadata" playsinline src="' + esc(fileUrl(src) + (src.indexOf('#') < 0 && (st || en) ? '#t=' + st + (en ? ',' + en : '') : '')) +
         '" data-start="' + st + '" data-end="' + en + '"></video><div class="pl-row"><button type="button" class="mini play-clip">▶ Play clip</button></div><p class="msg" hidden></p></div>';
     }
-    return '<div class="player aud" data-src="' + esc(src) + '" data-start="' + st + '" data-end="' + en + '">' + head +
+    return '<div class="player aud" data-src="' + esc(fileUrl(src)) + '" data-start="' + st + '" data-end="' + en + '">' + head +
       '<div class="pl-row"><button class="play" type="button" aria-label="Play or pause">' + ICONS + '</button>' +
       '<input class="scrub" type="range" min="0" max="0" step="0.1" value="0" aria-label="Position in clip">' +
       '<span class="time">0:00</span><button class="mini restart" type="button">Restart</button>' +
@@ -1331,21 +1392,24 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   }
 
   /* ---------- page ---------- */
+  var pickedStyle = '';                     // the style chosen in the Aa menu; empty: each lesson's own style
   var lessonStyle = '', lastText = '', lastFrom = null, lastSaved = true, nextFrom = null, nextSaved = true, lastReload = false, nextReload = false;
   // Where this page runs: as itself (index.html), inside the editor's preview, or as a lesson saved as one HTML file.
   // In the last two there is nothing to open, paste or edit, so those tools are hidden and their shortcuts do nothing.
   var EMB = document.getElementById('lr-lesson'), PREVIEW = !EMB && location.href === 'about:srcdoc' && window.parent !== window;
   if (EMB || PREVIEW) root.setAttribute('data-emb', EMB ? 'export' : 'preview');
   // Student mode: the lesson was loaded automatically from the website (data.md next to the page).
-  // Opening, pasting, dropping, the editor or a page opened from the computer means teacher mode.
+  // A lesson saved as one HTML file always opens in student mode, from the website or from the computer.
+  // Opening, pasting, dropping, the editor or this page opened from the computer means teacher mode.
   // ?teacher keeps teacher mode on in this browser; ?student turns it off again.
-  var lastAuto = false, nextAuto = false, STUDENT = false;
+  var lastAuto = false, nextAuto = false, STUDENT = false, askedTeacher = false;
   try {
     var qs = new URLSearchParams(location.search);
-    if (qs.has('teacher')) localStorage.setItem('lr-teacher', '1');
+    askedTeacher = qs.has('teacher');
+    if (askedTeacher) localStorage.setItem('lr-teacher', '1');
     if (qs.has('student')) localStorage.removeItem('lr-teacher');
   } catch (e) {}
-  function teacherHere() { try { return localStorage.getItem('lr-teacher') === '1'; } catch (e) { return false; } }
+  function teacherHere() { if (askedTeacher) return true; try { return localStorage.getItem('lr-teacher') === '1'; } catch (e) { return false; } }
   function setWho(student) { STUDENT = student; root.setAttribute('data-who', student ? 'student' : 'teacher'); if (!student) checkTools(); }
   // Edit and the editor link appear only when editor.html is next to this page; the wizard link only with wizard.html.
   // From the computer the page can't check, so both are shown. Online, the first few KB of each file are read:
@@ -1358,8 +1422,15 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
       fetch(f[0], { cache: 'no-cache', headers: { Range: 'bytes=0-4095' } }).then(function (r) {
         if (!r.ok) throw new Error(r.status);
         if (!r.body || !r.body.getReader) return r.text();
-        var rd = r.body.getReader();
-        return rd.read().then(function (c) { try { rd.cancel(); } catch (e) {} return new TextDecoder().decode(c.value || new Uint8Array()); });
+        var rd = r.body.getReader(), dec = new TextDecoder(), got = '';
+        return (function more() {              // the file can arrive in small pieces: read on until its title is there
+          return rd.read().then(function (c) {
+            if (c.value) got += dec.decode(c.value, { stream: true });
+            if (!c.done && !/<\/title>/i.test(got) && got.length < 8192) return more();
+            try { rd.cancel(); } catch (e) {}
+            return got;
+          });
+        })();
       }).then(function (t) {
         var ok = /<title>[^<]*LessonRender/i.test(t) && !/name="generator" content="LessonRender/i.test(t);
         root.setAttribute(f[1], ok ? 'yes' : 'no');
@@ -1369,6 +1440,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   function render(text) {
     stopAll(); lastText = String(text);
     lastFrom = nextFrom; lastSaved = nextSaved; nextFrom = null; nextSaved = true;
+    BASE = (lastFrom && lastFrom.base) || '';
     lastAuto = nextAuto; nextAuto = false; setWho(lastAuto && !teacherHere());   // where this lesson came from, for the editor
     lastReload = nextReload; nextReload = false;            // a lesson from the editor comes back after a refresh (F5)
     try { if (lastReload) sessionStorage.setItem('lr-reload', JSON.stringify({ text: lastText, from: lastFrom, saved: lastSaved, dir: DIR_KEY })); else sessionStorage.removeItem('lr-reload'); } catch (e) {}
@@ -1398,11 +1470,10 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     ms = ({ serif: 'classic', sans: 'modern' })[ms] || ms;
     lessonStyle = STYLE_IDS[ms] ? ms : '';
     if (meta.style && !lessonStyle) W.push({ line: 1, msg: 'Unknown style "' + meta.style + '". Use classic, modern, editorial, blueprint, concrete or notebook.' });
-    var stored = ''; try { stored = localStorage.getItem('lesson-style') || ''; } catch (e) {}
-    if (!stored) setStyle(lessonStyle || 'classic', false);
+    if (!pickedStyle) setStyle(lessonStyle || 'classic', false);
 
     var title = meta.title || 'Lesson';
-    document.title = title.replace(/[*`]/g, '');
+    document.title = restore(title.replace(/[*`]/g, ''));
     var kicker = [meta.course || 'Lesson', meta.level].filter(Boolean).map(esc).join(' · ');
     hero.innerHTML = restore('<div class="hero-in"><p class="kicker">' + kicker + '</p><h1>' + inline(title, true) + '</h1>' +
       (meta.subtitle ? '<p class="dek">' + inline(meta.subtitle, true) + '</p>' : '') +
@@ -1417,7 +1488,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     W.forEach(function (w) { seenLine[w.line] = 1; });
     var listed = W.concat(fixes.filter(function (f) { return !seenLine[f.line + 1]; }).map(function (f) { return { line: f.line + 1, msg: f.msg }; }))
       .sort(function (a, b) { return a.line - b.line; });
-    if (listed.length) {
+    if (listed.length && !STUDENT) {         // only the teacher sees the problems (?teacher on the website)
       out += '<div class="warn"><strong>Check your lesson file</strong><ul>' + listed.map(function (w) { return '<li>Line ' + w.line + ': ' + esc(w.msg) + '</li>'; }).join('') + '</ul>' +
         (nfix ? '<p class="fixrow"><button type="button" class="btn fixall">Fix ' + (nfix > 1 ? 'all ' + nfix + ' problems' : 'it') + ' automatically</button>' +
           '<span class="small">The fixed lesson is shown here.<span class="ed-only"> To keep it, press Edit and save.</span></span></p>' : '') + '</div>';
@@ -1447,7 +1518,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
       var a = new Audio(); a.preload = 'metadata'; a.src = src; AUD[src] = a;
       a.addEventListener('error', function () {
         each(app.querySelectorAll('.player.aud'), function (el) {
-          if (el.getAttribute('data-src') === src) { var m = el.querySelector('.msg'); m.textContent = 'Cannot load ' + src + '. Make sure it is in the same folder as this page.'; m.hidden = false; }
+          if (el.getAttribute('data-src') === src) { var m = el.querySelector('.msg'); m.textContent = 'Cannot load ' + src + '. Make sure it is in the same folder as the lesson.'; m.hidden = false; }
         });
       });
     }
@@ -1504,7 +1575,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
       if (v.currentTime < st - 0.5 || (en && v.currentTime >= en - 0.3)) { try { v.currentTime = st; } catch (e) {} }
     });
     v.addEventListener('timeupdate', function () { if (en && v.currentTime >= en) v.pause(); });
-    v.addEventListener('error', function () { var m = el.querySelector('.msg'); m.textContent = 'Could not load this video. Is it in the same folder as the page?'; m.hidden = false; });
+    v.addEventListener('error', function () { var m = el.querySelector('.msg'); m.textContent = 'Could not load this video. Is it in the same folder as the lesson?'; m.hidden = false; });
     el.querySelector('.play-clip').addEventListener('click', function () { try { v.currentTime = st; } catch (e) {} var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); });
   }
   function setupTimer(el) {
@@ -1694,27 +1765,34 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     if (!FONTS[id] || document.getElementById('font-' + id)) return;
     var l = document.createElement('link'); l.id = 'font-' + id; l.rel = 'stylesheet'; l.href = FONTS[id]; document.head.appendChild(l);
   }
+  try { pickedStyle = PREVIEW ? '' : localStorage.getItem('lesson-style') || ''; } catch (e) {}
+  if (!STYLE_IDS[pickedStyle]) pickedStyle = '';
   function setStyle(id, save) {
     if (!STYLE_IDS[id]) id = 'classic';
     loadFonts(id);
     root.setAttribute('data-style', id);
-    if (save) { try { localStorage.setItem('lesson-style', id); } catch (e) {} }
+    if (save) { pickedStyle = id; if (!PREVIEW) { try { localStorage.setItem('lesson-style', id); } catch (e) {} } }   // the editor's preview remembers nothing
     updatePanel();
+  }
+  function ownStyle() {                     // back to the style each lesson asks for
+    pickedStyle = ''; if (!PREVIEW) { try { localStorage.removeItem('lesson-style'); } catch (e) {} }
+    setStyle(lessonStyle || 'classic', false);
   }
   function setMode(m, save) {
     if (m !== 'light' && m !== 'dark') m = 'auto';
     var dark = m === 'dark' || (m === 'auto' && darkQuery && darkQuery.matches);
     root.setAttribute('data-mode', m);
     root.setAttribute('data-theme', dark ? 'dark' : 'light');
-    if (save) { try { localStorage.setItem('lesson-theme', m); } catch (e) {} }
+    if (save && !PREVIEW) { try { localStorage.setItem('lesson-theme', m); } catch (e) {} }
     updatePanel();
   }
   function updatePanel() {
     var cur = root.getAttribute('data-style') || 'classic', mode = root.getAttribute('data-mode') || 'auto', th = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
     each(panel.querySelectorAll('.seg button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mode') === mode ? 'true' : 'false'); });
+    document.getElementById('ownstyle').setAttribute('aria-pressed', pickedStyle ? 'false' : 'true');
     each(cardsEl.querySelectorAll('.card'), function (b) {
       var x = STYLE_IDS[b.getAttribute('data-style')], c = x[th];
-      b.setAttribute('aria-pressed', x.id === cur ? 'true' : 'false');
+      b.setAttribute('aria-pressed', pickedStyle && x.id === cur ? 'true' : 'false');
       var sw = b.querySelector('.sw'); sw.style.background = c[0]; sw.querySelector('b').style.color = c[1]; sw.querySelector('i').style.background = c[2];
     });
   }
@@ -1725,13 +1803,14 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   function openPanel(show) {
     panel.hidden = !show;
     aaBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
-    if (show) { updatePanel(); var on = panel.querySelector('.card[aria-pressed=true]'); if (on) on.focus(); }
+    if (show) { updatePanel(); var on = panel.querySelector('.own[aria-pressed=true],.card[aria-pressed=true]'); if (on) on.focus(); }
   }
   aaBtn.addEventListener('click', function (e) { e.stopPropagation(); openPanel(panel.hidden); });
   panel.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('button');
     if (!b) return;
     if (b.hasAttribute('data-mode')) setMode(b.getAttribute('data-mode'), true);
+    else if (b.id === 'ownstyle') ownStyle();
     else if (b.classList.contains('card')) setStyle(b.getAttribute('data-style'), true);
   });
   document.addEventListener('click', function (e) { if (!panel.hidden && !panel.contains(e.target) && e.target !== aaBtn) openPanel(false); });
@@ -1805,7 +1884,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   /* ---------- loading: data.md first, otherwise ask ---------- */
   function readFile(file) {
     var r = new FileReader();
-    r.onload = function () { render(String(r.result)); };
+    r.onload = function () { nextFrom = { name: file.name }; render(String(r.result)); };   // the editor then saves it under its own name
     r.readAsText(file, 'utf-8');
   }
   var PICK_DIR = !!(window.showDirectoryPicker && window.indexedDB);
@@ -1920,7 +1999,8 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     return new Promise(function (resolve, reject) {
       (function next() {
         if (i >= urls.length) { reject(new Error('none')); return; }
-        getText(urls[i++]).then(resolve, next);
+        var u = urls[i++];
+        getText(u).then(function (t) { resolve({ text: t, url: u }); }, next);
       })();
     });
   }
@@ -1958,7 +2038,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
       t.oncomplete = function () { res(); }; t.onerror = function () { rej(t.error); };
     }); });
   }
-  function readFromDir(dir) { return firstOf(NAMES, function (n) { return readNameFromDir(dir, n).then(function (t) { nextFrom = { file: n }; return t; }); }); }
+  function readFromDir(dir) { return firstOf(NAMES, function (n) { return readNameFromDir(dir, n).then(function (t) { nextFrom = { file: n, base: dirOf(n) }; return t; }); }); }
   function readNameFromDir(dir, name) {
     var parts = name.split(/[\/\\]/).filter(function (x) { return x && x !== '.'; }), fileName = parts.pop(), p = Promise.resolve(dir);
     if (!fileName || parts.indexOf('..') > -1) return Promise.reject(new Error('outside the folder'));
@@ -1987,7 +2067,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     });
   });
   function tryLocal() {
-    firstOf(NAMES, viaXHR).then(render, function () {
+    firstOf(NAMES, viaXHR).then(function (t) { nextFrom = { name: fileOf(name), base: dirOf(custom) }; render(t); }, function () {
       if (!PICK_DIR) { showDrop(LABEL); return; }
       loadDir().then(function (dir) {
         savedDir = dir;
@@ -2004,6 +2084,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     var d = e.data || {};
     if (d.lr === 'render') {
       var y = window.scrollY;
+      pickedStyle = ''; nextFrom = { base: String(d.base || '') };
       try { render(String(d.text)); setStyle(lessonStyle || 'classic', false); }
       catch (err) { app.innerHTML = '<div class="warn">The preview could not show this lesson: ' + esc(err.message) + '</div>'; }
       window.scrollTo(0, y);
@@ -2013,8 +2094,14 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
       else { var sel = document.getElementById(d.id); if (sel) sel.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     }
   });
-  if (EMB) {                                 // a lesson saved as one HTML file: online it opens in student mode, as with data.md
-    if (typeof embText === 'string') { nextAuto = !LOCAL; nextSaved = true; render(embText); }
+  if (PREVIEW) document.addEventListener('click', function (e) {   // here a #link would open the editor inside its own preview
+    var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;
+    e.preventDefault();
+    var to = document.getElementById(a.getAttribute('href').slice(1));
+    if (to) to.scrollIntoView({ behavior: 'smooth', block: 'start' }); else window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  if (EMB) {                                 // a lesson saved as one HTML file: always student mode, as with data.md online
+    if (typeof embText === 'string') { nextAuto = true; nextSaved = true; render(embText); }
     else app.innerHTML = '<div class="warn">The lesson inside this page could not be read. Save it again from the editor.</div>';
   } else if (PREVIEW) {
     app.innerHTML = '<p class="loading">Waiting for the lesson…</p>';
@@ -2045,9 +2132,9 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   else if (window.fetch) {
     var urls = NAMES.slice();                 // data.md, data.txt next to the page, then the repository copies
     NAMES.forEach(function (n) { urls = urls.concat(githubRawUrls(n)); });
-    firstThatLoads(urls).then(function (t) { nextAuto = true; render(t); }, function () { showDrop(LABEL); });
+    firstThatLoads(urls).then(function (r) { nextAuto = true; nextFrom = { name: fileOf(r.url), base: dirOf(custom) }; render(r.text); }, function () { showDrop(LABEL); });
   }
-  else firstOf(NAMES, viaXHR).then(function (t) { nextAuto = true; render(t); }, function () { showDrop(LABEL); });
+  else firstOf(NAMES, viaXHR).then(function (t) { nextAuto = true; nextFrom = { name: fileOf(name), base: dirOf(custom) }; render(t); }, function () { showDrop(LABEL); });
   }
 })();
 </script>
