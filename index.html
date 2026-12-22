@@ -9,7 +9,8 @@
 <script>
 /* Theme: light unless the visitor chose dark. */
 (function(){var t='light';try{t=localStorage.getItem('lr-site-theme')||'light'}catch(e){}
-document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')})();
+document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');
+document.documentElement.classList.add('js')})();   /* js: elements may start hidden and fade in */
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,6 +51,15 @@ a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
 .btn.ghost:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1.1rem}
 .note{font:400 .95rem/1.5 var(--sans);color:var(--muted)}
+/* fade in on scroll, as on the first version of this page */
+.js [data-reveal]{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.7,.2,1) var(--d,0ms),transform .8s cubic-bezier(.2,.7,.2,1) var(--d,0ms)}
+.js [data-reveal="left"]{transform:translateX(-30px)}
+.js [data-reveal="right"]{transform:translateX(30px)}
+.js [data-reveal="zoom"]{transform:scale(.94)}
+@media (max-width:860px){.js [data-reveal="left"],.js [data-reveal="right"]{transform:translateY(26px)}}
+.js [data-reveal].in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.js [data-reveal]{opacity:1!important;transform:none!important}}
+@media print{.js [data-reveal]{opacity:1!important;transform:none!important}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{.top,.film,.looks{display:none}}
 </style>
@@ -113,7 +123,7 @@ a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
 @media (max-width:420px){.fan figcaption{font-size:.82rem;padding:.35rem .55rem}}
 </style>
 <section class="wrap hero">
-  <div>
+  <div data-stagger>
     <h1>Teach with the video you watched last night.</h1>
     <p class="dek">Pick a video, a text or a recording. LessonRender helps a free AI turn it into clips and exercises that correct themselves.</p>
     <div class="row">
@@ -144,8 +154,8 @@ a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
 </style>
 <section class="story band" id="story">
   <div class="wrap">
-    <img class="pic" src="assets/home/rust-beach.webp" width="518" height="518" loading="lazy" alt="The picture from the lesson: a player in the game Rust wakes up on a beach with a rock and a torch">
-    <div>
+    <img class="pic" data-reveal="left" src="assets/home/rust-beach.webp" width="518" height="518" loading="lazy" alt="The picture from the lesson: a player in the game Rust wakes up on a beach with a rock and a torch">
+    <div data-stagger>
       <h2>He laughed through half the class. <span>In a grammar class.</span></h2>
       <div class="tell">
         <p>One of my A1 students switched off whenever grammar came up. He plays Rust, so I made him a lesson about Rust: the present simple, the present continuous, and a player who wakes up on a beach with only a rock and a torch.</p>
@@ -208,7 +218,7 @@ a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
 @media (max-width:860px){.try{grid-template-columns:1fr}.try .side{align-self:auto}}
 </style>
 <section class="wrap band try" id="try">
-  <div class="side">
+  <div class="side" data-stagger>
     <h2>Go on, do one.</h2>
     <p>These three sentences come from the Rust lesson. Answer them, then press Check.</p>
     <ul class="gets">
@@ -218,7 +228,7 @@ a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
     </ul>
     <a class="btn ghost" href="lessons/living-on-your-own/">Do a whole lesson</a>
   </div>
-  <div>
+  <div data-reveal="right">
     <fieldset class="looks" id="looks"><legend>Change how it looks</legend></fieldset>
     <form class="lesson" id="ex" data-look="concrete" autocomplete="off">
       <h3>Every day, or right now?</h3>
@@ -255,16 +265,16 @@ a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
 </style>
 <section class="how band" id="how">
   <div class="wrap">
-    <h2>Three steps, and you’re still the teacher.</h2>
+    <h2 data-reveal>Three steps, and you’re still the teacher.</h2>
     <ol class="steps">
-      <li><span class="n" aria-hidden="true">1</span><div><h3>Choose something worth talking about</h3><p>An interview, a house tour, an article, a podcast, your own recording.</p></div>
+      <li data-reveal><span class="n" aria-hidden="true">1</span><div><h3>Choose something worth talking about</h3><p>An interview, a house tour, an article, a podcast, your own recording.</p></div>
         <img src="assets/home/step-choose.webp" width="800" height="232" loading="lazy" alt="The Lesson Wizard asks what you have: a YouTube video, your own text, or an audio or video file"></li>
-      <li><span class="n" aria-hidden="true">2</span><div><h3>Say who it’s for</h3><p>Their level, what they do, how long the class is. The wizard gives you a file and a message for any AI. Send both, and paste its answer into LessonRender.</p></div>
+      <li data-reveal><span class="n" aria-hidden="true">2</span><div><h3>Say who it’s for</h3><p>Their level, what they do, how long the class is. The wizard gives you a file and a message for any AI. Send both, and paste its answer into LessonRender.</p></div>
         <img src="assets/home/step-who.webp" width="800" height="480" loading="lazy" alt="The wizard's form: video link, learners, level, class length, number of clips and style"></li>
-      <li><span class="n" aria-hidden="true">3</span><div><h3>Read it, change it, teach it</h3><p>Clip too long? Cut it. Don’t like question 4? Change it. Then project it, share your screen or send it for homework.</p></div>
+      <li data-reveal><span class="n" aria-hidden="true">3</span><div><h3>Read it, change it, teach it</h3><p>Clip too long? Cut it. Don’t like question 4? Change it. Then project it, share your screen or send it for homework.</p></div>
         <img src="assets/home/step-change.webp" width="800" height="500" loading="lazy" alt="A clip open in the editor, with buttons to move its start and end one second at a time"></li>
     </ol>
-    <a class="film" id="film" href="https://www.youtube.com/watch?v=hn85O1pCdxU" target="_blank" rel="noopener">
+    <a class="film" id="film" data-reveal="zoom" href="https://www.youtube.com/watch?v=hn85O1pCdxU" target="_blank" rel="noopener">
       <img src="assets/home/video.webp" width="1280" height="720" loading="lazy" alt="">
       <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Watch it in about a minute</span></a>
   </div>
@@ -278,8 +288,8 @@ a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
 @media (max-width:700px){.ask dl{grid-template-columns:1fr}}
 </style>
 <section class="wrap band ask" id="questions">
-  <h2>Is this for me?</h2>
-  <dl>
+  <h2 data-reveal>Is this for me?</h2>
+  <dl data-stagger>
     <div><dt>I’m not good with computers.</dt><dd>If you can copy and paste, you can do this.</dd></div>
     <div><dt>Do I have to pay for an AI?</dt><dd>No, a free one is enough. LessonRender is free too.</dd></div>
     <div><dt>Do my students need an account?</dt><dd>No, they just open the page.</dd></div>
@@ -305,13 +315,13 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.4rem
 footer a{color:var(--ink)}
 </style>
 <section class="end band">
-  <div class="wrap">
+  <div class="wrap" data-stagger>
     <h2>What did you watch this week that your students should hear?</h2>
     <a class="btn" href="online/wizard.html">Make a lesson from it</a>
   </div>
 </section>
 
-<section class="wrap more" id="more">
+<section class="wrap more" id="more" data-reveal>
   <h2>For the curious</h2>
   <ul>
     <li><a href="assets/starter-kit.zip" download>Download it for your computer (.zip)</a></li>
@@ -333,6 +343,25 @@ footer a{color:var(--ink)}
 <script>
 (function(){
   var root=document.documentElement, $=function(id){return document.getElementById(id)};
+
+  /* fade in on scroll */
+  document.querySelectorAll('[data-stagger]').forEach(function(g){
+    Array.prototype.forEach.call(g.children,function(c,i){
+      if(!c.hasAttribute('data-reveal'))c.setAttribute('data-reveal','');
+      c.style.setProperty('--d',(i*120)+'ms');
+    });
+  });
+  function show(el){
+    el.classList.add('in');                    /* afterwards the element gets its own hover effects back */
+    setTimeout(function(){el.removeAttribute('data-reveal');el.classList.remove('in')},(parseFloat(el.style.getPropertyValue('--d'))||0)+1000);
+  }
+  var hidden=document.querySelectorAll('[data-reveal]');
+  if('IntersectionObserver' in window&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
+    var io=new IntersectionObserver(function(list){
+      list.forEach(function(en){if(en.isIntersecting){io.unobserve(en.target);show(en.target)}});
+    },{threshold:.08,rootMargin:'0px 0px -6% 0px'});
+    hidden.forEach(function(el){io.observe(el)});
+  }else hidden.forEach(show);
 
   /* light and dark */
   var tb=$('theme');
