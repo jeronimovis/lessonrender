@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LessonRender – interactive English lessons from any video or text</title>
+<meta name="description" content="LessonRender turns a YouTube video, a text or a recording into an interactive English lesson: clips, self-checking exercises and an answer key. A wizard and any AI write it, a visual editor lets you change it. Free, and it runs in any web browser.">
+<link rel="icon" type="image/svg+xml" href="assets/logo/dropcap-icon-classic-light.svg">
+<script>
+/* Theme: light unless the visitor chose dark. Also flags that JS is on, so animations can start hidden. */
+(function(){var r=document.documentElement,t='light';try{t=localStorage.getItem('lr-site-theme')||'light'}catch(e){}
+r.setAttribute('data-theme',t==='dark'?'dark':'light');r.classList.add('js');})();
+/* A screenshot that is not in assets/ yet shows a labelled placeholder instead. */
+function ph(img){var d=document.createElement('div');d.className='ph';
+d.innerHTML='<b>'+img.getAttribute('src').replace(/^.*\//,'')+'</b><span>'+(img.getAttribute('alt')||'')+'</span>';
+img.replaceWith(d);}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<style>
+/* Editorial layout shared with jeronimov.org: serif headlines, Franklin labels, hairline rules. Auto theme by default. */
+:root{
+  --bg:#e9dfcb; --surface:#f4eee2; --tint:#dfd3bb;
+  --ink:#121212; --ink-2:#36322c; --muted:#625b50;
+  --rule:#c9bca2; --accent:#a11d1d; --on-accent:#ffffff; --mark:#f3d27a;
+  --ok:#1f6a3d; --ok-soft:#d5e2c4;
+  --box:#262523; --on-box:#eceae5;
+  --serif:'Newsreader',Georgia,'Times New Roman',serif;
+  --sans:'Libre Franklin','Franklin Gothic Medium','Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --wrap:1120px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#131313; --surface:#1a1a19; --tint:#1d1c1a;
+  --ink:#eceae5; --ink-2:#c9c6bf; --muted:#9a968e;
+  --rule:#302e2b; --accent:#f08b7d; --on-accent:#131313; --mark:#5b4a17;
+  --ok:#7fd3a0; --ok-soft:#17301f;
+  color-scheme:dark;
+}
+/* no-JS fallback: still follow the device */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme]){
+    --bg:#131313; --surface:#1a1a19; --tint:#1d1c1a;
+    --ink:#eceae5; --ink-2:#c9c6bf; --muted:#9a968e;
+    --rule:#302e2b; --accent:#f08b7d; --on-accent:#131313; --mark:#5b4a17;
+    --ok:#7fd3a0; --ok-soft:#17301f;
+    color-scheme:dark;
+  }
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.125rem/1.65 var(--serif);font-optical-sizing:auto;-webkit-font-smoothing:antialiased;transition:background-color .35s,color .35s;overflow-x:hidden}
+img{max-width:100%;display:block;height:auto}
+a{color:inherit;text-underline-offset:3px}
+p{margin:0}
+h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0;text-wrap:balance;letter-spacing:-.015em}
+code{font:.8em var(--mono);background:var(--surface);border:1px solid var(--rule);padding:.05em .35em;border-radius:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+::selection{background:var(--accent);color:var(--on-accent)}
+
+.wrap{max-width:var(--wrap);margin-inline:auto;padding-inline:max(16px,env(safe-area-inset-left,0px),3vw)}
+
+/* reading progress */
+.progress{position:fixed;inset:0 0 auto 0;height:3px;background:var(--accent);transform:scaleX(0);transform-origin:left;z-index:30;pointer-events:none}
+
+/* small type */
+.kicker{font:600 .74rem/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.small{font:400 .82rem/1.5 var(--sans);color:var(--muted);letter-spacing:.01em}
+
+/* header */
+.masthead{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--rule);transition:box-shadow .3s}
+.masthead.stuck{box-shadow:0 14px 30px -24px #000a}
+.masthead .wrap{display:flex;align-items:center;gap:1rem 1.5rem;padding-block:.7rem}
+.brand{display:flex;align-items:center;gap:.6rem;font:600 1.3rem/1 var(--serif);text-decoration:none;letter-spacing:-.01em;white-space:nowrap}
+.brand svg{width:30px;height:30px;transition:transform .5s var(--ease)}
+.brand:hover svg{transform:rotate(-8deg) scale(1.08)}
+.wm span{font:700 .56em var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-left:.35em}
+.nav{margin-left:auto;display:flex;align-items:center;gap:1.3rem}
+.nav a{position:relative;font:600 .72rem/1 var(--sans);letter-spacing:.13em;text-transform:uppercase;text-decoration:none;padding-block:.45rem;white-space:nowrap}
+.nav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .35s var(--ease)}
+.nav a:hover::after,.nav a.active::after{transform:scaleX(1);transform-origin:left}
+.nav a.active{color:var(--accent)}
+.toggle{display:inline-flex;align-items:center;gap:.45rem;font:600 .72rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:transparent;border:1px solid var(--rule);border-radius:999px;padding:.5rem .85rem;cursor:pointer;transition:border-color .2s}
+.toggle:hover{border-color:var(--ink)}
+.toggle svg{width:14px;height:14px;display:none}
+:root[data-mode="auto"] .toggle .auto,:root:not([data-mode]) .toggle .auto,
+:root[data-mode="light"] .toggle .sun,
+:root[data-mode="dark"] .toggle .moon{display:block;animation:icon-in .4s var(--ease)}
+@keyframes icon-in{from{transform:rotate(-90deg) scale(.4);opacity:0}}
+@media (max-width:1000px){.nav a{display:none}}
+
+/* dateline strip */
+.dateline{display:flex;justify-content:space-between;gap:.5rem 1.5rem;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding-block:.6rem;font:600 .68rem/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* buttons */
+.row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:.6em;font:600 .78rem/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;padding:1.05em 1.5em;border:1px solid var(--ink);color:var(--bg);background:linear-gradient(var(--accent),var(--accent)) no-repeat 0 100%/100% 0,var(--ink);transition:background-size .35s var(--ease),border-color .35s,color .35s,transform .2s}
+.btn:hover{background-size:100% 100%,auto;border-color:var(--accent);color:var(--on-accent)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:linear-gradient(var(--ink),var(--ink)) no-repeat 0 100%/100% 0,transparent;color:var(--ink)}
+.btn.ghost:hover{border-color:var(--ink);color:var(--bg)}
+.btn .arr{transition:transform .25s var(--ease)}
+.btn:hover .arr{transform:translateX(4px)}
+
+/* sections */
+section{padding-block:clamp(3.25rem,7vw,5.5rem)}
+section[id]{scroll-margin-top:4.5rem}
+.label{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding-top:.85rem;margin-bottom:clamp(1.75rem,4vw,2.75rem)}
+.label::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:var(--ink);transform-origin:left;transition:transform 1s var(--ease)}
+.label span{font:700 .74rem/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase}
+.label i{font:italic 400 .95rem/1.3 var(--serif);color:var(--muted);text-align:right}
+.label span,.label i{transition:opacity .7s .35s}
+.js .label:not(.in)::before{transform:scaleX(0)}
+.js .label:not(.in) span,.js .label:not(.in) i{opacity:0}
+h2{font-size:clamp(2rem,4.6vw,3.25rem);line-height:1.06}
+.lead{font:italic 400 clamp(1.2rem,2.2vw,1.45rem)/1.4 var(--serif);color:var(--ink-2);max-width:40rem;margin-top:1rem}
+.head{margin-bottom:clamp(1.5rem,3vw,2.25rem)}
+
+/* scroll reveals */
+.js [data-reveal]{opacity:0;transform:translateY(26px);transition:opacity .8s var(--ease) var(--d,0ms),transform .8s var(--ease) var(--d,0ms)}
+.js [data-reveal="left"]{transform:translateX(-30px)}
+.js [data-reveal="right"]{transform:translateX(30px)}
+.js [data-reveal="zoom"]{transform:scale(.94)}
+.js [data-reveal].in{opacity:1;transform:none}
+/* word-by-word headlines */
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.14em;margin-bottom:-.14em}
+.w>span{display:inline-block}
+.js [data-split] .w>span{transform:translateY(115%)}
+.js [data-split].in .w>span{transform:none;transition:transform .9s var(--ease) calc(var(--i)*70ms + var(--d,0ms))}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.25fr .9fr;gap:clamp(1.5rem,5vw,4rem);align-items:center;padding-top:clamp(2.5rem,6vw,4.5rem)}
+.hero>*{min-width:0}
+.hero .kicker{margin-bottom:1.1rem}
+.hero h1{font-size:clamp(2.6rem,6.4vw,5.1rem);line-height:.98;letter-spacing:-.025em}
+.dek{font:italic 400 clamp(1.3rem,2.6vw,1.65rem)/1.3 var(--serif);color:var(--ink-2);margin-top:1.1rem}
+.hero .rule{width:56px;height:2px;background:var(--accent);margin:1.9rem 0;transform-origin:left;transition:transform .9s var(--ease) .7s}
+.js .hero .rule:not(.in){transform:scaleX(0)}
+.lede{max-width:38rem;font-size:clamp(1.15rem,1.8vw,1.3rem);line-height:1.6;color:var(--ink-2)}
+.hl{color:var(--ink);font-weight:600;background:linear-gradient(var(--mark),var(--mark)) no-repeat 0 100%/100% 42%;transition:background-size 1.1s var(--ease) 1.1s}
+.js .hl:not(.in){background-size:0 42%}
+.hero .row{margin-top:2rem}
+.hero .small{margin-top:1.1rem}
+@media (max-width:860px){.hero{grid-template-columns:1fr}}
+
+/* hero mock lesson: plays itself on a loop */
+.mock-float{animation:float 7s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px) rotate(-.6deg)}}
+.mock{background:var(--surface);border:1px solid var(--rule);border-top:4px solid var(--ink);box-shadow:0 1px 2px #0002,0 28px 54px -26px #0008;padding:1.4rem 1.4rem 1.1rem;font-size:1rem;line-height:1.5;transform:rotate(.8deg);transition:transform .5s var(--ease)}
+.mock:hover{transform:rotate(0) scale(1.02)}
+.mock .mk{font:600 .68rem/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:.3rem}
+.mock .mt{font:500 1.6rem/1.1 var(--serif);letter-spacing:-.015em;margin-bottom:1rem}
+.mock .pl{display:flex;align-items:center;gap:.75rem;background:var(--tint);border-top:2px solid var(--ink);padding:.6rem .75rem;margin-bottom:.9rem;font:.78rem var(--sans);color:var(--muted)}
+.mock .pb{width:28px;height:28px;border-radius:50%;background:var(--ink);flex:none;position:relative;animation:pulse 9s infinite}
+.mock .pb::after{content:"";position:absolute;left:10px;top:8px;border-left:10px solid var(--surface);border-block:6px solid transparent}
+.mock .sc{flex:1;height:3px;background:var(--rule);position:relative}
+.mock .sc::before{content:"";position:absolute;inset:0 auto 0 0;width:38%;background:var(--accent);animation:scrub 9s var(--ease) infinite}
+.mock .it{display:flex;gap:.65rem;padding:.6rem 0;border-bottom:1px solid var(--rule)}
+.mock .n{flex:none;font:500 1.5rem/1 var(--serif);color:var(--accent);width:1.1rem}
+.mock .pills{display:flex;gap:.4rem;margin-top:.4rem;font:600 .72rem var(--sans);letter-spacing:.08em;text-transform:uppercase}
+.mock .pills span{border:1px solid var(--rule);padding:.25rem .7rem}
+.mock .pills .ok{background:var(--ok);border-color:var(--ok);color:var(--surface);animation:pick 9s infinite}
+.mock .gap{display:inline-block;min-width:4rem;border-bottom:2px solid var(--ok);background:var(--ok-soft);color:var(--ok);font-weight:600;text-align:center;padding:0 .4rem}
+.mock .gap b{display:inline-block;font-weight:600;animation:type 9s infinite}
+.mock .score{font:600 .78rem var(--sans);letter-spacing:.04em;color:var(--ok);margin-top:.8rem;animation:score 9s infinite}
+.mock-cap{font:400 .82rem/1.5 var(--sans);color:var(--muted);text-align:center;margin-top:1.3rem}
+@keyframes scrub{0%{width:0}26%,100%{width:38%}}
+@keyframes pulse{0%,3%{transform:scale(1)}6%{transform:scale(.82)}10%,100%{transform:scale(1)}}
+@keyframes pick{0%,32%{background:transparent;border-color:var(--rule);color:var(--ink)}36%{transform:scale(1.12)}40%,100%{background:var(--ok);border-color:var(--ok);color:var(--surface);transform:none}}
+@keyframes type{0%,48%{clip-path:inset(0 100% 0 0)}62%,100%{clip-path:inset(0 0 0 0)}}
+@keyframes score{0%,70%{opacity:0;transform:translateY(8px)}78%,96%{opacity:1;transform:none}100%{opacity:0}}
+
+/* ticker */
+.ticker{overflow:hidden;border-block:1px solid var(--rule);padding-block:.9rem;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.ticker .track{display:flex;width:max-content;animation:tick 42s linear infinite}
+.ticker:hover .track{animation-play-state:paused}
+.ticker ul{list-style:none;margin:0;padding:0;display:flex;flex:none}
+.ticker li{font:italic 400 1.15rem/1 var(--serif);color:var(--ink-2);white-space:nowrap;display:flex;align-items:center}
+.ticker li::after{content:"✦";font-style:normal;font-size:.7rem;color:var(--accent);margin-inline:1.6rem}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* intro video */
+.video{position:relative;margin:0;aspect-ratio:16/9;background:#131313;border:1px solid var(--rule);border-top:4px solid var(--ink);box-shadow:0 30px 60px -34px #000a;overflow:hidden}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-cap{text-align:center;margin-top:1rem}
+
+/* how it works */
+.pair{display:grid;grid-template-columns:minmax(0,.85fr) auto minmax(0,1fr);gap:1.5rem;align-items:center}
+.pair figure{margin:0;min-width:0}
+.pair img,.shotimg img{width:100%;border:1px solid var(--rule);box-shadow:0 1px 2px #0002,0 22px 44px -22px #0007;transition:transform .45s var(--ease),box-shadow .45s}
+.pair figure:hover img,.shotimg:hover img{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 1px 2px #0002,0 34px 54px -24px #0009}
+.pair figcaption{font:400 .82rem/1.5 var(--sans);color:var(--muted);margin-top:.8rem}
+.pair figcaption b{font:600 .85rem var(--mono);color:var(--ink)}
+.pair .arrow{font:400 3rem/1 var(--serif);color:var(--accent);animation:nudge 1.8s var(--ease) infinite}
+@keyframes nudge{50%{transform:translateX(8px)}}
+@media (max-width:720px){.pair{grid-template-columns:1fr}.pair .arrow{justify-self:center;animation-name:nudge-down}}
+@keyframes nudge-down{from,to{transform:rotate(90deg)}50%{transform:translateY(8px) rotate(90deg)}}
+.two{display:grid;grid-template-columns:1fr 1fr;margin-top:clamp(2rem,4vw,3rem);border-top:1px solid var(--rule)}
+.two div{padding:1.4rem clamp(1rem,2.5vw,2rem) 0;font:400 .95rem/1.55 var(--sans);color:var(--muted)}
+.two div:first-child{padding-left:0}
+.two div+div{border-left:1px solid var(--rule)}
+.two b{display:block;font:500 clamp(1.6rem,3vw,2.1rem)/1.1 var(--serif);letter-spacing:-.02em;color:var(--ink);margin-bottom:.4rem}
+.two .data b{color:var(--accent)}
+@media (max-width:620px){.two{grid-template-columns:1fr}.two div,.two div:first-child{padding:1.25rem 0 0}.two div+div{border-left:0;border-top:1px solid var(--rule);margin-top:1.25rem}}
+
+/* choices */
+.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(1rem,2vw,1.5rem)}
+.choice{position:relative;display:flex;flex-direction:column;gap:.7rem;text-decoration:none;padding:clamp(1.25rem,2.4vw,1.75rem);background:var(--surface);border:1px solid var(--rule);border-top:4px solid var(--ink);transition:border-color .3s,transform .35s var(--ease),box-shadow .35s}
+.choice:hover{border-color:var(--ink);border-top-color:var(--accent);transform:translateY(-6px);box-shadow:0 24px 44px -28px #0009}
+.choice .num{font:400 clamp(2.8rem,5vw,3.8rem)/1 var(--serif);color:var(--accent);letter-spacing:-.03em;transition:transform .4s var(--ease);transform-origin:left bottom}
+.choice:hover .num{transform:scale(1.12)}
+.choice b{font:500 1.4rem/1.15 var(--serif);letter-spacing:-.015em}
+.choice .d{font:400 .95rem/1.55 var(--sans);color:var(--ink-2)}
+.choice .go{margin-top:auto;padding-top:.8rem;font:600 .72rem/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);transition:letter-spacing .35s var(--ease)}
+.choice:hover .go{letter-spacing:.19em}
+.choice.pop{background:var(--accent);border-color:var(--accent);border-top-color:var(--ink);color:var(--on-accent)}
+.choice.pop:hover{border-color:var(--ink)}
+.choice.pop .num,.choice.pop .d,.choice.pop .go{color:var(--on-accent)}
+@media (max-width:980px){.choices{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.choices{grid-template-columns:1fr}}
+
+/* features */
+.feats{list-style:none;padding:0;margin:clamp(2.5rem,5vw,3.5rem) 0 0;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule)}
+.feats li{padding:1.4rem clamp(1rem,2vw,1.5rem) 0;font:400 .95rem/1.55 var(--sans);color:var(--muted)}
+.feats li:first-child{padding-left:0}
+.feats li+li{border-left:1px solid var(--rule)}
+.feats b{display:block;font:600 1.2rem/1.2 var(--serif);color:var(--ink);margin-bottom:.35rem}
+@media (max-width:860px){.feats{grid-template-columns:1fr 1fr;row-gap:1.25rem}.feats li:nth-child(odd){padding-left:0;border-left:0}}
+@media (max-width:520px){.feats{grid-template-columns:1fr}.feats li{padding-left:0;border-left:0!important}}
+
+/* audio */
+.listen{display:block;width:100%;max-width:520px;margin-bottom:.5rem}
+
+/* steps */
+.steps{list-style:none;margin:0;padding:0;counter-reset:step;border-top:1px solid var(--rule)}
+.step{counter-increment:step;position:relative;display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:0 1.5rem;padding:clamp(1.5rem,3vw,2.25rem) 0;border-bottom:1px solid var(--rule)}
+.step::before{content:counter(step);font:400 clamp(3rem,5.4vw,4.2rem)/.9 var(--serif);color:var(--accent);letter-spacing:-.03em;transition:transform .4s var(--ease);transform-origin:left top}
+.step:hover::before{transform:scale(1.12)}
+.step::after{content:"";position:absolute;inset:-1px auto auto 0;width:100%;height:3px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
+.step:hover::after{transform:scaleX(1)}
+.step>div{max-width:44rem;display:grid;gap:.85rem;align-content:start;min-width:0}
+.step h3{font-size:clamp(1.45rem,2.6vw,1.8rem);line-height:1.15}
+.step p,.step li{color:var(--ink-2);font-size:1.08rem}
+.step p b,.step li b{color:var(--ink);font-weight:600}
+.step p a,.tip a,.notes a{color:var(--accent)}
+.step ul{margin:0;padding-left:1.2em;display:grid;gap:.4rem}
+@media (max-width:600px){.step{grid-template-columns:1fr}.step::before{margin-bottom:.6rem}}
+.files{display:flex;flex-wrap:wrap;gap:.5rem}
+.file{display:inline-flex;align-items:center;gap:.5rem;font:600 .82rem/1.2 var(--mono);text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--rule);padding:.6rem .8rem;transition:border-color .25s,color .25s,transform .25s var(--ease)}
+.file:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+.file svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--ease)}
+.file:hover svg{transform:translateY(2px)}
+.tip{font:400 .95rem/1.55 var(--sans);color:var(--ink-2);background:var(--tint);border-left:3px solid var(--accent);padding:.7rem 1rem}
+.step .tip{font-size:.95rem}
+.tip b{color:var(--ink);font-weight:600}
+
+/* example blocks */
+.ex{font:.82rem/1.65 var(--mono);background:var(--surface);border:1px solid var(--rule);padding:.8rem 1rem;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink-2)}
+.ex .t{color:var(--accent);font-weight:600}
+.ex .hl2{background:linear-gradient(var(--mark),var(--mark)) no-repeat 0 100%/100% 100%;color:var(--ink);padding:0 2px}
+.aibox{border:1px solid var(--rule);border-top:2px solid var(--ink);max-width:520px}
+.aibox .bar{display:flex;align-items:center;gap:.4rem;background:var(--tint);font:600 .7rem var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:.45rem .6rem .45rem .9rem}
+.aibox .bar b{flex:1}
+.aibox .bar span{border:1px solid var(--accent);color:var(--accent);padding:.2rem .55rem}
+.aibox pre{margin:0;padding:.7rem .9rem;font:.8rem/1.55 var(--mono);background:var(--surface);color:var(--ink-2);white-space:pre-wrap}
+.shotimg{margin:0;max-width:420px}
+.shotimg.small{max-width:300px}
+
+/* where it opens */
+.tablewrap{overflow-x:auto}
+.matrix{width:100%;min-width:560px;border-collapse:collapse;font:.95rem var(--sans)}
+.matrix th,.matrix td{padding:.95rem .7rem;border-bottom:1px solid var(--rule);text-align:center}
+.matrix th{font:700 .7rem/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--ink)}
+.matrix th:first-child,.matrix td:first-child{text-align:left;padding-left:0}
+.matrix td:first-child{font:400 1.15rem var(--serif);color:var(--ink)}
+.matrix tbody tr{transition:background-color .25s}
+.matrix tbody tr:hover{background:var(--surface)}
+.matrix .y,.matrix .n{font-weight:700;font-size:1.15rem}
+.matrix .y{color:var(--ok)}
+.matrix .n{color:var(--muted);opacity:.6}
+.matrix .y span,.matrix .n span{display:inline-block}
+.js .tablewrap[data-reveal] td span{opacity:0;transform:scale(.2) rotate(-40deg)}
+.js .tablewrap.in td span,.js .tablewrap:not([data-reveal]) td span{opacity:1;transform:none;transition:opacity .4s,transform .5s var(--ease);transition-delay:calc(.4s + var(--s)*70ms)}
+.notes{max-width:44rem;margin-top:1.75rem;display:grid;gap:1rem}
+.notes>p:not(.tip){color:var(--ink-2);font-size:1.08rem}
+
+/* going further */
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(1rem,2.5vw,1.75rem)}
+.card{display:grid;gap:.7rem;align-content:start;padding:clamp(1.25rem,2.6vw,1.75rem);background:var(--surface);border:1px solid var(--rule);border-top:4px solid var(--ink);transition:transform .35s var(--ease),box-shadow .35s,border-color .35s}
+.card:hover{transform:translateY(-6px);border-top-color:var(--accent);box-shadow:0 24px 44px -28px #0009}
+.card h3{font-size:1.5rem;line-height:1.15}
+.card p{font:400 .95rem/1.55 var(--sans);color:var(--ink-2)}
+.card .ex{background:var(--bg)}
+.change .row{margin-top:clamp(1.75rem,4vw,2.5rem)}
+@media (max-width:760px){.cards{grid-template-columns:1fr}}
+
+/* more */
+.example{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:clamp(2rem,6vw,4.5rem);align-items:center}
+.example .shotimg{max-width:none}
+.example .copy{display:grid;gap:1.1rem;min-width:0}
+.example h2{font-size:clamp(2rem,4.6vw,3.2rem)}
+.example p.body{color:var(--ink-2);max-width:36rem;font-size:1.2rem}
+.example p.punch{font:italic 400 1.3rem/1.4 var(--serif);border-left:3px solid var(--accent);padding-left:1.1rem}
+@media (max-width:720px){.example{grid-template-columns:1fr}.example .shotimg{max-width:260px;margin-inline:auto}}
+.sub{font:700 .74rem/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase;border-top:1px solid var(--rule);padding-top:.75rem;margin:clamp(3.5rem,7vw,5rem) 0 2rem}
+.links{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(1rem,2vw,1.5rem);list-style:none;margin:0;padding:0}
+.links a{display:flex;flex-direction:column;gap:.4rem;height:100%;text-decoration:none;background:var(--surface);border:1px solid var(--rule);border-top:4px solid var(--ink);padding:1.2rem 1.3rem;transition:transform .35s var(--ease),box-shadow .35s,border-color .35s}
+.links a:hover{transform:translateY(-5px);border-top-color:var(--accent);box-shadow:0 22px 40px -28px #0009}
+.links b{font:600 1.3rem/1.2 var(--serif)}
+.links b span{display:inline;background:linear-gradient(var(--accent),var(--accent)) no-repeat 0 100%/0 1px;transition:background-size .35s var(--ease)}
+.links a:hover b span{background-size:100% 1px}
+.links a>span{font:400 .92rem/1.5 var(--sans);color:var(--muted)}
+@media (max-width:860px){.links{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.links{grid-template-columns:1fr}}
+
+/* call to action */
+.contact{position:relative;overflow:hidden;background:var(--box);color:var(--on-box);border-top:4px solid var(--accent);text-align:center;display:grid;justify-items:center;gap:1.1rem;padding:clamp(3rem,7vw,5rem) 1.25rem;margin-block:clamp(1rem,3vw,2rem) clamp(3rem,6vw,4.5rem)}
+.contact::before{content:"";position:absolute;inset:-40% -10% auto;height:120%;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 34%,transparent),transparent);opacity:.5;animation:glow 9s ease-in-out infinite alternate;pointer-events:none}
+@keyframes glow{from{transform:translateX(-18%)}to{transform:translateX(18%)}}
+.contact>*{position:relative}
+.contact h2{font-size:clamp(2.2rem,5.5vw,3.6rem);max-width:18ch}
+.contact .kicker{color:var(--on-box);opacity:.7}
+.contact .stake{font:italic 400 1.25rem/1.45 var(--serif);opacity:.85;max-width:34rem}
+.contact .row{justify-content:center;margin-top:.6rem}
+.contact .btn{background:linear-gradient(var(--accent),var(--accent)) no-repeat 0 100%/100% 0,var(--on-box);border-color:var(--on-box);color:var(--box)}
+.contact .btn:hover{background-size:100% 100%,auto;border-color:var(--accent);color:var(--on-accent)}
+.contact .btn.ghost{background:linear-gradient(var(--on-box),var(--on-box)) no-repeat 0 100%/100% 0,transparent;color:var(--on-box)}
+.contact .btn.ghost:hover{border-color:var(--on-box);color:var(--box)}
+.contact .btn .arr{animation:nudge 1.8s var(--ease) infinite}
+
+footer{border-top:1px solid var(--rule)}
+footer .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1.5rem;padding-block:1.5rem 2.5rem;font:400 .82rem/1.5 var(--sans);color:var(--muted)}
+footer a{color:var(--ink)}
+footer svg{width:20px;height:20px;vertical-align:-5px;margin-right:.5rem}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  .js [data-reveal],.js [data-split] .w>span,.js .tablewrap td span{opacity:1!important;transform:none!important}
+  .js .label::before,.js .hero .rule{transform:none!important}
+  .js .label span,.js .label i{opacity:1!important}
+  .js .hl{background-size:100% 42%!important}
+  .ticker .track{flex-wrap:wrap;width:auto;row-gap:.6rem}
+  .ticker ul[aria-hidden]{display:none}
+  .ticker ul{flex-wrap:wrap;row-gap:.6rem}
+  .progress{display:none}
+}
+
+/* ===== added for the new site ===== */
+.toggle{min-width:5.2rem;justify-content:center}
+.ph{display:grid;gap:.35rem;place-content:center;text-align:center;min-height:220px;padding:1.5rem;border:2px dashed var(--rule);background:var(--surface);font:400 .9rem/1.5 var(--sans);color:var(--muted)}
+.ph b{font:600 .85rem var(--mono);color:var(--accent)}
+
+/* who it's for */
+.who{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(1rem,2vw,1.5rem)}
+.who .card h3{font-size:1.45rem}
+@media (max-width:860px){.who{grid-template-columns:1fr}}
+
+/* sources: what a lesson can be made from */
+.sources{display:grid;grid-template-columns:repeat(3,1fr) auto minmax(0,1.1fr);gap:clamp(.8rem,1.8vw,1.25rem);align-items:stretch}
+.src{display:grid;gap:.5rem;align-content:start;padding:1.2rem 1.3rem;background:var(--surface);border:1px solid var(--rule);border-top:4px solid var(--ink)}
+.src svg{width:30px;height:30px;fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.src b{font:500 1.3rem/1.15 var(--serif)}
+.src span{font:400 .92rem/1.5 var(--sans);color:var(--muted)}
+.sources .arrow{align-self:center;font:400 3rem/1 var(--serif);color:var(--accent);animation:nudge 1.8s var(--ease) infinite}
+.src.out{background:var(--accent);border-color:var(--accent);border-top-color:var(--ink);color:var(--on-accent)}
+.src.out span{color:var(--on-accent);opacity:.9}
+.src.out svg{stroke:var(--on-accent)}
+@media (max-width:980px){.sources{grid-template-columns:1fr 1fr 1fr}.sources .arrow{grid-column:1/-1;justify-self:center;animation-name:nudge-down}.src.out{grid-column:1/-1}}
+@media (max-width:620px){.sources{grid-template-columns:1fr}}
+
+/* three pages */
+a.card{text-decoration:none;color:inherit}
+.three .card .go{margin-top:.3rem;font:600 .72rem/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);transition:letter-spacing .35s var(--ease)}
+.three .card:hover .go{letter-spacing:.19em}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(1rem,2vw,1.5rem);margin-top:clamp(2.5rem,5vw,3.5rem)}
+.three .card .num{font:400 3rem/1 var(--serif);color:var(--accent)}
+.three .card h3 code{font-size:.55em;vertical-align:.25em;margin-left:.3em}
+@media (max-width:820px){.three{grid-template-columns:1fr}}
+
+/* the editor */
+.editor-shot{margin:0}
+.editor-shot img{width:100%;border:1px solid var(--rule);border-top:4px solid var(--ink);box-shadow:0 1px 2px #0002,0 30px 60px -34px #000a}
+.editor-shot figcaption{font:400 .82rem/1.5 var(--sans);color:var(--muted);text-align:center;margin-top:1rem}
+.feats.eight{grid-template-columns:repeat(4,1fr)}
+.feats.eight li{padding-bottom:1.4rem;border-bottom:1px solid var(--rule)}
+.feats.eight li:nth-child(4n+1){padding-left:0;border-left:0}
+@media (max-width:860px){.feats.eight li:nth-child(odd){padding-left:0;border-left:0}.feats.eight li:nth-child(even){border-left:1px solid var(--rule);padding-left:clamp(1rem,2vw,1.5rem)}}
+@media (max-width:520px){.feats.eight li:nth-child(even){border-left:0;padding-left:0}}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1rem,2.5vw,1.75rem);margin-top:clamp(2rem,4vw,3rem)}
+.duo figure{margin:0}
+.duo img{width:100%;border:1px solid var(--rule);box-shadow:0 1px 2px #0002,0 22px 44px -22px #0007}
+.duo figcaption{font:400 .82rem/1.5 var(--sans);color:var(--muted);margin-top:.8rem}
+@media (max-width:720px){.duo{grid-template-columns:1fr}}
+
+/* get it */
+.kits{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(1rem,2vw,1.5rem)}
+.kit{display:grid;gap:.75rem;align-content:start;padding:clamp(1.25rem,2.4vw,1.75rem);background:var(--surface);border:1px solid var(--rule);border-top:4px solid var(--ink);transition:transform .35s var(--ease),box-shadow .35s,border-color .35s}
+.kit:hover{transform:translateY(-6px);border-top-color:var(--accent);box-shadow:0 24px 44px -28px #0009}
+.kit h3{font-size:1.5rem;line-height:1.15}
+.kit p{font:400 .95rem/1.55 var(--sans);color:var(--ink-2)}
+.kit ul{list-style:none;margin:0;padding:0;font:600 .82rem/1.9 var(--mono);color:var(--ink-2)}
+.kit li::before{content:"·";color:var(--accent);margin-right:.55rem}
+.kit li.plus{color:var(--accent)}
+.kit .btn{justify-self:start;margin-top:auto}
+@media (max-width:900px){.kits{grid-template-columns:1fr}}
+
+/* red box: a link to a finished lesson */
+a.src{text-decoration:none;transition:transform .35s var(--ease),box-shadow .35s}
+a.src:hover{transform:translateY(-6px);box-shadow:0 24px 44px -28px #0009}
+.src .go{margin-top:auto;padding-top:.6rem;font:600 .72rem/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;transition:letter-spacing .35s var(--ease)}
+.src.out .go{color:var(--on-accent);opacity:1}
+a.src:hover .go{letter-spacing:.19em}
+
+/* photo or capture beside a section */
+.with-side{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:clamp(1.5rem,3.5vw,3rem);align-items:start}
+.with-side.left{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)}
+.with-side .who{grid-template-columns:1fr 1fr}
+.side{margin:0}
+.side img{width:100%;border:1px solid var(--rule);box-shadow:0 1px 2px #0002,0 26px 50px -28px #0009}
+.side figcaption{font:400 .82rem/1.5 var(--sans);color:var(--muted);margin-top:.8rem}
+.side figcaption a{color:var(--accent)}
+.feats.two{margin:0;grid-template-columns:1fr 1fr}
+.feats.two li{padding:1.3rem 0 1.3rem;border-bottom:1px solid var(--rule)}
+.feats.two li:nth-child(odd){padding-right:1.25rem;border-left:0}
+.feats.two li:nth-child(even){padding-left:1.25rem;border-left:1px solid var(--rule)}
+@media (max-width:900px){.with-side,.with-side.left{grid-template-columns:1fr}.side{max-width:460px}}
+@media (max-width:560px){.with-side .who,.feats.two{grid-template-columns:1fr}.feats.two li:nth-child(even){padding-left:0;border-left:0}}
+
+/* images: same proportions in each row, rounded corners (the hero animation keeps its own) */
+.pair img,.shotimg img,.editor-shot img,.duo img,.side img,.ph{border-radius:12px}
+.pair img{aspect-ratio:880/779;object-fit:cover}
+.pair{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start}
+.pair .arrow{align-self:center}
+.duo img{aspect-ratio:3/2;object-fit:cover}
+.editor-shot img{border-top-width:1px}
+
+@media print{
+  .masthead,.progress,.ticker,.toggle,.video{display:none}
+  .js [data-reveal],.js [data-split] .w>span{opacity:1!important;transform:none!important}
+  .js .label span,.js .label i{opacity:1!important}
+  .js .label::before{transform:none!important}
+  body{font-size:11pt}
+}
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="masthead" id="masthead">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="LessonRender, back to the top">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="14" fill="var(--tint)"/><rect x="18" y="18" width="53" height="53" rx="4" fill="var(--ink)"/><path d="M55.6 60.4H55.2L52 58.9H37.9V57H54.7L51.3 57.9L57.4 49L58.2 49.2ZM42.6 30.3V58.9H30.8V58.1L34.1 57.2V30.3L30.8 29.4V28.6H45.9V29.4Z" fill="var(--tint)"/><path d="M82.2 21.2H102M82.2 36.8H102M82.2 52.2H102M82.2 67.8H102M21.2 83.2H102M21.2 98.8H46" stroke="var(--ink)" stroke-width="6.5" stroke-linecap="round"/><rect x="53" y="95.55" width="6.5" height="6.5" rx="1" fill="var(--accent)"/><rect x="63" y="95.55" width="6.5" height="6.5" rx="1" fill="var(--accent)" opacity="0.6"/><rect x="73" y="95.55" width="6.5" height="6.5" rx="1" fill="var(--accent)" opacity="0.3"/></svg>
+      <span class="wm">Lesson<span>Render</span></span></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#who">Who it’s for</a>
+      <a href="#what">What it does</a>
+      <a href="#sources">From anything</a>
+      <a href="#editor">The editor</a>
+      <a href="#start">Get it</a>
+      <button class="toggle" id="theme" type="button">Dark</button>
+    </nav>
+  </div>
+</header>
+
+<main id="top" class="wrap">
+
+  <div class="dateline" data-reveal>
+    <span id="today">Online edition</span>
+    <span>For English teachers · Free · Open source</span>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div>
+      <p class="kicker" data-reveal>LessonRender · For English teachers</p>
+      <h1 data-split>Turn anything into an interactive lesson.</h1>
+      <p class="dek" data-reveal style="--d:.55s">A YouTube video, your own text, a recording. A free AI writes the exercises.</p>
+      <div class="rule" aria-hidden="true"></div>
+      <p class="lede" data-reveal style="--d:.75s">A wizard prepares everything the AI needs, LessonRender turns the answer into <span class="hl">a page your students can use</span> in class or at home, and a visual editor lets you change any of it with a click.</p>
+      <div class="row" data-reveal style="--d:.95s">
+        <a class="btn" href="online/wizard.html">Make a lesson <span class="arr" aria-hidden="true">→</span></a>
+        <a class="btn ghost" href="lessons/house-tour/">See a finished lesson</a>
+      </div>
+      <p class="small" data-reveal style="--d:1.05s">Free, and it runs in any web browser.</p>
+    </div>
+    <div aria-hidden="true" data-reveal="zoom" style="--d:.3s">
+      <div class="mock-float">
+        <div class="mock">
+          <p class="mk">Lesson · B1</p>
+          <p class="mt">Make This Lesson Your Own</p>
+          <div class="pl"><span class="pb"></span><span class="sc"></span><span>0:10 – 0:45</span></div>
+          <div class="it"><span class="n">1</span><div>You can use your own audio and video files.<div class="pills"><span class="ok">True</span><span>False</span></div></div></div>
+          <div class="it"><span class="n">2</span><div>Go to the <span class="gap"><b>folder</b></span> and paste your own audio there.</div></div>
+          <p class="score">2 / 2 correct – well done!</p>
+        </div>
+      </div>
+      <p class="mock-cap">Clips play only the part you choose. Answers check themselves.</p>
+    </div>
+  </section>
+
+  <!-- TICKER -->
+  <div class="ticker" aria-label="Highlights">
+    <div class="track">
+      <ul>
+        <li>Clips play only the part you choose</li>
+        <li>Answers that check themselves</li>
+        <li>Every level from A1 to C2</li>
+        <li>Edit any exercise with a click</li>
+        <li>Mistakes in the file fix themselves</li>
+        <li>Six looks, light and dark</li>
+        <li>Any AI can write a lesson, even a free one</li>
+        <li>Free and open source</li>
+      </ul>
+      <ul aria-hidden="true">
+        <li>Clips play only the part you choose</li>
+        <li>Answers that check themselves</li>
+        <li>Every level from A1 to C2</li>
+        <li>Edit any exercise with a click</li>
+        <li>Mistakes in the file fix themselves</li>
+        <li>Six looks, light and dark</li>
+        <li>Any AI can write a lesson, even a free one</li>
+        <li>Free and open source</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- VIDEO -->
+  <section id="watch">
+    <div class="label"><span>Watch</span><i>LessonRender in about a minute</i></div>
+    <figure class="video" data-reveal="zoom">
+      <iframe src="https://www.youtube-nocookie.com/embed/hn85O1pCdxU?rel=0" title="LessonRender: turn any text or video into an interactive English lesson"
+        loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </figure>
+  </section>
+
+  <!-- WHO IT'S FOR -->
+  <section id="who">
+    <div class="label"><span>Who it’s for</span><i>English teachers, at every level</i></div>
+    <div class="head">
+      <h2 data-split>Made by an English teacher, for English teachers.</h2>
+      <p class="lead" data-reveal style="--d:.4s">For anyone who wants to teach with the English people speak on YouTube, in podcasts and in the news, and who has better things to do than build worksheets.</p>
+    </div>
+    <div class="with-side">
+    <div class="who" data-stagger>
+      <div class="card"><h3>Teachers who love authentic material</h3><p>An interview, a house tour, a podcast, a news story. Your class works with the English people use, cut into the clips you need.</p></div>
+      <div class="card"><h3>Every level, A1 to C2</h3><p>Clips, words, grammar and tasks fit your learners: slow, clear stretches for beginners, irony and implied meaning for a proficiency group.</p></div>
+      <div class="card"><h3>Groups with a field</h3><p>Architects, nurses, university students, teenagers who play video games. Say who your learners are, and the vocabulary and discussion follow.</p></div>
+      <div class="card"><h3>Teachers who don’t code</h3><p>Choices in a form, a prompt to copy, a lesson to paste. Changes take a click in the editor, and a free AI is enough.</p></div>
+      <div class="card"><h3>In class, online or at home</h3><p>Project it in the classroom, share your screen on Zoom, or send the link for homework. It works on phones too.</p></div>
+      <div class="card"><h3>Teachers on a budget</h3><p>Free and open source. It runs on free hosting, or straight from a folder on your computer.</p></div>
+    </div>
+    <figure class="side" data-reveal="right"><img src="assets/wizard.png" width="876" height="1435" loading="lazy" onerror="ph(this)" alt="The Lesson Wizard: a YouTube video source, the learners, level, class length, number of clips and style, a box for the transcript, and a button to copy the final prompt"><figcaption>The wizard: say who your learners are, and the lesson follows.</figcaption></figure>
+    </div>
+
+    <div class="example" style="margin-top:clamp(3.5rem,7vw,5rem)">
+      <figure class="shotimg" data-reveal="left"><img src="assets/rust-lesson.png" width="876" height="1173" loading="lazy" alt="The warm-up of a LessonRender lesson in the concrete style: a picture from the game Rust, two questions for pairs and a useful-language box"></figure>
+      <div class="copy" data-stagger>
+        <p class="kicker">From any text · A1</p>
+        <h2>Grammar through a video game</h2>
+        <p class="body">An A1 student switched off whenever grammar came up. He plays Rust, so I asked an AI for a 300-word text about the game in the present simple and present continuous, and made the lesson from it.</p>
+        <p class="punch">He laughed through half the class. In a grammar class.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHAT STUDENTS GET -->
+  <section id="what">
+    <div class="label"><span>What it does</span><i>For your students</i></div>
+    <div class="head">
+      <h2 data-split>A lesson your students can work through on their own.</h2>
+      <p class="lead" data-reveal style="--d:.4s">Every exercise checks itself, every clip plays only its part, and the answers wait at the end.</p>
+    </div>
+    <div class="with-side left">
+    <figure class="side" data-reveal="left"><img src="assets/lesson-gap-fill.png" width="872" height="1206" loading="lazy" alt="An exercise from the house tour lesson: Clip B plays inside the page, and below it a text with nine gaps to fill in, with Check answers, Show answers and Clear buttons"><figcaption>From the <a href="lessons/house-tour/">house tour lesson</a>: a clip and a gap fill.</figcaption></figure>
+    <ul class="feats two" data-stagger>
+      <li><b>Just the part you need</b>Clips from YouTube, MP3 or MP4 start and stop where you choose, with the transcript folded underneath.</li>
+      <li><b>Answers that check themselves</b>Check, Show and Clear on every exercise, with a score.</li>
+      <li><b>Fifteen kinds of activity</b>Gaps, true or false, multiple choice, matching, ordering, word formation, key word transformations and more.</li>
+      <li><b>Help when students need it</b>A word bank to open, and an answer key at the end.</li>
+      <li><b>More than exercises</b>Reading texts, timers, useful-language boxes, role cards and timelines. Pictures take the shape that suits them, and students can tap one to see it whole.</li>
+      <li><b>Six looks</b>Classic, modern, editorial, blueprint, concrete and notebook, each in light and dark.</li>
+      <li><b>Phones, projectors, paper</b>The page fits any screen and prints cleanly.</li>
+      <li><b>Notes for you</b>Teacher’s notes, folded away at the bottom of the page.</li>
+    </ul>
+    </div>
+  </section>
+
+  <!-- FROM ANYTHING -->
+  <section id="sources">
+    <div class="label"><span>From anything</span><i>Video, text or recording</i></div>
+    <div class="head">
+      <h2 data-split>Start from whatever you have.</h2>
+      <p class="lead" data-reveal style="--d:.4s">The wizard turns any of these into a prompt for any AI, free ones included. The AI writes the lesson, and you check it and teach.</p>
+    </div>
+    <div class="sources" data-stagger>
+      <div class="src"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg><b>A YouTube video</b><span>The wizard finds the transcript with its times, so the lesson plays exact clips.</span></div>
+      <div class="src"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></svg><b>Your own text</b><span>An article, notes, a story, links, photos. The lesson grows from your materials.</span></div>
+      <div class="src"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><b>Your own recording</b><span>An MP3 or MP4 of a podcast, an interview or yourself. It stays on your computer.</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <a class="src out" href="https://jeronimovis.github.io/lessonrender/lessons/house-tour/" aria-label="An interactive lesson: see a finished one"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 9l2 2 4-4M8 15h8"/></svg><b>An interactive lesson</b><span>Clips, vocabulary, grammar, listening tasks and discussion, written for your learners’ level, with teacher’s notes.</span><span class="go">See a finished lesson →</span></a>
+    </div>
+    <div class="row" data-reveal style="margin-top:clamp(2rem,4vw,2.75rem)">
+      <a class="btn" href="online/wizard.html">Open the wizard <span class="arr" aria-hidden="true">→</span></a>
+      <span class="small">The wizard explains each step as you go.</span>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how">
+    <div class="label"><span>How it works</span><i>Plain text in, lesson out</i></div>
+    <div class="head">
+      <h2 data-split>Three pages and a plain text file.</h2>
+      <p class="lead" data-reveal style="--d:.4s">The lesson is a text file, <code>data.md</code>. The AI writes it, LessonRender shows it, and the editor changes it.</p>
+    </div>
+    <div class="pair">
+      <figure data-reveal="left"><img src="assets/before-data-md.png" width="880" height="779" loading="lazy" alt="A lesson file in plain text: true or false sentences marked with [tf], [t] and [f]"><figcaption><b>data.md</b> · what the AI writes</figcaption></figure>
+      <div class="arrow" aria-hidden="true">→</div>
+      <figure data-reveal="right"><img src="assets/after-lesson.png" width="880" height="779" loading="lazy" alt="The same lesson in LessonRender: a YouTube clip and true or false questions"><figcaption><b>index.html</b> · what your students see</figcaption></figure>
+    </div>
+    <div class="three" data-stagger>
+      <a class="card" href="online/wizard.html"><span class="num">1</span><h3>Create <code>wizard.html</code></h3><p>Collects your choices and the transcript, and builds the prompt for any AI.</p><span class="go">Open it →</span></a>
+      <a class="card" href="online/"><span class="num">2</span><h3>Show <code>index.html</code></h3><p>Turns the lesson file into the page your students use. Small, fast, and it works offline.</p><span class="go">Open it →</span></a>
+      <a class="card" href="online/editor.html"><span class="num">3</span><h3>Edit <code>editor.html</code></h3><p>Changes the lesson with a click and saves it back to <code>data.md</code>.</p><span class="go">Open it →</span></a>
+    </div>
+  </section>
+
+  <!-- THE EDITOR -->
+  <section id="editor">
+    <div class="label"><span>The editor</span><i>Change anything with a click</i></div>
+    <div class="head">
+      <h2 data-split>Edit what you see.</h2>
+      <p class="lead" data-reveal style="--d:.4s">The lesson as cards on one side, the lesson page on the other. Every change shows at once, and the editor fixes the AI’s slips in the format for you.</p>
+    </div>
+    <figure class="editor-shot" data-reveal="zoom"><img src="assets/editor.png" width="1898" height="961" loading="lazy" onerror="ph(this)" alt="The editor: the lesson as cards on the left, the lesson page as a live preview on the right"><figcaption>Press Edit in any lesson, or Ctrl+E, to open it in the editor.</figcaption></figure>
+    <ul class="feats eight" data-stagger>
+      <li><b>Cards</b>Every part, exercise and element is a card you can move, edit, add after or delete.</li>
+      <li><b>Forms</b>Trim a clip second by second, flip a true or false, pick the correct option, choose a picture’s shape.</li>
+      <li><b>About thirty elements</b>Add video, gap fills, matching, role cards, timers, teacher’s notes and more.</li>
+      <li><b>Mistakes fix themselves</b>Unclosed tags, curly quotes, stray lines: one click on Fix all.</li>
+      <li><b>Flags for you</b>A question with no correct answer, a clip that ends before it starts: marked on its card.</li>
+      <li><b>Saves to the file</b>Straight back to <code>data.md</code> in Chrome and Edge, as a download elsewhere.</li>
+      <li><b>Faithful</b>The file stays exactly as it was except for what you change.</li>
+      <li><b>Undo</b>Undo and redo, and a warning before you leave with unsaved changes.</li>
+    </ul>
+    <div class="duo">
+      <figure data-reveal="left"><img src="assets/editor-form.png" width="900" height="600" loading="lazy" onerror="ph(this)" alt="A video clip card open as a form: source, start and end times with minus and plus buttons, label and transcript"><figcaption>A clip, ready to trim second by second.</figcaption></figure>
+      <figure data-reveal="right"><img src="assets/editor-problems.png" width="900" height="600" loading="lazy" onerror="ph(this)" alt="The problems list: mistakes with their line numbers, a Fix button on each, and Fix all at the top"><figcaption>Problems in the file, each with its own Fix button.</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- GET IT -->
+  <section id="start">
+    <div class="label"><span>Get it</span><i>Online or in a folder</i></div>
+    <div class="head">
+      <h2 data-split>Use it online, or keep it on your computer.</h2>
+      <p class="lead" data-reveal style="--d:.4s">The same three pages, wherever you like to work.</p>
+    </div>
+    <div class="kits" data-stagger>
+      <div class="kit">
+        <p class="kicker">Online</p>
+        <h3>Start right now.</h3>
+        <p>The wizard, LessonRender and the editor, ready in your browser. Best for YouTube lessons.</p>
+        <a class="btn" href="online/wizard.html">Open the wizard <span class="arr" aria-hidden="true">→</span></a>
+      </div>
+      <div class="kit">
+        <p class="kicker">Flash kit</p>
+        <h3>Everything to make a lesson.</h3>
+        <ul><li>index.html</li><li>wizard.html</li><li>editor.html</li><li>SKILL.md</li></ul>
+        <a class="btn" href="assets/starter-kit-flash.zip" download>Download (.zip)</a>
+      </div>
+      <div class="kit">
+        <p class="kicker">Starter kit</p>
+        <h3>The same, with an example.</h3>
+        <ul><li>index.html, wizard.html</li><li>editor.html, SKILL.md</li><li class="plus">an example lesson</li><li class="plus">its audio and video</li></ul>
+        <a class="btn" href="assets/starter-kit.zip" download>Download (.zip)</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- MORE -->
+  <section id="more">
+    <div class="label"><span>More</span><i>Examples, files and details</i></div>
+    <ul class="links" data-stagger>
+      <li><a href="lessons/house-tour/"><b><span>House tour</span></b><span>A complete C1 lesson for architects, made from a YouTube video.</span></a></li>
+      <li><a href="lessons/feature-guide/"><b><span>Feature guide</span></b><span>A lesson about Venice that shows every exercise type, with how it’s written.</span></a></li>
+      <li><a href="assets/LessonRender-reference.html"><b><span>Reference</span></b><span>Every tag and option, with examples to copy.</span></a></li>
+      <li><a href="online/editor.html"><b><span>The editor</span></b><span>Open or paste any lesson and change it.</span></a></li>
+      <li><a href="https://github.com/jeronimovis/lessonrender/tree/main/ai" target="_blank" rel="noopener"><b><span>Files for AI</span></b><span>SKILL.md and the full notation.</span></a></li>
+      <li><a href="https://github.com/jeronimovis/lessonrender" target="_blank" rel="noopener"><b><span>Source code</span></b><span>LessonRender on GitHub. Free and open (MIT licence).</span></a></li>
+    </ul>
+  </section>
+
+  <!-- CALL TO ACTION -->
+  <section class="contact" data-reveal="zoom">
+    <p class="kicker">Your next step</p>
+    <h2 data-split>Make your first lesson today.</h2>
+    <p class="stake">Nothing to install and nothing to sign up for. Free, and it runs in any web browser.</p>
+    <div class="row">
+      <a class="btn" href="online/wizard.html">Open the wizard <span class="arr" aria-hidden="true">→</span></a>
+      <a class="btn ghost" href="assets/starter-kit.zip" download>Download the starter kit</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="14" fill="var(--tint)"/><rect x="18" y="18" width="53" height="53" rx="4" fill="var(--ink)"/><path d="M55.6 60.4H55.2L52 58.9H37.9V57H54.7L51.3 57.9L57.4 49L58.2 49.2ZM42.6 30.3V58.9H30.8V58.1L34.1 57.2V30.3L30.8 29.4V28.6H45.9V29.4Z" fill="var(--tint)"/><path d="M82.2 21.2H102M82.2 36.8H102M82.2 52.2H102M82.2 67.8H102M21.2 83.2H102M21.2 98.8H46" stroke="var(--ink)" stroke-width="6.5" stroke-linecap="round"/><rect x="53" y="95.55" width="6.5" height="6.5" rx="1" fill="var(--accent)"/><rect x="63" y="95.55" width="6.5" height="6.5" rx="1" fill="var(--accent)" opacity="0.6"/><rect x="73" y="95.55" width="6.5" height="6.5" rx="1" fill="var(--accent)" opacity="0.3"/></svg>LessonRender · made by <a href="https://jeronimov.org" target="_blank" rel="noopener">Jerónimo Visñovezky</a>, English teacher</span>
+    <span>Free and open source · <a href="https://github.com/jeronimovis/lessonrender/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- theme: light by default, switch to dark and back ---------- */
+  var btn=document.getElementById('theme');
+  function label(){var d=root.getAttribute('data-theme')==='dark';btn.textContent=d?'Light':'Dark';btn.setAttribute('aria-label','Switch to '+(d?'light':'dark')+' theme');}
+  label();
+  btn.addEventListener('click',function(){
+    var t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+    root.setAttribute('data-theme',t);try{localStorage.setItem('lr-site-theme',t)}catch(e){}
+    label();
+  });
+
+  /* ---------- dateline ---------- */
+  try{document.getElementById('today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(e){}
+
+  /* ---------- split headlines into words ---------- */
+  document.querySelectorAll('[data-split]').forEach(function(el){
+    var words=el.textContent.trim().split(/\s+/);
+    el.setAttribute('aria-label',words.join(' '));
+    el.textContent='';
+    words.forEach(function(w,i){
+      var o=document.createElement('span');o.className='w';o.setAttribute('aria-hidden','true');
+      var s=document.createElement('span');s.textContent=w;s.style.setProperty('--i',i);
+      o.appendChild(s);el.appendChild(o);
+      if(i<words.length-1)el.appendChild(document.createTextNode(' '));
+    });
+  });
+
+  /* ---------- staggered groups ---------- */
+  document.querySelectorAll('[data-stagger]').forEach(function(g){
+    Array.prototype.forEach.call(g.children,function(c,i){
+      if(!c.hasAttribute('data-reveal'))c.setAttribute('data-reveal','');
+      c.style.setProperty('--d',(i*120)+'ms');
+    });
+  });
+
+  /* ---------- reveal on scroll ---------- */
+  var targets=document.querySelectorAll('[data-reveal],[data-split],.label,.hl,.hero .rule');
+  function show(el){
+    el.classList.add('in');
+    if(el.hasAttribute('data-reveal')){
+      var raw=getComputedStyle(el).getPropertyValue('--d'), d=parseFloat(raw)||0;
+      var ms=(raw.indexOf('ms')>-1?d:d*1000)+1900;
+      setTimeout(function(){el.removeAttribute('data-reveal')},ms);
+    }
+  }
+  if('IntersectionObserver' in window&&!reduce){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){if(en.isIntersecting){io.unobserve(en.target);show(en.target)}});
+    },{threshold:.08,rootMargin:'0px 0px -6% 0px'});
+    targets.forEach(function(t){io.observe(t)});
+  }else{
+    targets.forEach(show);
+  }
+
+  /* ---------- highlight the nav link for the section in view ---------- */
+  if('IntersectionObserver' in window){
+    var links={};
+    document.querySelectorAll('.nav a[href^="#"]').forEach(function(a){links[a.getAttribute('href').slice(1)]=a});
+    var nio=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        var a=links[en.target.id];if(!a)return;
+        if(en.isIntersecting){for(var k in links)links[k].classList.remove('active');a.classList.add('active')}
+        else a.classList.remove('active');
+      });
+    },{rootMargin:'-45% 0px -50% 0px'});
+    Object.keys(links).forEach(function(id){var s=document.getElementById(id);if(s)nio.observe(s)});
+  }
+
+  /* ---------- reading progress + header shadow ---------- */
+  var bar=document.getElementById('progress'), head=document.getElementById('masthead'), ticking=false;
+  function onScroll(){
+    if(ticking)return;ticking=true;
+    requestAnimationFrame(function(){
+      var h=document.documentElement.scrollHeight-window.innerHeight, y=window.scrollY||0;
+      bar.style.transform='scaleX('+(h>0?Math.min(y/h,1):0)+')';
+      head.classList.toggle('stuck',y>8);
+      ticking=false;
+    });
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll);
+  onScroll();
+})();
+</script>
+</body>
+</html>
