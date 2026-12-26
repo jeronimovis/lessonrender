@@ -1742,10 +1742,15 @@ var EXAMPLE = "---\ntitle: Living on Your Own\nsubtitle: Practical tips for your
   }
   function webName(n) {                       // "My Best Ideas" -> my-best-ideas.html: lowercase, no spaces or accents
     n = String(n || '').replace(/\.html?$/i, '').normalize('NFD').replace(/[\u0300-\u036f'\u2018\u2019]/g, '').toLowerCase()
-      .replace(/[^a-z0-9_]+/g, '-').slice(0, 60).replace(/^-+|-+$/g, '');
+      .replace(/[^a-z0-9_]+/g, '-').slice(0, 80).replace(/^-+|-+$/g, '');
     return (n || 'lesson') + '.html';
   }
-  function htmlName() { return webName(isHtmlName(fileName) ? fileName : lessonTitle()); }   // the suggested file name
+  function htmlName() {                       // the suggested file name: lesson title + today's date, my-best-ideas-2026-12-26.html
+    var d = new Date(), two = function (x) { return ('0' + x).slice(-2); };
+    var n = webName(isHtmlName(fileName) ? fileName : lessonTitle()).replace(/\.html$/, '');
+    if (isHtmlName(fileName)) n = n.replace(/-\d{4}-\d\d-\d\d(-\d{1,2})?$/, '');   // an older date is replaced, not added to
+    return n.slice(0, 60).replace(/-+$/, '') + '-' + d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()) + '.html';
+  }
   function buildHtml() {                      // the LessonRender page with this lesson inside it
     var json = JSON.stringify(text).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
     var tag = '<script id="lr-lesson" type="application/json">' + json + '</' + 'script>\n';
