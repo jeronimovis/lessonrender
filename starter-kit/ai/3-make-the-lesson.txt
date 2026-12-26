@@ -5,8 +5,14 @@ HOW TO USE THIS FILE
    DeepSeek (chat.deepseek.com), Gemini (gemini.google.com), Claude (claude.ai), ChatGPT (chatgpt.com).
 2. Attach the file SKILL.md from this folder (the + or paperclip button).
 3. Paste Gemini's whole answer from step 1 at the end of the prompt, where it says SCRIPT.
+   If you copied the transcript from YouTube instead, paste two things there: first the
+   TEACHER'S CHOICES block from 1-script-from-youtube.txt, filled in, and then the
+   transcript with its times.
 4. Copy the prompt and the script and send them to the AI.
-5. The AI answers with your lesson in a box (a code block). Copy it, or download it as an .md file. Then open index.html.
+5. The AI answers with your lesson in a box (a code block). Copy it, or download it as an .md file.
+   Then paste it or open it in
+     https://jeronimovis.github.io/lessonrender/online/
+   or in your own index.html.
 
 PROMPT:
 Follow the attached SKILL.md exactly to create a LessonRender lesson file from the script below.
@@ -15,8 +21,9 @@ Follow the attached SKILL.md exactly to create a LessonRender lesson file from t
 - Use only the notation in SKILL.md (Part B). Check the file against its Final checklist before you answer.
 - Use the video link or file name from the choices in every [play] line, with times taken from the script.
 - Skip the intro, adverts and credits.
+- If the transcript comes from YouTube's captions, it may have no speaker names and little punctuation. Choose the clips yourself (the number of clips in the choices), as SKILL.md says. Name speakers by role if you need to.
 - Put the whole lesson in ONE code block that starts with ```markdown and contains nothing else.
 - After the code block, give me a short summary: the clips with their times, the vocabulary, the grammar point and anything I need to prepare.
 
 SCRIPT:
-[paste Gemini's whole answer from step 1 here]
+[paste Gemini's whole answer from step 1 here, or your choices and YouTube's transcript]

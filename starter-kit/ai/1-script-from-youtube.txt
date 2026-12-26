@@ -2,7 +2,9 @@ LESSONRENDER · STEP 1 · GET THE SCRIPT OF A YOUTUBE VIDEO
 
 HOW TO USE THIS FILE
 1. Open Gemini (gemini.google.com). A free account is enough.
-2. Fill in YOUR CHOICES below (replace the text in [brackets]).
+2. Fill in the TEACHER'S CHOICES below (replace the text in [brackets]).
+   See all the styles here:
+   https://jeronimovis.github.io/lessonrender/assets/LessonRender-reference.html#looks
 3. Copy everything in this file and paste it into Gemini.
 4. Check the answer. It should start with your choices, and every line of the transcript
    should start with times like [01:26–01:40].
@@ -17,7 +19,7 @@ LEARNERS: [e.g. adults at work, university students, architects]
 LEVEL: [e.g. B1]
 CLASS LENGTH: [e.g. 45 minutes]
 NUMBER OF CLIPS: [2 or 3 for 30–60 minutes; 3 or 4 for longer classes]
-STYLE: [classic / modern / editorial / blueprint / concrete / notebook]
+STYLE: [choose one: classic / future / editorial / blueprint / concrete / notebook / modern-soft / modern-grid / modern-pastel / neon / neon-amber / neon-cyan / neon-pink]
 FOCUS AND EXTRAS (optional): [e.g. vocabulary for work, the past simple, more speaking, a role play]
 ===========================
 
@@ -32,7 +34,7 @@ Start your answer with the TEACHER'S CHOICES block above, copied exactly as I wr
 - The speakers' accents.
 
 2. WORD-FOR-WORD TRANSCRIPT WITH TIMES
-- The full transcript, word for word, in blocks of about 10 to 20 seconds.
+- The full transcript, word for word, in blocks of about 5 to 10 seconds.
 - Start each block with its start and end time: [mm:ss–mm:ss].
 - Start each turn with the speaker's name or role and a colon, e.g. "Rob Mills: …".
 - Mark anything unclear as [UNCERTAIN], and music or noise as [Music] or [Noise].

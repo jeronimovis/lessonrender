@@ -1,8 +1,8 @@
 <p align="center">
   <a href="https://jeronimovis.github.io/lessonrender/">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="assets/logo/dropcap-classic-dark.svg">
-      <img src="assets/logo/dropcap-classic-light.svg" alt="LessonRender" width="380">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/logo/logo-dark.svg">
+      <img src="assets/logo/logo-light.svg" alt="LessonRender" width="380">
     </picture>
   </a>
 </p>
@@ -21,8 +21,8 @@ LessonRender turns them into a page your students can use, and a visual editor l
 </p>
 
 <p align="center">
-  <a href="https://jeronimovis.github.io/lessonrender/lessons/house-tour/">
-    <img src="assets/lesson-preview.png" alt="A LessonRender lesson: a video clip, true or false questions with Check, Show and Clear buttons, and the Appearance menu with six styles" width="820">
+  <a href="https://jeronimovis.github.io/lessonrender/lessons/living-on-your-own/">
+    <img src="assets/lesson-preview.png" alt="The same LessonRender lesson, Living on Your Own, in three of its styles: Editorial, Neon and Modern Pastel" width="820">
   </a>
 </p>
 
@@ -45,7 +45,7 @@ Made by an English teacher, for English teachers.
 - **Fifteen kinds of activity** that check themselves: gaps, true or false, multiple choice, matching, ordering, word formation, key word transformations and more.
 - **Help when they're stuck**: a word bank to open, and an answer key at the end.
 - **Reading texts, images, timers**, useful-language boxes, role cards and timelines.
-- **Six looks**, light and dark, on phones, projectors and paper.
+- **Thirteen styles**, from a quiet newspaper page to bright neon, each in light, mid and dark. They work on phones, projectors and paper.
 
 And for you: teacher's notes, folded away at the bottom of the page.
 
@@ -53,7 +53,7 @@ And for you: teacher's notes, folded away at the bottom of the page.
 
 | Page | What it does |
 |---|---|
-| [`wizard.html`](https://jeronimovis.github.io/lessonrender/online/wizard.html) | **Create.** Turns a YouTube video, your own text or your own recording into a prompt for any AI, with `SKILL.md`. It explains each step as you go. |
+| [`wizard.html`](https://jeronimovis.github.io/lessonrender/online/wizard.html) | **Create.** Turns a YouTube video, your own text or your own recording into a prompt for any AI, with `SKILL.md`. It explains each step as you go, and **Alt+T** changes its colour. |
 | [`index.html`](https://jeronimovis.github.io/lessonrender/online/) | **Show.** Turns the lesson into the page your students use. |
 | [`editor.html`](https://jeronimovis.github.io/lessonrender/online/editor.html) | **Edit.** Changes the lesson with a click and saves it back to `data.md`. |
 
@@ -72,14 +72,14 @@ The lesson itself is `data.md`: plain text with a simple mark for each exercise,
 
 ## The editor
 
-<p align="center"><img src="assets/editor.png" alt="The LessonRender editor: the lesson as cards on the left and a live preview on the right" width="820"></p>
+<p align="center"><img src="assets/editor.png" alt="The LessonRender editor: the exercises and their forms on the left, and a live preview of the lesson on the right" width="820"></p>
 
-The lesson as cards on one side, the lesson page on the other. Press **Edit** in any lesson, or **Ctrl+E**.
+The lesson on one side, piece by piece, and the page your students will see on the other. Press **Edit** in any lesson, or **Ctrl+E**.
 
-- **Cards** for every part, exercise and element: move, edit, add or delete.
+- **Every part, exercise and element** in its own place: move, edit, add or delete.
 - **Forms** to trim a clip second by second, flip a true or false, or pick the correct option.
 - **About thirty elements** to add, from video and gap fills to role cards, timers and teacher's notes.
-- **Mistakes fix themselves**: unclosed tags, curly quotes, stray lines. Anything the editor can't decide is marked on its card.
+- **Mistakes fix themselves**: unclosed tags, curly quotes, stray lines. Anything the editor can't decide is marked where it is.
 - **Saves to the file**: straight back to `data.md` in Chrome and Edge, as a download in other browsers.
 - **Faithful**: the file stays exactly as it was except for what you change.
 
@@ -104,6 +104,7 @@ LessonRender keeps no scores and asks for no logins. It is a few small pages tha
 
 ## Examples
 
+- **[Living on Your Own](https://jeronimovis.github.io/lessonrender/lessons/living-on-your-own/)**: a B2 lesson with three clips from a YouTube video about renting your first apartment.
 - **[House tour](https://jeronimovis.github.io/lessonrender/lessons/house-tour/)**: a complete C1 lesson for architects, made from a YouTube house tour.
 - **[Feature guide](https://jeronimovis.github.io/lessonrender/lessons/feature-guide/)**: a lesson about the engineering of Venice that shows every activity, with how each one is written.
 - **Grammar through a video game**: an A1 student switched off whenever grammar came up. He plays Rust, so an AI wrote a 300-word text about the game in the present simple and present continuous, and the lesson was made from it. He laughed through half the class.
@@ -112,7 +113,7 @@ LessonRender keeps no scores and asks for no logins. It is a few small pages tha
 
 ## For the curious
 
-- **[Reference](https://jeronimovis.github.io/lessonrender/assets/LessonRender-reference.html)**: every tag and option, with examples to copy.
+- **[Reference](https://jeronimovis.github.io/lessonrender/assets/LessonRender-reference.html)**: every tag, option and style, with the code beside the working result.
 - **[Specification](assets/LessonRender-spec.md)**: the complete notation, written for AI assistants.
 - **[SKILL.md](ai/SKILL.md)**: teaches any AI assistant to write LessonRender lessons, at any level from A1 to C2.
 - **How it works**: `index.html` reads the lesson text and builds the page inside the browser. The editor's preview is a copy of `index.html`, so it shows the lesson exactly as students will see it. The only outside resources are Google Fonts and, for YouTube clips, the YouTube player.
@@ -121,7 +122,7 @@ LessonRender keeps no scores and asks for no logins. It is a few small pages tha
 lessonrender/
 ├── index.html      the website
 ├── online/         LessonRender, the wizard and the editor, online
-├── lessons/        house-tour/ and feature-guide/
+├── lessons/        living-on-your-own/, house-tour/ and feature-guide/
 ├── starter-kit/    the files inside starter-kit.zip
 ├── ai/             SKILL.md
 └── assets/         logo, screenshots, kits, reference, specification

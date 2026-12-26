@@ -35,7 +35,7 @@ name, or the script, is missing.
 | Length | 30–60 minutes; aim for 45 unless told otherwise. |
 | Media | YouTube clips from the given link. Use `audio.mp3` / `video.mp4` (or the names the teacher gives) only if the teacher says those files exist. |
 | Images | None, unless the teacher will supply them. Then call them `image01.png`, `image02.png`… and say so in the summary. |
-| Style | `classic`. Use another style only if the teacher names one of: modern, editorial, blueprint, concrete, notebook. |
+| Style | `classic`. Use another style only if the teacher names one: future, editorial, blueprint, concrete, notebook, modern-soft, modern-grid, modern-pastel, neon, neon-amber, neon-cyan or neon-pink. If the teacher only says "modern", use `modern-grid`; "neon" or "neon yellow" is `neon`. |
 
 Never invent a link, a file, a timestamp, a quotation or a fact that is not in the material.
 
@@ -94,7 +94,7 @@ e.g. gist first, then detail, then a language task.
 | `{gap}` with no bank | no | short, common words | yes | yes | yes | yes |
 | `{*right\|wrong}` dropdowns | yes | yes | yes | yes | yes | yes |
 | `[short]` | 1 word, names and numbers | 1–2 words | 1–3 words | 1–3 words | 1–3 words | 1–3 words |
-| `[order]` | 3–4 items | 3–5 | 4–6 | 4–8 | 4–8 | 4–8 |
+| `[order]` | 4 items | 4–5 | 4–6 | 5–8 | 5–8 | 5–8 |
 | `[sort]`, `[odd]` | yes | yes | yes | yes | yes | yes |
 | `[long]` | no | no | 1–2 sentences | 1–3 sentences | 2–3 sentences | 2–3 sentences |
 | `[fix]` | no | no | one clear, common mistake | yes | subtle mistakes | subtle mistakes |
@@ -460,7 +460,7 @@ One `key: value` per line. Only these keys exist:
 | `course:` | no | Small label above the title, e.g. `English for Architects`. Default: "Lesson". |
 | `intro:` | no | One short paragraph that sets the scene. One line in the file. |
 | `meta:` | no | One line of practical facts: length, source, files. Separate items with ` · `. |
-| `style:` | no | Exactly one word: `classic`, `modern`, `editorial`, `blueprint`, `concrete` or `notebook`. Default `classic`. Nothing else on the line. |
+| `style:` | no | Exactly one of: `classic`, `future`, `editorial`, `blueprint`, `concrete`, `notebook`, `modern-soft`, `modern-grid`, `modern-pastel`, `neon` (yellow), `neon-amber`, `neon-cyan`, `neon-pink`. Lowercase, with the hyphen. Default `classic`. Nothing else on the line. |
 
 Each value stays on ONE line. No quotes around values. No other keys.
 
@@ -757,9 +757,12 @@ respite = a short rest from something difficult
 The client buys the land.
 The team writes the story of the house.
 The designer travels to source furniture.
+The family moves in.
 [/order]
 ```
-- One item per line, in the CORRECT order. The page shuffles them. 3–8 items. No numbers.
+- One item per line, in the CORRECT order. No numbers. 4–8 items.
+- The page gives students the first item, fixed at the top in green, and shuffles the rest. So the
+  first line must clearly be the start, and students order one item fewer than you write.
 
 ### Error correction – `[fix]`
 ```
@@ -841,6 +844,7 @@ Spaces: study, terrace, kitchen
 
 - Not case-sensitive. Accents, extra spaces and final punctuation (`. ! ? , ; :`) are ignored.
   Curly and straight apostrophes count as the same.
+- Exception: in `[fix]`, if the only mistake is a capital letter, an accent or punctuation, those count.
 - Everything else must match one alternative exactly. So list real variants with `|`:
   contractions (`it's|it is`), hyphens (`well-known|well known`), numbers (`3|three`),
   British and American spelling (`travelled|traveled`), optional articles (`a bottle tree|bottle tree`).
@@ -873,7 +877,7 @@ Spaces: study, terrace, kitchen
 
 Go through the file line by line before you deliver it:
 
-1. Line 1 is `---`; the header uses only the keys in section 4; `style:` is one of the six words.
+1. Line 1 is `---`; the header uses only the keys in section 4; `style:` is one of the 13 names in section 4.
 2. Every `##` has a ` | Interaction · minutes` detail and a `> ` rubric.
 3. Every graded item is inside a `##` exercise.
 4. Every block tag (section 6) has its closing tag on its own line; no single-line tag has one.
