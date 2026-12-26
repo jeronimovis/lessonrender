@@ -1740,10 +1740,12 @@ var EXAMPLE = "---\ntitle: Living on Your Own\nsubtitle: Practical tips for your
     if (!t) { var m = text.match(/^#\s+(.+)$/m); t = m ? m[1] : ''; }
     return t.replace(/\\([{}\[\]])/g, '$1').replace(/[*`]/g, '').trim();
   }
-  function htmlName() {                       // the suggested file name: the lesson title, with safe characters only
-    var n = lessonTitle().normalize('NFC').replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 60).trim();
+  function webName(n) {                       // "My Best Ideas" -> my-best-ideas.html: lowercase, no spaces or accents
+    n = String(n || '').replace(/\.html?$/i, '').normalize('NFD').replace(/[\u0300-\u036f'\u2018\u2019]/g, '').toLowerCase()
+      .replace(/[^a-z0-9_]+/g, '-').slice(0, 60).replace(/^-+|-+$/g, '');
     return (n || 'lesson') + '.html';
   }
+  function htmlName() { return webName(isHtmlName(fileName) ? fileName : lessonTitle()); }   // the suggested file name
   function buildHtml() {                      // the LessonRender page with this lesson inside it
     var json = JSON.stringify(text).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
     var tag = '<script id="lr-lesson" type="application/json">' + json + '</' + 'script>\n';
@@ -1769,11 +1771,11 @@ var EXAMPLE = "---\ntitle: Living on Your Own\nsubtitle: Practical tips for your
     a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
   }
   function downloadAs(kind) {                 // browsers without a save window (Firefox, Safari, Brave): ask for the name first
-    var def = kind === 'html' ? (isHtmlName(fileName) ? fileName : htmlName()) : (isHtmlName(fileName) ? 'data.md' : fileName || 'data.md');
+    var def = kind === 'html' ? htmlName() : (isHtmlName(fileName) ? 'data.md' : fileName || 'data.md');
     var n = prompt(kind === 'html' ? 'Save the lesson as an HTML page. File name:' : 'Save the lesson file. File name:', def);
     if (n == null) return;
     n = n.replace(/[\\\/:*?"<>|]+/g, ' ').trim() || def;
-    if (kind === 'html' && !isHtmlName(n)) n += '.html';
+    if (kind === 'html') n = webName(n);
     if (kind === 'md' && !/\.(md|txt|markdown)$/i.test(n)) n += '.md';
     downloadFile(kind === 'html' ? buildHtml() : text, n, kind === 'html' ? 'text/html' : 'text/markdown');
     fileName = n; fileHandle = null; target = null; savedText = text; updateBar();
@@ -1800,7 +1802,7 @@ var EXAMPLE = "---\ntitle: Living on Your Own\nsubtitle: Practical tips for your
     }
     if (window.showSaveFilePicker) {
       var opts = kind === 'html'
-        ? { suggestedName: isHtmlName(fileName) ? fileName : htmlName(), types: [{ description: 'Lesson page', accept: { 'text/html': ['.html'] } }] }
+        ? { suggestedName: htmlName(), types: [{ description: 'Lesson page', accept: { 'text/html': ['.html'] } }] }
         : { suggestedName: !isHtmlName(fileName) && fileName ? fileName : 'data.md', types: [{ description: 'Lesson', accept: { 'text/markdown': ['.md'], 'text/plain': ['.txt'] } }] };
       opts.startIn = fileHandle || folder || 'documents';
       window.showSaveFilePicker(opts)
