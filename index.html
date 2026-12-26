@@ -135,9 +135,11 @@ h1 span{display:block}
 .form span:nth-child(2) b{background:var(--neon);color:var(--nk)}
 .film{display:block;position:relative;max-width:1000px;margin:24px auto 0;aspect-ratio:16/9;overflow:hidden;background:#111;border:1.5px solid var(--ink)}
 .film img,.film iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
-.film span{position:absolute;left:clamp(12px,3vw,30px);bottom:clamp(12px,3vw,30px);display:flex;align-items:center;gap:11px;padding:14px 24px 14px 19px;border-radius:999px;background:var(--neon);color:var(--nk);font-weight:700;font-size:17px;line-height:1.2;letter-spacing:-.02em}
+.film span{position:absolute;right:clamp(12px,3vw,30px);bottom:clamp(12px,3vw,30px);display:flex;align-items:center;gap:11px;padding:14px 24px 14px 19px;border-radius:999px;background:var(--neon);color:var(--nk);font-weight:700;font-size:17px;line-height:1.2;letter-spacing:-.02em}
 .film:hover span{background:#fff}
 .film svg{width:21px;height:21px;fill:currentColor}
+.guide{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:22px 48px;max-width:1000px;margin:40px auto 0}
+.guide p{margin-top:8px;color:var(--soft)}
 
 /* ---------- Is this for me? ---------- */
 .ask{border-top:1px solid var(--rule)}
@@ -191,6 +193,8 @@ h1 span{display:block}
   .tabs{grid-template-columns:1fr}
   .tabs span{border-left:0;border-top:1px solid var(--rule);padding:14px 18px 16px}
   .form{padding:18px 16px 22px;gap:14px 12px}
+  .film span{right:8px;bottom:8px;gap:5px;padding:8px 12px 9px 9px;font-size:13px}.film svg{width:14px;height:14px}
+  .guide .row{flex:1 1 100%;flex-wrap:nowrap}.guide .btn{flex:1;justify-content:center;padding-inline:10px}
   .ask dl{grid-template-columns:minmax(0,1fr)}
   .end .wrap{padding-inline:28px}
   .more a{display:block}.more a span{display:block;text-align:left;margin-top:3px}
@@ -407,9 +411,16 @@ h1 span{display:block}
       <li data-reveal><div><span class="num" aria-hidden="true">3</span><h3>Read it, change it, teach it</h3><p>Clip too long? Cut it. Don’t like question 4? Change it. Then project it, share your screen or send it for homework.</p></div>
         <a class="shot" href="online/editor.html"><img src="assets/home/step-change.webp" width="1564" height="976" loading="lazy" alt="A clip open in the editor, with buttons to move its start and end one second at a time"></a></li>
     </ol>
-    <a class="film" id="film" data-reveal href="https://www.youtube.com/watch?v=hn85O1pCdxU" target="_blank" rel="noopener">
+    <a class="film" id="film" data-reveal href="https://www.youtube.com/watch?v=ZKmeluCUQjY" target="_blank" rel="noopener">
       <img src="assets/home/video.webp" width="1280" height="720" loading="lazy" alt="">
       <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Watch it in about a minute</span></a>
+    <div class="guide" data-reveal>
+      <div><h3>Prefer to read it?</h3><p>Your first lesson, step by step: a ten-page guide with pictures.</p></div>
+      <div class="row">
+        <a class="btn ghost" href="assets/LessonRender_Your_First_Lesson.pdf" target="_blank" rel="noopener">English (PDF)</a>
+        <a class="btn ghost" href="assets/LessonRender_Tu_Primera_Clase.pdf" target="_blank" rel="noopener" hreflang="es" lang="es">Español (PDF)</a>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -534,7 +545,7 @@ h1 span{display:block}
     if(!/(^|\.)(github\.io|jeronimov\.org)$/.test(location.hostname)||e.ctrlKey||e.metaKey)return;
     e.preventDefault();
     var d=document.createElement('div');d.className='film';
-    d.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/hn85O1pCdxU?rel=0&autoplay=1" title="LessonRender in about a minute" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+    d.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/ZKmeluCUQjY?rel=0&autoplay=1" title="LessonRender in about a minute" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
     this.replaceWith(d);
   });
 })();
