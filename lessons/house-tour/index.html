@@ -491,6 +491,20 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
 .small{font-family:var(--ui);font-size:14px;color:var(--muted)}
 .loading{font-family:var(--ui);color:var(--muted);padding:64px 0;text-align:center}
 
+/* ===== games and listenings: each one plays in its own box ===== */
+.act{clear:both;margin:8px 0 28px}
+.act-bar{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;font-family:var(--ui);font-weight:600}
+.act a{text-decoration:none}
+.act iframe{display:block;width:100%;height:min(640px,88vh);border:0}
+.act.listening iframe{height:min(480px,88vh)}
+.act.full{position:fixed;top:0;right:0;bottom:0;left:0;margin:0;padding:10px 14px;background:var(--paper);display:flex;flex-direction:column}
+.act.full iframe{flex:1}
+.act-on{overflow:hidden}
+.act-on *{visibility:hidden}
+.act-on .full,.act-on .full *{visibility:visible}
+@media (max-width:640px){.act.listening iframe{height:min(660px,88vh)}}
+@media print{.act :not(.act-bar,.act-bar span){display:none}}
+
 /* ===== headline font, numbering, appearance menu ===== */
 .hero h1,.ex-head h2,.ex-num,h3.sub,.r-title,.drop h1,details.fold > summary,.player .label,.key-ex h3,.topbar nav b,.rtext > p:first-of-type:first-letter{font-family:var(--head)}
 .ex-num .z{display:none}
@@ -1405,7 +1419,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
 
   /* ---------- automatic fixes (the same checks as editor.html) ---------- */
   var SINGLE_RE = /^\[(tf|short|odd|discuss)\]/i;
-  function isTagLine(x) { return BLOCK_RE.test(x) || SINGLE_RE.test(x) || /^\[(play|img|timer|link)\s+.+\]$/i.test(x); }
+  function isTagLine(x) { return BLOCK_RE.test(x) || SINGLE_RE.test(x) || /^\[(play|img|timer|link|game|listening)\s+.+\]$/i.test(x); }
   function validTime(x) { return /^\d{1,2}(:\d{1,2}){0,2}(\.\d+)?$/.test(x); }
   var HEADER_KEYS = { title: 1, subtitle: 1, level: 1, course: 1, intro: 1, meta: 1, style: 1, description: 1, key: 1, image: 1 };
   function lint(L) {
@@ -1455,6 +1469,8 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
       const li = i;                       // fixed copy of the line number for the fix functions
       var raw = L[i], t = raw.trim(), m;
       if (!t) continue;
+      if (/^\[pack\s/i.test(t)) { while (i < L.length && !/^\[\/pack\]/i.test(L[i].trim())) i++; continue; }   // a game or a listening, compressed
+      if (/^\[(game|listening)\s.*\]$/i.test(t)) continue;
       if (/^```/.test(t)) { add(i, 'Code fence (```) inside the lesson.', del(i), 'Remove line'); continue; }
       if (/^eof$/i.test(t)) { add(i, 'Stray “eof” line.', del(i), 'Remove line'); continue; }
       if ((m = t.match(/^(?:\d+[.)]|[a-hA-H][.)])\s+(\[(?:tf|short|odd|discuss|m|long|fix|transform|match|order|sort|bank|play|img)\b.*)$/i))) {
@@ -1467,12 +1483,12 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
           inEx = true;
           if (m[2].indexOf(' | ') < 0) add(i, 'An exercise title needs a detail after “ | ”, e.g. “## Warm-up | Pairs · 5 minutes”.');
           if (/^(exercise|task)\s*\d|^\d+[.)]/i.test(m[2])) add(i, 'Don’t number exercises yourself: the page numbers them.');
-          var n = i + 1; while (n < L.length && (!L[n].trim() || /^\[(img|play|link|timer)\s+.+\]$/i.test(L[n].trim()))) n++;   // pictures, clips, links or a timer may come first
+          var n = i + 1; while (n < L.length && (!L[n].trim() || /^\[(img|play|link|timer|game|listening)\s+.+\]$/i.test(L[n].trim()))) n++;   // pictures, clips, links or a timer may come first
           if (n >= L.length || L[n].trim().charAt(0) !== '>') add(i, 'This exercise has no instructions line starting with “> ”.', function (A) { A.splice(li + 1, 0, '> Instructions for students.'); }, 'Add an instructions line');
         }
         continue;
       }
-      if (new RegExp('^\\[(' + EXER + '|' + PRES + '|tf|short|odd|discuss|play|img|timer|link)\\b[^\\]]*$', 'i').test(t)) { add(i, 'This tag has no closing ]: ' + t.slice(0, 40)); continue; }
+      if (new RegExp('^\\[(' + EXER + '|' + PRES + '|tf|short|odd|discuss|play|img|timer|link|game|listening)\\b[^\\]]*$', 'i').test(t)) { add(i, 'This tag has no closing ]: ' + t.slice(0, 40)); continue; }
       if (/^\[[a-z]+\b[^\]]*[“”][^\]]*\]/i.test(t)) add(i, 'Curly quotes “ ” inside a tag break it.', function (A) { A[li] = A[li].replace(/^(\s*\[[^\]]*\])/, function (x) { return x.replace(/[“”]/g, '"'); }); }, 'Use straight quotes');
       if ((m = t.match(/^\[(tf|short|odd|discuss)\]\s*(.*)$/i))) {
         var tag = m[1].toLowerCase(), rest = m[2], cl = rest.match(/\s*\[\/(tf|short|odd|discuss)\]\s*$/i);
@@ -1894,6 +1910,49 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     while (size > 30 && (h.scrollWidth > h.clientWidth + 1 || h.clientHeight > room)) h.style.setProperty('--fs', (size *= .97) + 'px');
     if (size <= 30) h.style.overflowWrap = '';      // a word too long even for the smallest size may break
   }
+  /* ---------- games and listenings ----------
+     [game id "Title"] and [listening id "Title"] say where they go. Each one is a whole web page, compressed, between
+     [pack id] and [/pack] (the editor keeps these at the end of the lesson). It plays in its own box, apart from this page. */
+  var PACKS = {}, OWN = false;
+  function takePacks(t) {
+    PACKS = {};
+    return t.replace(/^\[pack\s+([\w-]+) *([^\]\n]*)\] *\n([^\[]*)\[\/pack\] *$/gim, function (_, id, link, data) { PACKS[id] = [data, link]; return ''; });
+  }
+  function actHtml(kind, id, title) {
+    if (!PACKS[id]) { warn(curLine, 'The ' + kind + ' “' + id + '” is missing at the end of the file. Add it again in the editor.'); return ''; }
+    return '<div class="act ' + kind + '" data-id="' + id + '"><div class="act-bar"><span>' + esc(title || kind) + '</span></div></div>';
+  }
+  // the colours and fonts of the lesson, under the names that WordDealer and ListeningXL use
+  function skin() {
+    var c = getComputedStyle(root), st = root.getAttribute('data-style'), f = document.getElementById('font-' + st) || document.querySelector('link[href*=Newsreader]');
+    return { skin: '@import "' + f.href + '";:root,[data-theme]{' + ('bg:' + (st === 'modern-soft' ? 'card' : 'paper') + ' card:field wall:field ink muted dim:muted accent2:accent ' + (st === 'concrete' ? 'accent:ink onaccent:paper tube:ink' : 'accent onaccent:on-accent tube:accent') +
+      ' line:rule off:slab-deep good:ok ok ok2:ok-soft bad:no bad2:no-soft radius:r rad:r display:head sign:head body:font txt:font pattern:- g1:- g2:- ok1:- bad1:-').split(' ').map(function (p) {
+      p = p.split(':'); return '--' + p[0] + ':' + (p[1] === '-' ? p[0] === 'pattern' ? 'none' : 'transparent' : c.getPropertyValue('--' + (p[1] || p[0]))) + '!important';
+    }).join(';') + '}.bar .brand,#themeBtn{display:none!important}', theme: root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light' };
+  }
+  function skinActs() { var s = skin(); each(app.querySelectorAll('.act iframe'), function (f) { f.contentWindow.postMessage(s, '*'); }); }
+  function setupAct(box) {
+    var p = PACKS[box.getAttribute('data-id')], listen = box.classList.contains('listening'), bar = box.firstChild, d = document.createElement('div');
+    function say(html) { d.innerHTML = html; box.appendChild(d); }
+    function open() {
+      var f = document.createElement('iframe'), b = document.createElement('button');
+      d.remove(); f.title = bar.textContent; f.onload = skinActs;
+      b.type = 'button'; b.className = 'mini'; b.textContent = 'Full screen';
+      b.onclick = function () { b.textContent = root.classList.toggle('act-on', box.classList.toggle('full')) ? 'Close full screen' : 'Full screen'; box.scrollIntoView({ block: 'center' }); };
+      Promise.resolve().then(function () {
+        return new Response(new Blob([Uint8Array.from(atob(p[0]), function (c) { return c.charCodeAt(0); })]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+      }).then(function (h) {
+        if (/GAME DATA START|lr-skin/.test(h)) h = h.replace('</head>', function () {
+          return '<style id="lr-look">' + skin().skin + '</style><script>addEventListener("message",function(e){if(e.source===parent&&e.data.skin){document.getElementById("lr-look").textContent=e.data.skin;document.documentElement.dataset.theme=e.data.theme}})<\/script></head>'; });
+        bar.appendChild(b); f.allow = 'autoplay; encrypted-media; fullscreen; clipboard-write; web-share';
+        if (listen) { box.appendChild(f); f = f.contentDocument; f.open(); f.write(h); f.close(); }   // YouTube needs a page with an address: it gets this one's
+        else { f.setAttribute('sandbox', 'allow-scripts allow-popups'); f.srcdoc = h; box.appendChild(f); }
+      }).catch(function () { say('<p class="small">This activity could not open. Update the browser, or add the activity again in the editor.</p>'); });
+    }
+    if (listen && (PREVIEW || !ONLINE)) say('<a class="btn" href="' + esc(/^https?:/i.test(p[1]) ? p[1] : '#') + '" target="_blank" rel="noopener">Open the listening</a>');   // error 153, as with the clips
+    else if (listen && !OWN) { say('<button type="button" class="btn">Play the listening</button><p class="small">Play it only if you know who made this lesson.</p>'); d.firstChild.onclick = open; }
+    else new IntersectionObserver(function (es, io) { if (es[0].isIntersecting) { io.disconnect(); open(); } }, { rootMargin: '400px' }).observe(box);
+  }
   function timerHtml(arg) {
     var t = unquoted(arg), secs;
     if (/^\d{1,3}$/.test(t)) secs = +t * 60;
@@ -1992,6 +2051,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
       }
       if ((m = t.match(/^\[timer\s+(.+)\]$/i))) { flush(); buf.push(timerHtml(m[1])); i++; continue; }
       if ((m = t.match(/^\[link\s+(.+)\]$/i))) { flush(); buf.push(linkHtml(m[1])); i++; continue; }
+      if ((m = t.match(/^\[(game|listening)\s+([\w-]+)(?:\s+"([^"]*)")?\s*\]$/i))) { flush(); buf.push(actHtml(m[1].toLowerCase(), m[2], m[3])); i++; continue; }
       if ((m = t.match(/^\[tf\]\s*(.*)$/i))) {
         flush(); var mm = m[1].match(/^(.*?)\s*\[(t|f)\]$/i);
         if (mm) tf(mm[1], mm[2].toLowerCase()); else warn(i, 'A true/false item must end with [t] or [f].');
@@ -2043,7 +2103,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
         buf.push(ordered ? '<ol>' + lis + '</ol>' : '<ul>' + lis + '</ul>');
         continue;
       }
-      if (new RegExp('^\\[(' + EXER + '|' + PRES + '|tf|short|odd|discuss|play|img|timer|link)\\b[^\\]]*$', 'i').test(t)) warn(i, 'This tag has no closing ]: ' + t.slice(0, 40));   // shown as text
+      if (new RegExp('^\\[(' + EXER + '|' + PRES + '|tf|short|odd|discuss|play|img|timer|link|game|listening)\\b[^\\]]*$', 'i').test(t)) warn(i, 'This tag has no closing ]: ' + t.slice(0, 40));   // shown as text
       if (!para.length) pstart = i;
       para.push(t); i++;
     }
@@ -2131,7 +2191,8 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     lastReload = nextReload; nextReload = false;            // a lesson from the editor comes back after a refresh (F5)
     try { if (lastReload) sessionStorage.setItem('lr-reload', JSON.stringify({ text: lastText, from: lastFrom, saved: lastSaved, dir: DIR_KEY })); else sessionStorage.removeItem('lr-reload'); } catch (e) {}
     W = []; KEY = []; NAV = []; TEACH = []; EX = null; exCount = 0; qid = 0; clipN = 0; buf = []; BANKW = null; NOGAP = false;
-    text = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
+    OWN = !!EMB || lastAuto;                // the lesson next to this page, or inside it
+    text = takePacks(text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'))
       .replace(/\\([{}\[\]])/g, function (_, c) { return { '{': '\u0001', '}': '\u0002', '[': '\u0003', ']': '\u0004' }[c]; });
     var L = text.split('\n'), i = 0, meta = {};
     if (L[0] && L[0].trim() === '---') {
@@ -2360,6 +2421,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     each(app.querySelectorAll('.player.aud'), setupAudio);
     each(app.querySelectorAll('.player.vid'), setupVideo);
     each(app.querySelectorAll('.timer'), setupTimer);
+    root.classList.remove('act-on'); each(app.querySelectorAll('.act'), setupAct);
     each(app.querySelectorAll('.sq img'), setupImage);
   }
 
@@ -2475,7 +2537,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     if (!STYLE_OK[id]) id = 'classic';
     loadFonts(id);
     root.setAttribute('data-style', id);
-    fitTitle();
+    fitTitle(); skinActs();
     if (save) { pickedStyle = id; if (!PREVIEW) { try { localStorage.setItem('lesson-style', id); } catch (e) {} } }   // the editor's preview remembers nothing
     updatePanel();
   }
@@ -2486,7 +2548,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   function setMode(m, save) {
     if (m !== 'mid' && m !== 'dark') m = 'light';
     root.setAttribute('data-mode', m);
-    root.setAttribute('data-theme', m);
+    root.setAttribute('data-theme', m); skinActs();
     if (save && !PREVIEW) { try { localStorage.setItem('lesson-theme', m); } catch (e) {} }
     updatePanel();
   }
