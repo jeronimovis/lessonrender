@@ -160,7 +160,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.55 var(--mono);lette
 .finish .wrap > div{flex:1 1 460px}
 .finish-text{font-weight:800;font-size:clamp(28px,4vw,46px);line-height:1.04;letter-spacing:-.05em}
 .finish .lnk{margin-top:10px}
-.foot{padding-top:20px;padding-bottom:28px;font-size:15px;color:var(--soft)}
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 48px;padding-top:9px;padding-bottom:17px;font-size:15px;color:var(--soft)}
+.foot nav{display:flex;flex-wrap:wrap;gap:0 28px}
+.foot .lnk{color:var(--ink)}
 
 /* ---------- Info popups ---------- */
 .pop{position:fixed;max-width:600px;width:calc(100% - 32px);border:0;border-top:12px solid var(--neon);padding:26px 30px 28px;background:var(--bg);color:var(--ink)}
@@ -397,7 +399,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.55 var(--mono);lette
     <button class="lnk" type="button" data-dialog="kitInfo">Why a local LessonRender?</button></div>
   <a class="btn big" href="https://jeronimovis.github.io/lessonrender/assets/starter-kit.zip" download>Download the starter kit ↓</a>
 </div></div>
-<footer class="foot wrap">Your choices are kept for next time.</footer>
+<footer class="foot wrap"><span>Your choices are kept for next time.</span>
+  <nav aria-label="Other tools"><a class="lnk" href="https://jeronimovis.github.io/listeningxl/" target="_blank" rel="noopener">ListeningXL ↗</a>
+    <a class="lnk" href="https://jeronimovis.github.io/worddealer/" target="_blank" rel="noopener">WordDealer ↗</a></nav></footer>
 
 <dialog class="pop" id="trInfo" aria-labelledby="trInfoTitle">
   <button class="pop-x" type="button" aria-label="Close">×</button>
