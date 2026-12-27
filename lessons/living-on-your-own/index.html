@@ -501,7 +501,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
 .act.full iframe{flex:1}
 .act-on{overflow:hidden}
 .act-on *{visibility:hidden}
-.act-on .full,.act-on .full *{visibility:visible}
+.act-on .full,.act-on .full *,.act-on .keys,.act-on .keys *{visibility:visible}
 @media (max-width:640px){.act.listening iframe{height:min(660px,88vh)}}
 @media print{.act :not(.act-bar,.act-bar span){display:none}}
 
@@ -1324,7 +1324,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     <tr class="t-only"><td><kbd class="mod">Ctrl</kbd> <kbd>V</kbd></td><td>Paste a lesson (outside the answer boxes)</td></tr>
     <tr><td><kbd class="mod">Ctrl</kbd> <kbd>P</kbd></td><td>Print the lesson</td></tr>
     <tr><td><kbd class="mod">Ctrl</kbd> <kbd>K</kbd></td><td>Show or hide these keybindings</td></tr>
-    <tr><td><kbd>Esc</kbd></td><td>Close this window or the Appearance menu</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Close this window, the Appearance menu or full screen</td></tr>
   </tbody></table>
   <p class="small t-only">You can also drag a lesson file onto the page to open it.</p>
 </dialog>
@@ -1931,6 +1931,10 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     }).join(';') + '}.bar .brand,#themeBtn{display:none!important}', theme: root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light' };
   }
   function skinActs() { var s = skin(); each(app.querySelectorAll('.act iframe'), function (f) { f.contentWindow.postMessage(s, '*'); }); }
+  // Esc closes full screen, also when the keyboard is inside the activity: the activity then sends "lr-esc"
+  function closeFull() { var b = app.querySelector('.act.full .mini'); if (b && !document.querySelector('dialog[open]')) b.click(); }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeFull(); });
+  window.addEventListener('message', function (e) { var f = app.querySelector('.act.full iframe'); if (f && e.source === f.contentWindow && e.data === 'lr-esc') closeFull(); });
   function setupAct(box) {
     var p = PACKS[box.getAttribute('data-id')], listen = box.classList.contains('listening'), bar = box.firstChild, d = document.createElement('div');
     function say(html) { d.innerHTML = html; box.appendChild(d); }
@@ -1943,7 +1947,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
         return new Response(new Blob([Uint8Array.from(atob(p[0]), function (c) { return c.charCodeAt(0); })]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
       }).then(function (h) {
         if (/GAME DATA START|lr-skin/.test(h)) h = h.replace('</head>', function () {
-          return '<style id="lr-look">' + skin().skin + '</style><script>addEventListener("message",function(e){if(e.source===parent&&e.data.skin){document.getElementById("lr-look").textContent=e.data.skin;document.documentElement.dataset.theme=e.data.theme}})<\/script></head>'; });
+          return '<style id="lr-look">' + skin().skin + '</style><script>addEventListener("message",function(e){if(e.source===parent&&e.data.skin){document.getElementById("lr-look").textContent=e.data.skin;document.documentElement.dataset.theme=e.data.theme}});addEventListener("keydown",function(e){if(e.key==="Escape")parent.postMessage("lr-esc","*")})<\/script></head>'; });
         bar.appendChild(b); f.allow = 'autoplay; encrypted-media; fullscreen; clipboard-write; web-share';
         if (listen) { box.appendChild(f); f = f.contentDocument; f.open(); f.write(h); f.close(); }   // YouTube needs a page with an address: it gets this one's
         else { f.setAttribute('sandbox', 'allow-scripts allow-popups'); f.srcdoc = h; box.appendChild(f); }
