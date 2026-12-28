@@ -474,6 +474,16 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
 .key-ex ul{margin:0;padding-left:1.1em;font-family:var(--ui);font-size:14.5px;line-height:1.5}
 .key-ex li{margin:2px 0}
 .teach-body{font-size:.92em;margin-top:12px;max-width:760px}
+/* a lesson inside a course: the link in the top bar and the two at the end */
+.crs{flex:none;margin:0 6px 0 -4px;white-space:nowrap}
+.crs[hidden]{display:none}
+.cnav{display:grid;grid-template-columns:1fr 1fr;grid-gap:24px;margin:64px 0 0;padding-top:20px;border-top:3px solid var(--ink)}
+.cnav a{color:var(--ink);font-family:var(--head);font-size:22px;font-weight:600;line-height:1.2;text-decoration:none}
+.cnav a:hover{text-decoration:underline}
+.cnav a + a{text-align:right}
+.cnav span{display:block;margin-bottom:5px;font-family:var(--ui);font-size:14px;font-weight:400;letter-spacing:0;color:var(--muted)}
+@media (max-width:640px){.cnav a{font-size:18px}}
+@media print{.cnav{display:none}}
 .made{font-family:var(--ui);font-size:12.5px;letter-spacing:.08em;color:var(--muted);text-align:center;margin:44px 0 0}
 
 /* ===== notices and drop screen ===== */
@@ -1280,6 +1290,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
 <div class="topbar">
   <div class="topbar-in">
     <a class="brand" href="#" title="Back to the top" aria-label="LessonRender: back to the top"><svg class="lm-mark" viewBox="0 0 9 10" aria-hidden="true"><path d="M0 0h3v10H0z" fill="var(--ink)"/><path d="M4 7h5v3H4z" fill="var(--accent)"/></svg></a>
+    <a class="tool crs" id="crs" href="#" hidden>← Course</a>
     <nav id="nav" aria-label="Exercises"></nav>
     <div class="tools">
       <button type="button" class="tool" id="openf" title="Open another lesson file (Ctrl+O)">
@@ -1421,7 +1432,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   var SINGLE_RE = /^\[(tf|short|odd|discuss)\]/i;
   function isTagLine(x) { return BLOCK_RE.test(x) || SINGLE_RE.test(x) || /^\[(play|img|timer|link|game|listening)\s+.+\]$/i.test(x); }
   function validTime(x) { return /^\d{1,2}(:\d{1,2}){0,2}(\.\d+)?$/.test(x); }
-  var HEADER_KEYS = { title: 1, subtitle: 1, level: 1, course: 1, intro: 1, meta: 1, style: 1, description: 1, key: 1, image: 1 };
+  var HEADER_KEYS = { title: 1, subtitle: 1, level: 1, course: 1, intro: 1, meta: 1, style: 1, description: 1, key: 1, image: 1, home: 1, prev: 1, next: 1 };
   function lint(L) {
     var out = [];
     function add(i, msg, fix, label) { out.push({ line: i, msg: msg, fix: fix || null, label: label || 'Fix' }); }
@@ -1900,6 +1911,19 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     var at = m[2] ? Math.min(100, +m[2]) + '%' : '50%';
     return '<figure class="hpic"><img src="' + esc(fileUrl(m[1])) + '" alt="" data-file="' + esc(m[1]) + '" style="object-position:' + at + ' ' + at + '"></figure>';
   }
+  // A lesson inside a course: course-builder.html writes home:, prev: and next: in its header (a folder and the lesson's title).
+  // Without home:, or when the lesson is opened, pasted or saved as one HTML file, there are no course links.
+  var inCourse = false;                     // the course builder's preview
+  function courseNav(meta) {
+    function to(v) { var m = String(v || '').match(/^(\S+)(?:\s+"(.*)")?$/), u = m && safeUrl(m[1]); return u ? { url: u, t: m[2] || 'Lesson' } : null; }
+    var here = !EMB && (lastAuto || inCourse || (lastFrom && lastFrom.file)), home = here ? to(meta.home) : null, top = document.getElementById('crs');
+    top.hidden = !home; if (!home) return '';
+    top.setAttribute('href', home.url); top.title = 'Back to ' + (meta.course || 'the course');
+    home.t = meta.course || 'Back to the course';
+    var p = to(meta.prev), n = to(meta.next);
+    function a(x, label) { return '<a href="' + esc(x.url) + '"><span>' + label + '</span>' + esc(x.t) + '</a>'; }
+    return '<nav class="cnav" aria-label="Course">' + (p ? a(p, '← Previous lesson') : a(home, 'All the lessons')) + (n ? a(n, 'Next lesson →') : p ? a(home, 'All the lessons') : '') + '</nav>';
+  }
   // The big titles: the largest size that keeps every word whole and the title within --fit lines of its full size
   function fitTitle() {
     var h = hero.querySelector('h1'); if (!h || hero.hidden) return;
@@ -2260,7 +2284,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
         KEY.map(function (e) { return '<div class="key-ex"><h3><span>' + e.n + '</span>' + (e.title ? inline(e.title, true) : 'Exercise') + '</h3><ul>' + e.items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>'; }).join('') +
         '</div></details>' : '') +
       (TEACH.length && !STUDENT ? '<details class="fold"><summary>Teacher’s notes</summary><div class="teach-body">' + TEACH.join('') + '</div></details>' : '') +
-      '<p class="made">' + LOGO_MARK + 'Made with LessonRender</p>');
+      courseNav(meta) + '<p class="made">' + LOGO_MARK + 'Made with LessonRender</p>');
     wire();
     window.scrollTo(0, 0);
   }
@@ -2853,7 +2877,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     var d = e.data || {};
     if (d.lr === 'render') {
       var y = window.scrollY;
-      pickedStyle = ''; nextFrom = { base: String(d.base || '') };
+      pickedStyle = ''; inCourse = !!d.course; nextFrom = { base: String(d.base || '') };
       try { render(String(d.text)); setStyle(lessonStyle || 'classic', false); }
       catch (err) { app.innerHTML = '<div class="warn">The preview could not show this lesson: ' + esc(err.message) + '</div>'; }
       window.scrollTo(0, y);
