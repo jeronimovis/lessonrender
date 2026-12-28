@@ -290,6 +290,9 @@ mark.gap{background:var(--accent-soft);color:inherit;padding:0 4px;border-bottom
 .empty svg{width:54px;height:60px;margin-bottom:22px}
 .empty h1{font-weight:400;font-size:48px;letter-spacing:-.055em;line-height:1;margin:0 0 12px}
 .empty p{margin:0 0 16px}
+.in-course .solo{display:none!important}
+.pvnote{margin:0;padding:9px 14px 10px;border-bottom:1px solid var(--rule);font-size:13px;line-height:1.45;color:var(--ink)}
+.pvnote b{overflow-wrap:anywhere}
 body.dragging .inner{outline:3px dashed var(--accent);outline-offset:-10px}
 </style>
 </head>
@@ -299,34 +302,35 @@ body.dragging .inner{outline:3px dashed var(--accent);outline-offset:-10px}
   <span class="file" id="fname"></span>
   <span class="sp"></span>
   <span class="mins" id="mins"></span>
-  <button class="tb" id="b-open" title="Open a lesson file (Ctrl+O)"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="l">Open</span></button>
-  <button class="tb" id="b-paste" title="Paste lesson text"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg><span class="l">Paste</span></button>
+  <button class="tb solo" id="b-open" title="Open a lesson file (Ctrl+O)"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="l">Open</span></button>
+  <button class="tb solo" id="b-paste" title="Paste lesson text"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg><span class="l">Paste</span></button>
   <span class="sep"></span>
   <button class="tb" id="b-undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
   <button class="tb" id="b-redo" title="Redo (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
   <button class="tb" id="b-issues" title="Problems in the lesson file"><svg viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg><span class="badge" id="badge">0</span></button>
   <span class="sep"></span>
   <button class="tb" id="b-copy" title="Copy the lesson Markdown"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span class="l">Copy</span></button>
+  <button class="tb" id="b-cancel" title="Cancel: close without saving" aria-label="Cancel" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="l">Cancel</span></button>
   <button class="tb primary" id="b-save" title="Save (Ctrl+S)"><svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span class="l">Save</span></button>
-  <button class="tb done" id="b-done" title="Done: copy the lesson and open it in LessonRender (Ctrl+G)"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span class="l">Done</span></button>
+  <button class="tb done solo" id="b-done" title="Done: copy the lesson and open it in LessonRender (Ctrl+G)"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span class="l">Done</span></button>
   <button class="tb" id="b-more" title="More"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
   <span class="sep"></span>
-  <button class="tb" id="b-view" title="View the lesson in LessonRender (Ctrl+E)"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="l">View</span></button>
+  <button class="tb solo" id="b-view" title="View the lesson in LessonRender (Ctrl+E)"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="l">View</span></button>
   <button class="tb" id="b-pv" title="Show or hide the preview"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M13 4v16"/></svg><span class="l">Preview</span></button>
   <button class="tb" id="b-theme" title="Light, mid or dark"><svg class="ic-half" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg><svg class="ic-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><svg class="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
 </header>
 <div class="wrap">
   <main id="edcol"><div class="inner"><div id="issues" hidden></div><div id="list"></div></div></main>
-  <aside id="pvcol" aria-label="Preview"><div class="pvbar">Preview<span class="sp"></span><button class="tb" id="b-pvclose" title="Hide the preview">Hide</button></div><iframe id="pv" title="Lesson preview"></iframe></aside>
+  <aside id="pvcol" aria-label="Preview"><div class="pvbar">Preview<span class="sp"></span><button class="tb" id="b-pvclose" title="Hide the preview">Hide</button></div><p class="pvnote" id="pvnote" role="status" hidden></p><iframe id="pv" title="Lesson preview"></iframe></aside>
 </div>
 <div id="addmenu" class="pop" hidden></div>
 <div id="more" class="pop" hidden>
-  <button data-m="savehtml">Save as HTML…</button>
-  <button data-m="savemd">Save as data.md…</button>
-  <hr>
-  <button data-m="wizard">Create a lesson with the wizard</button>
-  <button data-m="new">Start a new lesson</button>
-  <button data-m="example">Load the example lesson</button>
+  <button class="solo" data-m="savehtml">Save as HTML…</button>
+  <button class="solo" data-m="savemd">Save as data.md…</button>
+  <hr class="solo">
+  <button class="solo" data-m="wizard">Create a lesson with the wizard</button>
+  <button class="solo" data-m="new">Start a new lesson</button>
+  <button class="solo" data-m="example">Load the example lesson</button>
   <button data-m="fixall">Fix all problems that can be fixed</button>
   <hr>
   <button data-m="collapse">Collapse all exercises</button>
@@ -341,9 +345,9 @@ body.dragging .inner{outline:3px dashed var(--accent);outline-offset:-10px}
   <button type="button" class="ib x" aria-label="Close" title="Close">×</button>
   <table><tbody>
     <tr><th colspan="2">Files</th></tr>
-    <tr><td><kbd class="mod">Ctrl</kbd> <kbd>O</kbd></td><td>Open a lesson file</td></tr>
+    <tr class="solo"><td><kbd class="mod">Ctrl</kbd> <kbd>O</kbd></td><td>Open a lesson file</td></tr>
     <tr><td><kbd class="mod">Ctrl</kbd> <kbd>S</kbd></td><td>Save</td></tr>
-    <tr><td><kbd class="mod">Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd></td><td>Save as HTML…</td></tr>
+    <tr class="solo"><td><kbd class="mod">Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd></td><td>Save as HTML…</td></tr>
     <tr><th colspan="2">Editing</th></tr>
     <tr><td><kbd>Double-click</kbd></td><td>Edit a card</td></tr>
     <tr><td><kbd>Esc</kbd><span class="or">or</span><kbd class="mod">Ctrl</kbd> <kbd>Enter</kbd></td><td>Finish editing a card</td></tr>
@@ -352,12 +356,12 @@ body.dragging .inner{outline:3px dashed var(--accent);outline-offset:-10px}
     <tr><td><kbd class="mod">Ctrl</kbd> <kbd>Shift</kbd> <kbd>Z</kbd><span class="or">or</span><kbd class="mod">Ctrl</kbd> <kbd>Y</kbd></td><td>Redo (outside text boxes)</td></tr>
     <tr><td><kbd class="mod">Ctrl</kbd> <kbd>Enter</kbd></td><td>In the Paste window: load the lesson</td></tr>
     <tr><th colspan="2">Lesson and editor</th></tr>
-    <tr><td><kbd class="mod">Ctrl</kbd> <kbd>E</kbd></td><td>View the lesson in LessonRender</td></tr>
-    <tr><td><kbd class="mod">Ctrl</kbd> <kbd>G</kbd></td><td>Done: copy the lesson and open it in LessonRender</td></tr>
+    <tr class="solo"><td><kbd class="mod">Ctrl</kbd> <kbd>E</kbd></td><td>View the lesson in LessonRender</td></tr>
+    <tr class="solo"><td><kbd class="mod">Ctrl</kbd> <kbd>G</kbd></td><td>Done: copy the lesson and open it in LessonRender</td></tr>
     <tr><td><kbd class="mod">Ctrl</kbd> <kbd>K</kbd></td><td>Show or hide these keybindings</td></tr>
     <tr><td><kbd>Esc</kbd></td><td>Close menus and windows</td></tr>
   </tbody></table>
-  <p class="hint">In the lesson, Ctrl+E brings you back here. You can also drop a .md, .txt or saved .html lesson anywhere on the page to open it.</p>
+  <p class="hint solo">In the lesson, Ctrl+E brings you back here. You can also drop a .md, .txt or saved .html lesson anywhere on the page to open it.</p>
 </dialog>
 <input type="file" id="fi" accept=".md,.txt,.markdown,.html,.htm,text/plain,text/markdown,text/html" hidden>
 <input type="file" id="gf" accept=".html,.htm,text/html" hidden>
@@ -1421,7 +1425,7 @@ var EXAMPLE = "---\ntitle: Living on Your Own\nsubtitle: Practical tips for your
     c = IMGC[name] = { state: 'loading', cbs: [cb] };
     function fin(ok, url, w, h) { c.state = ok ? 'ok' : 'missing'; c.url = url; c.w = w; c.h = h; var l = c.cbs; c.cbs = []; l.forEach(function (f) { f(c); }); }
     function tryUrl(url, fail) { var im = new Image(); im.onload = function () { fin(true, url, im.naturalWidth, im.naturalHeight); }; im.onerror = fail; im.src = url; }
-    tryUrl(name, function () {
+    tryUrl(courseFile(name) || name, function () {
       if (!folder || !folder.queryPermission || /^(https?:|data:)/i.test(name)) { fin(false); return; }
       folder.queryPermission({ mode: 'read' }).then(function (p) {
         if (p !== 'granted') throw new Error('permission');
@@ -1746,7 +1750,7 @@ var EXAMPLE = "---\ntitle: Living on Your Own\nsubtitle: Practical tips for your
     pvTimer = setTimeout(function () {
       if (!pvReady || !pvShown() || text === pvLast) return;
       pvLast = text;
-      frame.contentWindow.postMessage({ lr: 'render', text: text.trim() ? text : '---\ntitle: Empty lesson\n---\n', base: lessonBase }, '*');
+      frame.contentWindow.postMessage({ lr: 'render', text: text.trim() ? courseLook(text) : '---\ntitle: Empty lesson\n---\n', base: lessonBase }, '*');
     }, ms == null ? 450 : ms);
   }
   function sendTheme() { if (pvReady) frame.contentWindow.postMessage({ lr: 'theme', mode: root.getAttribute('data-theme') }, '*'); }
@@ -1802,10 +1806,62 @@ var EXAMPLE = "---\ntitle: Living on Your Own\nsubtitle: Practical tips for your
       .catch(function () { toast('Could not open data.md from “' + folder.name + '”.'); });
   }
 
+  /* ================= a lesson of a course =================
+     course-builder.html shows this page inside it and sends a lesson: { lr:'edit', text, course, files, look }.
+     files: the pictures, audio and video of the lesson, by name. look: the course's style and the lesson's main picture, for the preview only.
+     This page answers { lr:'edited', text, close } when you save and { lr:'edit-cancel' } when you leave. The lesson's text never carries these files. */
+  var COURSE = null;
+  function nameKey(n) { try { n = decodeURIComponent(n); } catch (e) {} return String(n).replace(/^\.\//, '').toLowerCase(); }
+  function courseFile(n) { return COURSE && COURSE.url[nameKey(n)] || ''; }
+  function imageLine(L) { for (var i = 1; i < L.length && L[0].trim() === '---' && L[i].trim() !== '---'; i++) if (/^\s*image\s*:/i.test(L[i])) return L[i].replace(/^[^:]*:\s*/, '').trim(); return ''; }
+  function courseLook(t) {
+    if (!COURSE) return t;
+    var L = t.split('\n'), k = COURSE.look, lost = [], pic = imageLine(L), img = pic === COURSE.pic ? k.image : pic, head = [], body = L[0].trim() !== '---';
+    function put(n) {
+      var u = courseFile(n);
+      if (!u && n && !/^([a-z][a-z0-9+.-]*:|[\/\\#?])/i.test(n) && lost.indexOf(n) < 0) lost.push(n);
+      return u || n;
+    }
+    if (img) img = img.replace(/^"?([^"\s]+)"?/, function (_, n) { return put(n); });
+    if (L[0].trim() === '---') {
+      for (var i = 1; i < L.length && L[i].trim() !== '---'; i++) if (!/^\s*(style|image|course)\s*:/i.test(L[i])) head.push(L[i]);
+      if (k.style) head.push('style: ' + k.style); if (k.course) head.push('course: ' + k.course); if (img) head.push('image: ' + img);
+      L = ['---'].concat(head, L.slice(i));
+    }
+    for (var j = 0; j < L.length && !/^\[pack\s/i.test(L[j]); j++) {
+      if (body) L[j] = L[j].replace(/^(\s*\[(?:img|play|link)\s+)([^\s"\]]+)/i, function (_, a, n) { return a + (/link/i.test(a) ? (put(n), n) : put(n)); });
+      else if (j && L[j].trim() === '---') body = true;
+    }
+    var note = $('#pvnote'); note.hidden = !lost.length;
+    note.innerHTML = lost.length ? '<b>' + esc(lost.slice(0, 3).join(', ')) + (lost.length > 3 ? ' and ' + (lost.length - 3) + ' more' : '') + '</b> ' + (lost.length > 1 ? 'aren’t in the course yet, so they' : 'isn’t in the course yet, so it') +
+      ' can’t show here. Save, and then drop ' + (lost.length > 1 ? 'the files' : 'the file') + ' on this lesson in the Course Builder.' : '';
+    return L.join('\n');
+  }
+  function fromCourse(d) {
+    var k = d.look || {}, url = {}, n;
+    if (COURSE) for (n in COURSE.url) URL.revokeObjectURL(COURSE.url[n].replace(/#.*/, ''));
+    for (n in d.files || {}) if (d.files[n] instanceof Blob) url[nameKey(n)] = URL.createObjectURL(d.files[n]) + '#' + n.replace(/^.*\//, '').replace(/[^\w.-]/g, '-');   // the name goes after #, so that LessonRender sees .mp4 or .png
+    COURSE = { url: url, look: k, pic: imageLine(d.text.split('\n')), name: String(k.course || ''), text: d.text };
+    IMGC = {}; document.body.classList.add('in-course');
+    $('#b-cancel').hidden = false; $('#b-save').title = 'Save to the course and close'; $('#b-save .l').textContent = 'Save to the course';
+    savedText = text; loadText(d.text, 'data.md', null); COURSE.text = savedText = text; updateBar(); pvLast = null; schedulePreview(0);
+  }
+  function toCourse(close) {
+    if (openTok) closeEditor(true);
+    if (!text.trim()) { toast('The lesson is empty. Undo, or choose Cancel.'); return; }
+    COURSE.text = savedText = text; updateBar();
+    window.parent.postMessage({ lr: 'edited', text: text, close: close }, '*');
+    if (!close) toast('Saved in the course.');
+  }
+  $('#b-cancel').addEventListener('click', function () {
+    if (openTok) closeEditor(true);
+    if (text === savedText || confirm('Close without saving? Your last changes will be lost.')) window.parent.postMessage({ lr: 'edit-cancel' }, '*');
+  });
+
   /* ================= files ================= */
   function updateBar() {
     var dirty = !!text && text !== savedText;
-    $('#fname').innerHTML = text.trim() ? esc(fileName) + (target ? ' <span class="muted">in “' + esc(target.dir.name) + '”</span>' : '') + (dirty ? '<span class="dot" title="Unsaved changes"></span>' : '') : '';
+    $('#fname').innerHTML = COURSE ? '<span class="muted">' + (COURSE.name ? 'in “' + esc(COURSE.name) + '”' : 'in your course') + '</span>' + (dirty ? '<span class="dot" title="Unsaved changes"></span>' : '') : text.trim() ? esc(fileName) + (target ? ' <span class="muted">in “' + esc(target.dir.name) + '”</span>' : '') + (dirty ? '<span class="dot" title="Unsaved changes"></span>' : '') : '';
     $('#b-undo').disabled = hpos <= 0; $('#b-redo').disabled = hpos >= hist.length - 1;
     var tot = 0, any = false;
     allExs().forEach(function (x) { if (x.head) { var p = pExHead(x.head); if (p && p.min) { tot += +p.min; any = true; } } });
@@ -1815,7 +1871,7 @@ var EXAMPLE = "---\ntitle: Living on Your Own\nsubtitle: Practical tips for your
   function loadText(t, name, handle, asNew) {
     if (text.trim() && text !== savedText && t !== text && !confirm('Replace the lesson you are editing? Your unsaved changes will be lost.')) return false;
     fileName = name || 'data.md'; fileHandle = handle || null; target = null; lessonBase = '';
-    savedText = asNew ? '' : t; lastKey = null;
+    savedText = COURSE ? COURSE.text : asNew ? '' : t; lastKey = null;
     PACKS = {};                             // the games and listenings of the last lesson stay with it
     setText(t, { noHistory: true }); hist = [joinL(lines(), true)]; hpos = 0;
     $('#edcol').scrollTop = 0;
@@ -1845,6 +1901,7 @@ var EXAMPLE = "---\ntitle: Living on Your Own\nsubtitle: Practical tips for your
     try { var t = JSON.parse(m[1]); return typeof t === 'string' ? t : null; } catch (e) { return null; }
   }
   function openFile() {
+    if (COURSE) return;
     if (window.showOpenFilePicker) {
       window.showOpenFilePicker({ startIn: folder || 'documents', types: [{ description: 'Lesson', accept: { 'text/markdown': ['.md', '.markdown'], 'text/plain': ['.txt'], 'text/html': ['.html', '.htm'] } }] })
         .then(function (hs) { var h = hs[0]; return h.getFile().then(function (f) { readFile(f, h); }); })
@@ -1913,6 +1970,7 @@ var EXAMPLE = "---\ntitle: Living on Your Own\nsubtitle: Practical tips for your
   }
   // save(false): Save, to the file it came from. save('html') / save('md'): ask where, in that format.
   function save(as) {
+    if (COURSE) { toCourse(false); return; }
     if (openTok) closeEditor(true);
     if (!text.trim()) { toast('There is no lesson to save yet.'); return; }
     var kind = as || (isHtmlName(fileName) ? 'html' : 'md');
@@ -1935,7 +1993,7 @@ var EXAMPLE = "---\ntitle: Living on Your Own\nsubtitle: Practical tips for your
     }
     downloadAs(kind);
   }
-  $('#b-save').addEventListener('click', function () { save(false); });
+  $('#b-save').addEventListener('click', function () { if (COURSE) toCourse(true); else save(false); });
   function copyText(s) {                       // resolves true when the text is on the clipboard
     function fallback() {
       var ta = document.createElement('textarea'), ok = false, was = document.activeElement; ta.value = s; ta.style.position = 'fixed'; ta.style.opacity = '0';
@@ -1954,6 +2012,7 @@ var EXAMPLE = "---\ntitle: Living on Your Own\nsubtitle: Practical tips for your
      does not pass the lesson to index.html, it can be pasted there. */
   var finishing = false;
   function finish() {
+    if (COURSE) { toCourse(true); return; }
     if (finishing) return;                    // one Done at a time
     if (openTok) closeEditor(true);
     if (!text.trim()) { leaving = true; location.href = 'index.html'; return; }
@@ -1969,6 +2028,7 @@ var EXAMPLE = "---\ntitle: Living on Your Own\nsubtitle: Practical tips for your
 
   /* View: hand the lesson to index.html (same folder), which shows it instead of data.md */
   function viewLesson(copied, snap) {          // copied: Done also put the lesson on the clipboard
+    if (COURSE) return;
     if (openTok) closeEditor(true);
     var tx = typeof snap === 'string' ? snap : text;
     var id = Math.random().toString(36).slice(2, 10);
@@ -2025,7 +2085,9 @@ var EXAMPLE = "---\ntitle: Living on Your Own\nsubtitle: Practical tips for your
   document.addEventListener('dragover', function (e) { e.preventDefault(); });
   document.addEventListener('drop', function (e) {
     e.preventDefault(); dragN = 0; document.body.classList.remove('dragging');
-    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) readFile(f, null);
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (!f) return;
+    if (COURSE && !/\.(md|txt|markdown|html?)$/i.test(f.name)) { toast('Pictures, audio and video go on the lesson, in the Course Builder.', false, 5000); return; }
+    readFile(f, null);
   });
 
   /* theme, keys, toast */
@@ -2079,6 +2141,13 @@ var EXAMPLE = "---\ntitle: Living on Your Own\nsubtitle: Practical tips for your
     if (d && ho && ho.from && ho.from.file) target = { dir: d, file: ho.from.file };
     updateBar(); if (!text.trim()) renderList();
   });
+  // Inside the Course Builder: only a page of the same website, or of the same computer, can send a lesson
+  if (window.parent !== window) {
+    window.addEventListener('message', function (e) {
+      if (e.source === window.parent && (e.origin === location.origin || location.protocol === 'file:') && e.data && e.data.lr === 'edit' && typeof e.data.text === 'string') fromCourse(e.data);
+    });
+    window.parent.postMessage({ lr: 'editor-ready' }, '*');
+  }
   window.LREditor = { getText: function () { return text; }, load: function (t) { loadText(t, 'data.md', null, true); }, lint: function () { return issues; } };
 })();
 </script>

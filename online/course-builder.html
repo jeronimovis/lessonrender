@@ -84,6 +84,12 @@ h2{font-size:41px;line-height:1}
 .lnk{display:inline-flex;align-items:center;min-height:44px;padding:0;background:none;border:0;color:inherit;font:600 15px/1.4 var(--sans);letter-spacing:-.02em;text-align:left;text-decoration:underline 1px;text-underline-offset:.36em;cursor:pointer;white-space:nowrap}
 .lnk:hover{text-decoration-thickness:3px}
 
+/* ---------- Help, after the light and dark switch ---------- */
+.help{display:grid;place-items:center;width:44px;height:44px;margin:0 -10px 0 -8px;border-radius:50%;color:inherit}
+.tools:has(.help) .theme{margin-left:auto}      /* on phones the two stay together, on the right */
+.help:hover{background:var(--nk);color:var(--neon)}
+.help svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
 /* ---------- Fields ---------- */
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px 24px;align-content:start}
 .full{grid-column:1/-1}
@@ -268,6 +274,13 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
   .finish .wrap{padding:56px 28px}
 }
 @media (prefers-reduced-motion:reduce){.colours i{transition:none}.th .busy{animation:none}}
+
+/* ---------- The lesson editor, over the course ---------- */
+#edit{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border:0;overflow:hidden}
+#edit iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0}
+#edit.on iframe{opacity:1}
+#editMsg{position:relative;z-index:1;display:grid;gap:18px;justify-items:start;max-width:440px;margin:32vh auto 0;padding:0 24px;font-weight:600;font-size:19px;line-height:1.4;letter-spacing:-.02em}
+#edit.on #editMsg{display:none}
 </style>
 </head>
 <body>
@@ -286,6 +299,9 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
       <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z"/></svg>
       <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
     </button>
+    <a class="help" id="help" href="https://jeronimovis.github.io/lessonrender/assets/CourseBuilder-reference.html" target="_blank" rel="noopener" aria-label="Help: how the Course Builder works" title="Help: how the Course Builder works">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.6a2.4 2.4 0 1 1 3.5 2.3c-.8.4-1.2.9-1.2 1.7"/><path d="M12 16.4v.1"/></svg>
+    </a>
   </div>
   <h1>Course<br>Builder</h1>
   <p class="dek">Puts your LessonRender lessons in order and makes one folder for your website.</p>
@@ -349,6 +365,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
     <p class="hint" id="mix"></p>
     <div class="stagebar"><h3 id="stageName">Preview</h3><div>
       <button class="lnk" id="toCourse" type="button" hidden>← Course page</button>
+      <button class="lnk" id="editThis" type="button" hidden>Edit this lesson</button>
       <button class="lnk" id="wide" type="button" aria-pressed="true">Computer</button>
       <button class="lnk" id="phone" type="button" aria-pressed="false">Phone</button>
       <button class="lnk" id="full" type="button">Full screen</button>
@@ -378,6 +395,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 <footer class="foot wrap"><span>Keep the zip: it is also your project. Drop it here to go on working on the course.</span><a href="wizard.html">Make a lesson in the wizard</a><a href="editor.html">Change a lesson in the editor</a></footer>
 
 <dialog id="dlg" aria-labelledby="dlgT"></dialog>
+<dialog id="edit" aria-label="Lesson editor"><div id="editMsg" role="status"></div></dialog>
 
 <!-- The course page: its own styles and script. The rest comes from LessonRender's index.html -->
 <script type="text/plain" id="home-css">
@@ -784,6 +802,9 @@ document.addEventListener("keydown", e => {
 });
 if (/Mac/.test(navigator.platform)) $("colourKey").textContent = "⌥T";
 setColour(store.get("colour", "yellow"));
+// Help opens the reference on the LessonRender website, so it works from any copy of this page. From another address, the colour and the mode go in the link
+$("help").addEventListener("pointerdown", helpLink); $("help").addEventListener("focus", helpLink);
+function helpLink(){ const a = $("help"), d = document.documentElement.dataset, u = new URL(a.href); if (u.origin !== location.origin) { u.search = "?mode=" + d.theme + "&colour=" + d.colour; a.href = u; } }
 
 /* ================= LESSONRENDER =================
    The course page takes its styles and its opening from LessonRender's index.html, and every lesson folder gets a copy of it.
@@ -1283,6 +1304,16 @@ function namePics(x){                                                       // i
   let n = 0; x.pics.forEach(p => { if (p.name || !p.blob || p.role !== "in" && p !== coverOf(x)) return; let f; do { n++; f = "image" + n + "." + (EXT[p.blob.type] || "jpg"); } while ([...used].some(u => u.replace(/\.\w+$/, "") === "image" + n)); used.add(f); p.name = f; });
 }
 const withCredit = (cap, credit) => [cap, oneLine(credit).replace(/"/g, "”")].filter(Boolean).join(" · ");
+// The pictures inside the lesson: their file name and, at the end of the caption, their credit
+function captions(L, x, show){
+  bodyLines(L, (line, i) => {
+    const m = line.match(IMG); if (!m) return;
+    const src = firstWord(m[2]), p = x.pics.find(p => p.role === "in" && p.src === src); if (!p) return;
+    const cap = withCredit(splitCredit(quotedIn(m[2])).cap, p.credit); let a = m[2].replace(src, () => show(p));
+    a = /"[^"]*"/.test(a) ? a.replace(/"[^"]*"/, () => '"' + cap + '"') : cap ? a.trim() + ' "' + cap + '"' : a;
+    L[i] = m[1] + a.replace(/\s*""/, "") + m[3];
+  });
+}
 function lessonText(x, o){                                                  // o: {pic(p), home, prev, next}
   const L = linesOf(x.text), v = heads(L), hero = coverOf(x), show = p => p.blob && o.pic(p) || (p.role === "video" ? p.url : p.src || p.url);
   const want = {title:x.title, style:course.style || "classic", image:hero && show(hero) ? show(hero) + (hero.at !== 50 ? " " + hero.at + "%" : "") : ""};
@@ -1292,13 +1323,7 @@ function lessonText(x, o){                                                  // o
   const go = (f, y) => y ? f + ' "' + oneLine(plain(y.title)) + '"' : "";
   want.home = "../../index.html"; want.prev = o.prev ? go("../" + o.prev.folder + "/index.html", o.prev) : ""; want.next = o.next ? go("../" + o.next.folder + "/index.html", o.next) : "";
   setHeads(L, want);
-  bodyLines(L, (line, i) => {
-    const m = line.match(IMG); if (!m) return;
-    const src = firstWord(m[2]), p = x.pics.find(p => p.role === "in" && p.src === src); if (!p) return;
-    const cap = withCredit(splitCredit(quotedIn(m[2])).cap, p.credit); let a = m[2].replace(src, () => show(p));
-    a = /"[^"]*"/.test(a) ? a.replace(/"[^"]*"/, () => '"' + cap + '"') : cap ? a.trim() + ' "' + cap + '"' : a;
-    L[i] = m[1] + a.replace(/\s*""/, "") + m[3];
-  });
+  captions(L, x, show);
   return L.join("\n");
 }
 async function build(){
@@ -1362,7 +1387,7 @@ function rowHtml(x, i){
   const c = coverOf(x), miss = missing(x), n = items.slice(0, i + 1).filter(y => y.kind === "lesson").length;
   let h = '<li class="it' + (x.soon ? " soon" : "") + '" data-id="' + x.id + '">' + move + '<span class="no">' + n + '</span><div class="thb">' + thumbHtml(c, 'data-act="cover"', x.cover === "none" ? "No picture" : "Drop a picture") + '</div><div class="main">' +
     field("title", "Title", "Title of the lesson") + field("desc", "Add a description", "Description") + (course.small ? field("more", "Add small text", "Small text") : "") +
-    '<div class="acts">' + (x.text ? '<button type="button" class="lnk" data-act="tiles" aria-expanded="' + x.open + '">' + (x.open ? "Close the pictures" : "Pictures (" + x.pics.filter(p => p.role !== "list").length + ")") + '</button><button type="button" class="lnk" data-act="look">Preview</button>' : "") + soon +
+    '<div class="acts">' + (x.text ? '<button type="button" class="lnk" data-act="tiles" aria-expanded="' + x.open + '">' + (x.open ? "Close the pictures" : "Pictures (" + x.pics.filter(p => p.role !== "list").length + ")") + '</button><button type="button" class="lnk" data-act="edit">Edit</button><button type="button" class="lnk" data-act="look">Preview</button>' : "") + soon +
       '<button type="button" class="lnk" data-act="file">' + (x.text ? "Replace the file" : "Add the lesson") + "</button>" + del + "</div>" +
     (miss.length ? '<p class="miss">Missing: ' + esc(miss.join(", ")) + ". Drop " + (miss.length > 1 ? "them" : "it") + " here.</p>" : "") + "</div>";
   if (x.open && x.text) {
@@ -1422,6 +1447,7 @@ $("list").addEventListener("click", e => {
   else if (a === "soon") { x.soon = !x.soon; if (x.kind === "lesson" && !x.text && !x.soon) { x.soon = true; say("Add the lesson's file first, then it opens for students."); } changed(); }
   else if (a === "del") { if (confirm("Remove “" + (oneLine(x.title) || "this section") + "” from the course?")) { items.splice(i, 1); changed(); } }
   else if (a === "tiles") { x.open = !x.open; show(); }
+  else if (a === "edit") openEditor(x);
   else if (a === "look") { goPreview(x); $("stageName").scrollIntoView({behavior:"smooth", block:"start"}); }
   else if (a === "file") pick(".md,.txt,.markdown,.html,.zip", async fs => replaceLesson(x, [...fs].map(f => ({path:f.name, blob:f}))));
   else if (a === "star") { x.cover = p.id; changed(); }
@@ -1530,9 +1556,9 @@ function previewText(){
   shot.clear(); let n = 0; const give = (p, dir) => { if (!p || !p.thumb) return p && p.state === "fail" ? p.url : ""; const k = "pic" + (++n) + ".jpg"; shot.set((dir || "") + k, p.thumb); return k; };
   return writeCourse({pic:p => give(p), cover:x => give(coverOf(x), x.soon ? "" : "lessons/" + x.id + "/"), folder:x => "lessons/" + x.id});
 }
-function startPreview(){ ready = false; sent = ""; at = "home"; jump = true; frame.srcdoc = homePage("---\ntitle: Course\n---\n"); $("toCourse").hidden = true; $("stageName").textContent = "Preview"; }
+function startPreview(){ ready = false; sent = ""; at = "home"; jump = true; frame.srcdoc = homePage("---\ntitle: Course\n---\n"); $("toCourse").hidden = $("editThis").hidden = true; $("stageName").textContent = "Preview"; }
 function goPreview(x){
-  at = x.id; ready = false; sent = ""; jump = true; $("toCourse").hidden = false; $("stageName").textContent = "Preview: " + oneLine(x.title);
+  at = x.id; ready = false; sent = ""; jump = true; $("toCourse").hidden = $("editThis").hidden = false; $("stageName").textContent = "Preview: " + oneLine(x.title);
   frame.srcdoc = ENGINE.replace("</body>", () => "<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('#crs,.cnav a');if(a){e.preventDefault();e.stopPropagation();parent.postMessage({lr:'goto',to:a.getAttribute('href')},'*')}},true)<\/script></body>");
 }
 function preview(){ clearTimeout(timer); timer = setTimeout(sendPreview, 140); }
@@ -1543,7 +1569,8 @@ function sendPreview(){
   else {
     const x = items.find(x => x.id === at); if (!x || !x.text) { startPreview(); return; }
     const L = openLessons(), i = L.indexOf(x), as = y => y && {title:y.title, folder:y.id};
-    m = {lr:"render", course:true, text:lessonText(x, {pic:p => p.thumb, prev:as(L[i - 1]), next:i < 0 ? null : as(L[i + 1])}).replace(/^\[teacher\b[^\]]*\][\s\S]*?\[\/teacher\][ \t]*$/gim, "")};   // as students see it
+    m = {lr:"render", course:true, text:lessonText(x, {pic:p => p.thumb, prev:as(L[i - 1]), next:i < 0 ? null : as(L[i + 1])}).replace(/^\[teacher\b[^\]]*\][\s\S]*?\[\/teacher\][ \t]*$/gim, "")   // as students see it
+      .replace(/^(\s*\[play\s+)([^\s"\]]+)/gim, (all, a, n) => { const b = !remote(n) && fileOf(x, n); return b ? a + mediaUrl(b, n) : all; })};
   }
   const s = JSON.stringify(m); if (s === sent) return; sent = s; jump = false;
   frame.contentWindow.postMessage(m, "*");
@@ -1553,7 +1580,48 @@ window.addEventListener("message", e => {
   if (d.lr === "course-ready" || d.lr === "ready") { ready = true; sendPreview(); }
   else if (d.lr === "goto") { const m = String(d.to).match(/\bi\d+\b/), x = m && items.find(x => x.id === m[0]); x ? goPreview(x) : startPreview(); }
 });
-$("toCourse").onclick = startPreview;
+$("toCourse").onclick = startPreview; $("editThis").onclick = () => { const x = items.find(x => x.id === at); if (x) openEditor(x); };
+const media = new WeakMap(), mediaUrl = (b, name) => { if (!media.has(b)) media.set(b, URL.createObjectURL(b)); return media.get(b) + "#" + baseOf(name).replace(/[^\w.-]/g, "-"); };   // audio and video of the lesson, for the preview
+
+/* ================= EDITING A LESSON =================
+   editor.html, next to this page, opens over the course. It gets the lesson with its files and sends the text back. See “a lesson of a course” in editor.html. */
+let editing = null, editTimer = 0;
+function openEditor(x){
+  const L = linesOf(x.text), files = {}, c = coverOf(x), hero = x.pics.find(p => p.role === "hero");
+  setHeads(L, {title:x.title, ...(hero ? {image:hero.src + (hero.at !== 50 ? " " + hero.at + "%" : "")} : {})});
+  captions(L, x, p => p.src);                                               // with the credits as they are now in the course
+  for (const [n, b] of x.files) files[n] = b;
+  x.pics.forEach(p => { if (p.blob && p.src && p.role !== "video") files[p.src] = p.blob; });
+  const main = c && c.blob ? "main-picture." + (EXT[c.blob.type] || "jpg") : ""; if (main) files[main] = c.blob;
+  editing = {x, image:heads(L).image || "", msg:{lr:"edit", text:L.join("\n"), files, look:{style:course.style || "classic", course:oneLine(plain(course.title)), image:main ? main + " " + c.at + "%" : ""}}};
+  const f = document.createElement("iframe"); f.title = "Lesson editor"; f.src = "editor.html"; f.allow = "clipboard-write; fullscreen";
+  $("edit").querySelectorAll("iframe").forEach(o => o.remove()); $("editMsg").textContent = "Opening the editor…"; $("edit").classList.remove("on"); $("edit").append(f);
+  if (!$("edit").open) $("edit").showModal();
+  clearTimeout(editTimer); editTimer = setTimeout(() => {
+    $("editMsg").innerHTML = '<p><b>The editor didn’t open.</b> It needs the file editor.html, from the same version as this page and in the same folder.</p><button class="btn" type="button">Close</button>'; $("editMsg").querySelector("button").onclick = closeEditor;
+  }, 9000);
+}
+function closeEditor(){
+  clearTimeout(editTimer); const id = editing && editing.x.id; editing = null; $("edit").querySelectorAll("iframe").forEach(o => o.remove()); if ($("edit").open) $("edit").close();
+  const b = id && $("list").querySelector('li[data-id="' + id + '"] [data-act="edit"]'); if (b) b.focus({preventScroll:true});
+}
+$("edit").addEventListener("cancel", e => e.preventDefault());              // Esc belongs to the editor
+async function fromEditor(text){
+  const x = editing.x, was = readLesson(x.text), auto = x.desc === was.desc, before = editing.image;
+  await replaceLesson(x, [{path:"data.md", blob:new Blob([text])}]);
+  const now = readLesson(text), hero = x.pics.find(p => p.role === "hero"), image = heads(linesOf(x.text)).image || "";
+  if (auto) x.desc = now.desc;                                              // a description you wrote stays; one that came from the lesson follows it
+  if (image !== before && hero) {                                           // a picture chosen in the editor is the last one chosen
+    x.cover = hero.id; const same = x.pics.find(p => p !== hero && p.src === hero.src && p.credit); if (same && !hero.credit) Object.assign(hero, {credit:same.credit, perm:same.perm});
+  }
+  if (editing) editing.image = image; changed();
+}
+window.addEventListener("message", e => {
+  const f = $("edit").querySelector("iframe"); if (!editing || !f || e.source !== f.contentWindow || !e.data) return; const d = e.data;
+  if (d.lr === "editor-ready") { clearTimeout(editTimer); $("editMsg").textContent = ""; $("edit").classList.add("on"); f.contentWindow.postMessage(editing.msg, "*"); f.focus(); }
+  else if (d.lr === "edited" && typeof d.text === "string") { const t = d.text; if (d.close) { fromEditor(t).then(closeEditor); } else fromEditor(t); }
+  else if (d.lr === "edit-cancel") closeEditor();
+});
 function fit(){                                                             // the computer view is 1280 pixels wide, made smaller to fit
   const s = $("stage"), phone = s.classList.contains("phone"), W = s.clientWidth, H = s.clientHeight, w = document.fullscreenElement === s ? W : phone ? 390 : Math.max(1280, W), k = W / w;
   frame.style.width = w + "px"; frame.style.height = Math.ceil(H / k) + "px"; frame.style.transform = k === 1 ? "" : "scale(" + k + ")";
