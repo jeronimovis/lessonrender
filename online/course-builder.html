@@ -322,7 +322,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
   <div class="side">
     <span class="num" aria-hidden="true">2</span>
     <h2>Opening</h2>
-    <p class="lede">The top of the course page. Only the title is needed.</p>
+    <p class="lede">The top of the course page, and your name at the bottom. Only the title is needed.</p>
   </div>
   <div class="grid" id="opening">
     <label class="f full"><span>Title</span><input data-c="title" placeholder="English for Architects"></label>
@@ -333,6 +333,8 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
     <label class="f"><span>Level <em>· optional</em></span><input data-c="level"></label>
     <div><label class="f"><span>Picture <em>· optional</em></span></label><button class="th" id="coursePic" type="button" style="width:220px"></button></div>
     <label class="check" style="align-self:end"><input type="checkbox" data-c="named"> Show the course's name above each lesson's title</label>
+    <label class="f"><span>Course by <em>· at the bottom of the page</em></span><input data-c="by" placeholder="Your name or your school" autocomplete="name"></label>
+    <label class="f"><span>Your link <em>· optional</em></span><input data-c="link" inputmode="url" placeholder="your-website.com" spellcheck="false" autocomplete="url"></label>
   </div>
 </section>
 
@@ -405,6 +407,11 @@ a.c-l:hover .c-pic img{transform:scale(1.035)}
 .c-sec h2 + .c-soon{margin:14px 0 0}
 div.c-l h3,div.c-l .ex-num{opacity:.62}
 div.c-l .c-pic{opacity:.55}
+.by{margin:44px 0 0;font-family:var(--ui);font-size:15.5px;line-height:1.5;color:var(--muted);text-align:center;overflow-wrap:anywhere}
+.by b,.by a{font-weight:600;color:var(--ink)}
+.by a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.by a:hover{text-decoration-thickness:2px}
+.by + .made{margin-top:12px}
 .c-cred{padding:0;margin:12px 0 0;list-style:none;font-family:var(--ui);font-size:14.5px;line-height:1.6}
 @media (prefers-reduced-motion:reduce){.c-pic img{transition:none}}
 @media (max-width:760px){.c-l{grid-template-columns:56px minmax(0,1fr) 168px;grid-column-gap:20px}.nopics .c-l{grid-template-columns:56px minmax(0,1fr)}:root .course .c-l .ex-num{font-size:40px}}
@@ -571,8 +578,20 @@ a.c-l:hover h3 span{background:var(--neon);color:var(--neon-ink);box-decoration-
   var MAP = {};                             // the builder's preview: file name -> picture in memory
   function url(u) { u = String(u || ''); if (MAP[u]) return MAP[u]; return /^https?:/i.test(u) || (!/^[^\/?#]*:/.test(u) && !/^[\/\\]{2}/.test(u)) ? u : ''; }
 
+  // The author's link: a web address, with or without https://, or an e-mail address. Anything else is refused.
+  function site(u) {
+    u = String(u || '').trim();
+    if (/^https?:\/\/\S+$/i.test(u)) return u;
+    if (/^[^\s@:\/?#]+@[\w-]+(\.[\w-]+)+$/.test(u)) return 'mailto:' + u;
+    return /^[\w-]+(\.[\w-]+)+([\/?#]\S*)?$/.test(u) ? 'https://' + u : '';
+  }
+  function byLine(by, link) {
+    var to = site(link), name = by ? rich(by) : to ? esc(to.replace(/^(https?:\/\/|mailto:)(www\.)?/i, '').replace(/\/$/, '')) : '';
+    return name ? '<p class="by">Course by ' + (to ? '<a href="' + esc(to) + '" target="_blank" rel="noopener">' + name + '</a>' : '<b>' + name + '</b>') + '</p>' : '';
+  }
+
   /* ---------- course.md ----------
-     A header between --- lines: title, subtitle, label, level, intro, meta, image, style.
+     A header between --- lines: title, subtitle, label, level, intro, meta, image, style, by, link.
      # Section      [soon] at the end of the line for a section that comes later
      [lesson lessons/01-name cover.jpg "Title"]        the picture is optional and is in the lesson's folder
      [soon picture.jpg "Title"]                        a lesson that comes later: no link
@@ -648,7 +667,7 @@ a.c-l:hover h3 span{background:var(--neon);color:var(--neon-ink);box-decoration-
     nav.innerHTML = named.length > 1 ? named.join('') : '';
     if (meta.credit) creds.unshift(title + '|' + meta.credit);
     foot.innerHTML = (creds.length ? '<details class="fold"><summary>Picture credits</summary><ul class="c-cred">' + creds.map(function (c) { var k = c.lastIndexOf('|'); return '<li><b>' + rich(c.slice(0, k)) + '</b> · ' + rich(c.slice(k + 1)) + '</li>'; }).join('') + '</ul></details>' : '') +
-      '<p class="made">' + LOGO_MARK + 'Made with LessonRender</p>';
+      byLine(meta.by, meta.link) + '<p class="made">' + LOGO_MARK + 'Made with LessonRender</p>';
     fitTitle(); navFade();
   }
 
@@ -840,7 +859,7 @@ function splitCredit(c){ const m = String(c || "").match(CRED); return m ? {cap:
 let uid = 0, course, items, dirty = false, pending = new Set();
 // One picture. url: where it came from. blob: the file. name: its name in the lesson folder, once it has one. perm: "", asked, yes, free, own
 const newPic = o => Object.assign({id:"p" + (++uid), role:"", src:"", url:"", page:"", site:"", blob:null, name:"", credit:"", perm:"", state:"", why:"", at:50, thumb:""}, o);
-const fresh = () => ({title:"", subtitle:"", intro:"", meta:"", label:"", level:"", style:"", named:true, small:true, pic:null, folder:""});
+const fresh = () => ({title:"", subtitle:"", intro:"", meta:"", label:"", level:"", by:"", link:"", style:"", named:true, small:true, pic:null, folder:""});
 course = fresh(); items = [];
 
 function readLesson(text, files){
@@ -1154,7 +1173,7 @@ function common(){ const n = {}; items.forEach(x => { if (x.text) n[x.own] = (n[
 /* ================= course.md: WRITING AND READING ================= */
 const safeDesc = d => String(d || "").split("\n").map(l => l.trim().replace(/^(#|\[|credit:|more:)+/i, "")).filter(Boolean).join("\n\n");
 function writeCourse(names){                                               // names(pic or lesson) gives the file names
-  const h = {title:course.title || "Course", subtitle:course.subtitle, label:course.label, level:course.level, intro:course.intro, meta:course.meta, style:course.style || "classic"};
+  const h = {title:course.title || "Course", subtitle:course.subtitle, label:course.label, level:course.level, intro:course.intro, meta:course.meta, by:course.by, link:course.link, style:course.style || "classic"};
   if (course.pic && course.pic.blob) { h.image = names.pic(course.pic) + (course.pic.at !== 50 ? " " + course.pic.at + "%" : ""); h.credit = course.pic.credit; }
   const out = ["---", ...Object.keys(h).filter(k => oneLine(h[k])).map(k => k + ": " + oneLine(h[k])), "---", ""];
   items.forEach(x => {
@@ -1191,7 +1210,7 @@ async function openCourse(all, c){
   if (nf) try { notes = JSON.parse(await nf.blob.text()); } catch(e){}
   const put = (p, n) => { if (n) ["url", "page", "site", "perm", "credit"].forEach(k => { if (n[k] != null) p[k] = n[k]; }); if (p.role === "video") p.frame = +(p.url.match(/[a-z](\d)\.jpg$/) || [])[1] || 0; return p; };
   course = Object.assign(fresh(), notes.course || {}); items = []; let soon = 0; const lost = [];
-  ["title", "subtitle", "intro", "meta", "label", "level"].forEach(k => course[k] = C.meta[k] || "");
+  ["title", "subtitle", "intro", "meta", "label", "level", "by", "link"].forEach(k => course[k] = C.meta[k] || "");
   course.style = styleId(C.meta.style); course.folder = root.split("/").filter(Boolean).pop() || course.folder || ""; course.pic = null;
   const h = heroOf(C.meta.image);
   if (h && at.get(root + h.src)) course.pic = put(newPic({role:"course", at:h.at, blob:at.get(root + h.src), state:"ok", credit:C.meta.credit || ""}), notes.coursePic);
