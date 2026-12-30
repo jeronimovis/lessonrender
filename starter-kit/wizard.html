@@ -266,7 +266,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.55 var(--mono);lette
     <p class="lede">Empty boxes are fine: the AI will use its defaults and tell you.</p></div>
   <div class="body grid">
     <label class="f full" data-for="youtube"><span>Video link</span>
-      <div class="inrow"><input id="link" type="url" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off">
+      <div class="inrow"><input id="link" type="url" inputmode="text" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off">
       <a class="btn ghost" id="ytBtn" href="https://www.youtube.com/" target="_blank" rel="noopener">Open YouTube ↗</a></div></label>
 
     <label class="f full" data-for="audio"><span>File name</span>
@@ -740,6 +740,14 @@ function videoId(url){
   const m = (url || "").match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live)\/)([\w-]{11})/);
   return m ? m[1] : "";
 }
+/* The button next to the link: a link opens the video, words search YouTube */
+function youtubeTarget(text){
+  const t = (text || "").trim();
+  if (!t) return {href:"https://www.youtube.com/", label:"Open YouTube ↗"};
+  if (/^https?:\/\//i.test(t)) return {href:t, label:"Open video ↗"};
+  if (/^(?:[\w-]+\.)*(?:youtube\.com|youtu\.be)\/\S+$/i.test(t)) return {href:"https://" + t, label:"Open video ↗"};
+  return {href:"https://www.youtube.com/results?search_query=" + encodeURIComponent(t), label:"Search YouTube ↗"};
+}
 function setTranscript(raw, quiet){
   const r = tidyTranscript(raw);
   $("tr").value = r.text; store.set("tr", r.text); refresh();
@@ -780,8 +788,9 @@ function renderChecks(){
 
 function refresh(){
   const c = choices();
-  $("ytBtn").href = /^https?:\/\//i.test(c.link) ? c.link : "https://www.youtube.com/";
-  $("ytBtn").textContent = /^https?:\/\//i.test(c.link) ? "Open video ↗" : "Open YouTube ↗";
+  const yt = youtubeTarget(c.link);
+  $("ytBtn").href = yt.href;
+  $("ytBtn").textContent = yt.label;
   const id = videoId(c.link);
   $("trOpen").href = id ? "https://youtubetotranscript.com/transcript?v=" + id : "#";
   $("trTactiq").href = id ? "https://tactiq.io/tools/run/youtube_transcript?yt=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id) : "https://tactiq.io/tools/youtube-transcript";
@@ -824,6 +833,10 @@ $("trFile").onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   setTranscript(await f.text()); e.target.value = "";
 };
+$("link").addEventListener("keydown", e => {
+  if (e.key !== "Enter" || e.isComposing || !$("link").value.trim()) return;
+  e.preventDefault(); refresh(); $("ytBtn").click();
+});
 $("trTactiq").onclick = e => {
   if (!$("link").value.trim()){ e.preventDefault(); requireField("link", "Paste the YouTube link first."); }
 };
@@ -869,7 +882,7 @@ $("copyFinal").onclick = () => {
   if (path === "youtube" && !requireField("link", "Paste the YouTube link in step 1 first.")) return;
   if (path === "audio" && !requireField("file", "Write the file name in step 1 first.")) return;
   copy(finalPrompt(path, choices(), sourceText()), $("copyFinal"), "Copied · attach SKILL.md and paste")
-    .then(ok => { if (ok) $("copyFinal").closest("li").classList.add("done"); });
+    .then(ok => { if (ok) { $("copyFinal").closest("li").classList.add("done"); window.umami?.track('lessonrender-prompt'); } });
   if (path === "materials" && !$("mat").value.trim()) toast("No text pasted: remember to attach your files.");
 };
 
