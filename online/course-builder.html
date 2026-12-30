@@ -282,6 +282,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 #editMsg{position:relative;z-index:1;display:grid;gap:18px;justify-items:start;max-width:440px;margin:32vh auto 0;padding:0 24px;font-weight:600;font-size:19px;line-height:1.4;letter-spacing:-.02em}
 #edit.on #editMsg{display:none}
 </style>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="3b6162e0-f244-4a9e-94c4-9623dac773ef" data-domains="jeronimov.org,www.jeronimov.org,jeronimovis.github.io" data-exclude-search="true" data-exclude-hash="true"></script>
 </head>
 <body>
 <header class="hero neon"><div class="wrap">
@@ -816,7 +817,7 @@ async function loadEngine(){
   BUILTIN = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate"))).text();
   ENGINE = BUILTIN; engineFrom = "kept in this page";
   if (/^http/.test(location.protocol)) try {
-    const r = await fetch("index.html", {cache:"no-cache"}), t = r.ok ? await r.text() : "";
+    const r = await fetch("index.html", {cache:"no-cache"}), t = r.ok ? (await r.text()).replace(/(?:<script>function umamiCleanTitle.*?<\/script>\s*)?<script [^>]*data-website-id=[^>]*><\/script>\r?\n?/, "") : "";   // without the website's Umami tag
     if (isEngine(t)) { ENGINE = t; engineFrom = "next to this page"; }
   } catch(e){}
 }
@@ -1366,6 +1367,7 @@ $("save").onclick = async () => {
   const b = $("save"); b.disabled = true; b.textContent = pending.size ? "Saving the pictures…" : "Making the zip…";
   try {
     const {zip} = await build(), a = document.createElement("a"); a.href = URL.createObjectURL(zip); a.download = courseFolder() + ".zip"; document.body.append(a); a.click(); a.remove();
+    window.umami?.track('coursebuilder-export');
     setTimeout(() => URL.revokeObjectURL(a.href), 60000); dirty = false;
   } catch(e) { say("The zip couldn't be made: " + esc(e.message)); $("msg").scrollIntoView({block:"center"}); }
   b.disabled = false; b.textContent = "Download the course"; show();

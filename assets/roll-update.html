@@ -325,6 +325,8 @@ async function lessonFolders(path = "lessons"){
 
 /* ================= COMPARING ================= */
 const text = f => new TextDecoder().decode(f.bytes);
+/* The website's pages have the Umami tag. The starter kits people download don't: this takes it out */
+const noTracker = f => { const t = /\.html$/i.test(f.path) ? text(f) : "", u = t.replace(/(?:<script>function umamiCleanTitle.*?<\/script>\s*)?<script [^>]*data-website-id=[^>]*><\/script>\r?\n?/, ""); return u === t ? f : { ...f, bytes:new TextEncoder().encode(u) }; };
 const equal = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 const isText = p => /\.(html?|md|txt|css|js|json|svg)$/i.test(p);
 const toLF = b => b.filter((v, i) => !(v === 13 && b[i + 1] === 10));
@@ -388,7 +390,7 @@ async function scan(){
         for (const d of dirs) {
           if (!await folderOrNull(d)) continue;
           const path = d + "/" + split(from)[1], old = await read(path);
-          if (old || t.add) rows.push(makeRow(path, src, old, p.kind, trouble));
+          if (old || t.add) rows.push(makeRow(path, d === "starter-kit" ? noTracker(src) : src, old, p.kind, trouble));
         }
       }
     }
@@ -399,7 +401,7 @@ async function scan(){
     const old = await read(x.zip);
     let entries = null;
     if (old) try { entries = unzipList(old.bytes); } catch(e){}
-    k.push({ path:x.zip, dir:x.dir, exists:!!old, entries, files:await allFiles(x.dir), trouble:bad.has(x.dir) });
+    k.push({ path:x.zip, dir:x.dir, exists:!!old, entries, files:(await allFiles(x.dir)).map(noTracker), trouble:bad.has(x.dir) });
   }
   groups = g; kits = k; notes = n;
   [...g.flatMap(x => x.rows)].forEach(r => { if (r.state === "same") failed.delete(r.path); });
@@ -549,7 +551,7 @@ async function run(){
       say(k.path);
       if ([...failed.keys()].some(p => p.startsWith(k.dir + "/"))) { failed.set(k.path, "It waits until every file in " + k.dir + " is updated."); continue; }
       try {
-        const files = await allFiles(k.dir), zip = await makeZip(files), list = unzipList(zip);
+        const files = (await allFiles(k.dir)).map(noTracker), zip = await makeZip(files), list = unzipList(zip);
         if (list.size !== files.length) throw new Error("The zip came out incomplete.");
         await write(k.path, zip); done.add(k.path);
       } catch(e){ failed.set(k.path, reason(e)); }

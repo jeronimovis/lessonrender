@@ -229,6 +229,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.55 var(--mono);lette
 }
 @media (prefers-reduced-motion:reduce){.toast,.colours i{transition:none}}
 </style>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="3b6162e0-f244-4a9e-94c4-9623dac773ef" data-domains="jeronimov.org,www.jeronimov.org,jeronimovis.github.io" data-exclude-search="true" data-exclude-hash="true"></script>
 </head>
 <body>
 <header class="hero neon"><div class="wrap">
@@ -869,7 +870,7 @@ $("copyFinal").onclick = () => {
   if (path === "youtube" && !requireField("link", "Paste the YouTube link in step 1 first.")) return;
   if (path === "audio" && !requireField("file", "Write the file name in step 1 first.")) return;
   copy(finalPrompt(path, choices(), sourceText()), $("copyFinal"), "Copied · attach SKILL.md and paste")
-    .then(ok => { if (ok) $("copyFinal").closest("li").classList.add("done"); });
+    .then(ok => { if (ok) { $("copyFinal").closest("li").classList.add("done"); window.umami?.track('lessonrender-prompt'); } });
   if (path === "materials" && !$("mat").value.trim()) toast("No text pasted: remember to attach your files.");
 };
 
