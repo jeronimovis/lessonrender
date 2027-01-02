@@ -430,6 +430,11 @@ textarea{min-height:72px;resize:vertical;margin-top:4px}
 .time{font-variant-numeric:tabular-nums;font-size:14px;min-width:88px;text-align:right}
 .mini{font-family:var(--ui);font-size:13.5px;border:1px solid var(--slab-deep);background:var(--field);color:var(--ink);padding:7px 11px;border-radius:var(--r);cursor:pointer;text-decoration:none}
 .mini:hover{border-color:var(--ink)}
+.spd{display:inline-flex;align-items:center;font-size:13.5px;color:var(--muted)}
+.spd .speed{width:120px;height:28px;margin:0 8px;accent-color:var(--accent);cursor:pointer}
+.spd .spd-n{min-width:58px;text-align:center;font-variant-numeric:tabular-nums}
+.spd-y{font-size:13px;color:var(--muted)}
+.spd-y:empty{display:none}
 .msg{font-size:13.5px;color:var(--no);margin:6px 0 0}
 .player video{width:100%;display:block;background:#000;margin-bottom:10px;border-radius:var(--r)}
 .frame{position:relative;padding-top:56.25%;background:#000;margin-bottom:10px;border-radius:var(--r);overflow:hidden}
@@ -2001,6 +2006,12 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
   /* ---------- media ---------- */
   // YouTube only plays inside pages with a web address. The editor's preview counts as the editor's own page.
   var ONLINE = (function () { var p = location.protocol; try { if (p === 'about:') p = window.parent.location.protocol; } catch (e) {} return /^https?:$/.test(p); })();
+  var SPEED = 1;                             // one playback speed for every clip on the page
+  function times(n) { return n + '×'; }
+  function speedHtml() {
+    return '<span class="spd"><span aria-hidden="true">Speed</span><input class="speed" type="range" min="0.65" max="1.25" step="0.05" value="' + SPEED + '" aria-label="Playback speed" aria-valuetext="' + times(SPEED) + '">' +
+      '<button type="button" class="mini spd-n" title="Back to normal speed" aria-label="Back to normal speed">' + times(SPEED) + '</button></span>';
+  }
   function player(arg) {
     var label = quoted(arg); arg = unquoted(arg);
     var p = arg.split(/\s+/), src = p[0], tt = p.slice(1);
@@ -2021,20 +2032,19 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
           '<img src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="" loading="lazy"><span class="pbtn"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span></a>' +
           '<p class="watch">' + say + ' Click the picture to open the video on YouTube, then come back here.</p></div>';
       }
-      var base = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1' + (st ? '&start=' + Math.floor(st) : '') + (en ? '&end=' + Math.ceil(en) : '');
+      var base = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1&enablejsapi=1' + (/^https?:/.test(window.origin) ? '&origin=' + encodeURIComponent(window.origin) : '') + (st ? '&start=' + Math.floor(st) : '') + (en ? '&end=' + Math.ceil(en) : '');
       return '<div class="player yt">' + head + '<div class="frame"><iframe src="' + esc(base) + '" data-src="' + esc(base) + '" title="' + esc(label || 'Video clip') +
         '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>' +
-        '<div class="pl-row"><button type="button" class="mini replay-yt">↺ Restart clip</button><a class="mini ytopen"' + open + '>Open on YouTube</a></div></div>';
+        '<div class="pl-row"><button type="button" class="mini replay-yt">↺ Restart clip</button>' + speedHtml() + '<a class="mini ytopen"' + open + '>Open on YouTube</a><span class="spd-y" role="status"></span></div></div>';
     }
     if (/\.(mp4|m4v|webm|mov|ogv)(?:[?#]|$)/i.test(src)) {
       return '<div class="player vid">' + head + '<video class="clip" controls preload="metadata" playsinline src="' + esc(fileUrl(src) + (src.indexOf('#') < 0 && (st || en) ? '#t=' + st + (en ? ',' + en : '') : '')) +
-        '" data-start="' + st + '" data-end="' + en + '"></video><div class="pl-row"><button type="button" class="mini play-clip">▶ Play clip</button></div><p class="msg" hidden></p></div>';
+        '" data-start="' + st + '" data-end="' + en + '"></video><div class="pl-row"><button type="button" class="mini play-clip">▶ Play clip</button>' + speedHtml() + '</div><p class="msg" hidden></p></div>';
     }
     return '<div class="player aud" data-src="' + esc(fileUrl(src)) + '" data-start="' + st + '" data-end="' + en + '">' + head +
       '<div class="pl-row"><button class="play" type="button" aria-label="Play or pause">' + ICONS + '</button>' +
       '<input class="scrub" type="range" min="0" max="0" step="0.1" value="0" aria-label="Position in clip">' +
-      '<span class="time">0:00</span><button class="mini restart" type="button">Restart</button>' +
-      '<select class="mini speed" aria-label="Playback speed"><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option></select></div>' +
+      '<span class="time">0:00</span><button class="mini restart" type="button">Restart</button>' + speedHtml() + '</div>' +
       '<p class="msg" hidden></p></div>';
   }
 
@@ -2220,7 +2230,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     lastAuto = nextAuto; nextAuto = false; setWho(lastAuto && !teacherHere());   // where this lesson came from, for the editor
     lastReload = nextReload; nextReload = false;            // a lesson from the editor comes back after a refresh (F5)
     try { if (lastReload) sessionStorage.setItem('lr-reload', JSON.stringify({ text: lastText, from: lastFrom, saved: lastSaved, dir: DIR_KEY })); else sessionStorage.removeItem('lr-reload'); } catch (e) {}
-    W = []; KEY = []; NAV = []; TEACH = []; EX = null; exCount = 0; qid = 0; clipN = 0; buf = []; BANKW = null; NOGAP = false;
+    W = []; KEY = []; NAV = []; TEACH = []; EX = null; exCount = 0; qid = 0; clipN = 0; SPEED = 1; buf = []; BANKW = null; NOGAP = false;
     OWN = !!EMB || lastAuto;                // the lesson next to this page, or inside it
     text = takePacks(text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'))
       .replace(/\\([{}\[\]])/g, function (_, c) { return { '{': '\u0001', '}': '\u0002', '[': '\u0003', ']': '\u0004' }[c]; });
@@ -2314,7 +2324,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     var src = el.getAttribute('data-src'), st = +el.getAttribute('data-start'), en = +el.getAttribute('data-end');
     var a = getAudio(src), pos = 0, raf = 0, waiting = false;
     var btn = el.querySelector('.play'), range = el.querySelector('.scrub'), time = el.querySelector('.time'),
-        speed = el.querySelector('.speed'), msg = el.querySelector('.msg');
+        msg = el.querySelector('.msg');
     var frame = window.requestAnimationFrame || function (f) { return setTimeout(f, 50); };
     var unframe = window.cancelAnimationFrame || clearTimeout;
     function dur() { return en ? en - st : (a.duration && isFinite(a.duration) ? Math.max(0, a.duration - st) : 0); }
@@ -2334,7 +2344,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
       active = p; msg.hidden = true;
       function go() {
         try { a.currentTime = st + pos; } catch (e) {}
-        a.playbackRate = +speed.value;
+        a.playbackRate = SPEED;
         var pr = a.play();
         if (pr && pr.catch) pr.catch(function () { msg.textContent = 'Could not play ' + src + '.'; msg.hidden = false; el.classList.remove('playing'); if (active === p) active = null; });
         el.classList.add('playing'); unframe(raf); raf = frame(tick);
@@ -2354,9 +2364,48 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     btn.addEventListener('click', function () { if (active === p && !a.paused) p.pause(); else begin(); });
     el.querySelector('.restart').addEventListener('click', function () { pos = 0; ui(); if (active === p && !a.paused) a.currentTime = st; else begin(); });
     range.addEventListener('input', function () { pos = +range.value; ui(); if (active === p) a.currentTime = st + pos; });
-    speed.addEventListener('change', function () { if (active === p) a.playbackRate = +speed.value; });
     ui();
   }
+  /* ---------- playback speed: one slider setting for the audio, video and YouTube clips of the page ---------- */
+  function setSpeed(v) {
+    SPEED = Math.min(1.25, Math.max(0.65, Math.round(v * 20) / 20));
+    each(app.querySelectorAll('.speed'), function (s) { s.value = SPEED; s.setAttribute('aria-valuetext', times(SPEED)); });
+    each(app.querySelectorAll('.spd-n'), function (b) { b.textContent = times(SPEED); });
+    for (var s in AUD) AUD[s].playbackRate = SPEED;
+    each(app.querySelectorAll('.player.vid video'), function (v) { v.defaultPlaybackRate = v.playbackRate = SPEED; });
+    each(app.querySelectorAll('.player.yt'), function (el) { if (el.ytSpeed) el.ytSpeed(); });
+  }
+  app.addEventListener('input', function (e) { if (e.target.classList.contains('speed')) setSpeed(+e.target.value); });
+  app.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.spd-n')) setSpeed(1); });
+  // YouTube's player takes its orders as messages: the same ones its own script sends, without loading that script.
+  function setupYT(el) {
+    var f = el.querySelector('iframe'), note = el.querySelector('.spd-y'), iv = 0, chk = 0, ready = false, state = -1, rate = 1;
+    if (!f) return;
+    function post(o) { o.id = 1; o.channel = 'widget'; if (f.contentWindow) f.contentWindow.postMessage(JSON.stringify(o), '*'); }
+    function hello() { post({ event: 'listening' }); }
+    function send() {
+      note.textContent = ''; if (!ready) return;
+      // it rounds down to a step of 0.05: the extra thousandth keeps 0.7 from turning into 0.65
+      post({ event: 'command', func: 'setPlaybackRate', args: [SPEED * 4 % 1 ? SPEED + 0.001 : SPEED] });
+      clearTimeout(chk);
+      chk = setTimeout(function () { if (state === 1 && Math.abs(rate - SPEED) > 0.01) note.textContent = 'YouTube is playing this at ' + times(Math.round(rate * 100) / 100); }, 1500);
+    }
+    el.ytSpeed = send;
+    f.addEventListener('load', function () {   // also after Restart clip, which loads the player again
+      ready = false; state = -1; rate = 1; clearInterval(iv); var n = 0;
+      hello(); iv = setInterval(function () { if (ready || ++n > 40) clearInterval(iv); else hello(); }, 250); TIMERS.push(iv);
+    });
+    el.ytHear = function (e) {
+      if (e.source !== f.contentWindow) return;
+      var d; try { d = JSON.parse(e.data); } catch (x) { return; }
+      if (!d || !d.event) return;
+      var i = d.info, was = state, first = !ready; ready = true;
+      if (i && typeof i === 'object') { if (typeof i.playbackRate === 'number') rate = i.playbackRate; if (typeof i.playerState === 'number') state = i.playerState; }
+      // send it as soon as the player answers, and again each time a clip starts; a speed picked in YouTube's own menu while it plays is left alone
+      if (first || (was !== state && (state === 1 || state === 3) && (was === -1 || was === 5 || was === 0))) send();
+    };
+  }
+  window.addEventListener('message', function (e) { if (/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)) each(app.querySelectorAll('.player.yt'), function (el) { if (el.ytHear) el.ytHear(e); }); });
   function setupVideo(el) {
     var v = el.querySelector('video'), st = +v.getAttribute('data-start'), en = +v.getAttribute('data-end');
     v.addEventListener('play', function () {
@@ -2450,6 +2499,7 @@ details.fold > summary{cursor:pointer;font-family:var(--font);font-size:22px;fon
     each(app.querySelectorAll('[data-auto]'), setupAuto);
     each(app.querySelectorAll('.player.aud'), setupAudio);
     each(app.querySelectorAll('.player.vid'), setupVideo);
+    each(app.querySelectorAll('.player.yt'), setupYT);
     each(app.querySelectorAll('.timer'), setupTimer);
     root.classList.remove('act-on'); each(app.querySelectorAll('.act'), setupAct);
     each(app.querySelectorAll('.sq img'), setupImage);
